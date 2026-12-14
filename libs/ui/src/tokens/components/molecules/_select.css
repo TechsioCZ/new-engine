@@ -50,8 +50,7 @@
   }
   [data-part="clear-trigger"] {
     inset-inline-end: calc(
-      var(--select-trigger-padding) +
-      var(--select-chevron-size)
+      var(--select-trigger-padding) + var(--select-chevron-size)
     );
   }
   &:has([data-part="clear-trigger"]:not([hidden])) [data-part="value-text"] {

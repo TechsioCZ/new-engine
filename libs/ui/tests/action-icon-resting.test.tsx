@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { ActionIcon } from "../src/atoms/action-icon"
 import { Carousel } from "../src/molecules/carousel"
 import { Variants } from "../stories/atoms/action-icon.stories"

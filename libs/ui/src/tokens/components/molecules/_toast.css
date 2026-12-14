@@ -80,11 +80,9 @@
   width: min(
     var(--spacing-toast-width),
     calc(
-      100vw -
-      var(--viewport-offset-left, var(--spacing-300)) -
-      var(--viewport-offset-right, var(--spacing-300)) -
-      env(safe-area-inset-left, 0px) -
-      env(safe-area-inset-right, 0px)
+      100vw - var(--viewport-offset-left, var(--spacing-300)) -
+        var(--viewport-offset-right, var(--spacing-300)) -
+        env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)
     )
   );
 }

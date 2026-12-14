@@ -3,6 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
 import { visualStories } from "../test/visual-completion.mjs"
 import { buildStoryClosures } from "./visual-affected-stories.mjs"
 import {
@@ -218,19 +219,23 @@ describe("Storybook build inputs cover the story closures (real tree)", () => {
     assert.deepEqual(workspaceDependencies, [])
   })
 
-  it("the source-tree story list matches the built index", {
-    skip: REAL_SKIP,
-  }, () => {
-    const entries = JSON.parse(fs.readFileSync(REAL_INDEX, "utf8")).entries
-    const built = new Set(
-      visualStories(entries).map((entry) => entry.importPath)
-    )
-    const onDisk = new Set(storyFilesUnder(path.join(REAL_UI, "stories")))
-    assert.deepEqual(
-      [...built].filter((file) => !onDisk.has(file)),
-      []
-    )
-  })
+  it(
+    "the source-tree story list matches the built index",
+    {
+      skip: REAL_SKIP,
+    },
+    () => {
+      const entries = JSON.parse(fs.readFileSync(REAL_INDEX, "utf8")).entries
+      const built = new Set(
+        visualStories(entries).map((entry) => entry.importPath)
+      )
+      const onDisk = new Set(storyFilesUnder(path.join(REAL_UI, "stories")))
+      assert.deepEqual(
+        [...built].filter((file) => !onDisk.has(file)),
+        []
+      )
+    }
+  )
 
   it("every file a story or the preview imports is a build input inside libs/ui", () => {
     const storyFiles = storyFilesUnder(path.join(REAL_UI, "stories"))

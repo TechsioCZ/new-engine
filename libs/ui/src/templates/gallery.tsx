@@ -10,6 +10,7 @@
  * the gallery-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { ElementType, ReactNode } from "react"
+
 import type { IconType } from "../atoms/icon"
 import { Carousel, type CarouselRootProps } from "../molecules/carousel"
 import {

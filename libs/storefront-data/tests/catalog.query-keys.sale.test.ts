@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { createCatalogQueryKeys } from "../src/catalog/query-keys"
 
 describe("catalog sale query keys", () => {

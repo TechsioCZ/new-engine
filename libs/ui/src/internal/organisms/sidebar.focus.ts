@@ -2,6 +2,7 @@
 
 import type { FocusEvent } from "react"
 import { useLayoutEffect, useRef } from "react"
+
 import type {
   SidebarFocusOrigin,
   SidebarFocusRegistry,
@@ -72,9 +73,9 @@ function hasMeaningfulFocus(document: Document) {
   const activeElement = document.activeElement
   return Boolean(
     activeElement &&
-      activeElement !== document.body &&
-      activeElement !== document.documentElement &&
-      activeElement.isConnected
+    activeElement !== document.body &&
+    activeElement !== document.documentElement &&
+    activeElement.isConnected
   )
 }
 

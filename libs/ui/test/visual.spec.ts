@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import {
   type Browser,
   type BrowserContextOptions,
@@ -10,6 +11,7 @@ import {
   test,
 } from "@playwright/test"
 import { PNG } from "pngjs"
+
 import { installPlayerMediaFixture } from "./player-media-fixture.mjs"
 import { installVisualAssets } from "./visual-assets.mjs"
 import { visualCaptureTiles } from "./visual-capture.mjs"
@@ -739,13 +741,11 @@ async function waitForAssets(page: Page, storyId: string) {
     const imageUrlPattern = /url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)/g
     for (const element of document.querySelectorAll("*")) {
       const style = getComputedStyle(element)
-      if (
-        !(
-          element.getClientRects().length &&
-          style.display !== "none" &&
-          style.visibility !== "hidden"
-        )
-      ) {
+      if (!(
+        element.getClientRects().length &&
+        style.display !== "none" &&
+        style.visibility !== "hidden"
+      )) {
         continue
       }
       for (const pseudo of [null, "::before", "::after"]) {
@@ -973,12 +973,10 @@ async function captureStory(run: StoryRun): Promise<void> {
       }
       // Metadata-only preload can report canplay with an empty buffered range
       // in WebKit. Load the entire fixture before comparing its progress track.
-      if (
-        !(
-          adaptivePlayerStoryId.test(story.id) ||
-          usesInitialChapterPreload(page, story.id)
-        )
-      ) {
+      if (!(
+        adaptivePlayerStoryId.test(story.id) ||
+        usesInitialChapterPreload(page, story.id)
+      )) {
         await readyPlayer
           .locator("audio, video")
           .evaluateAll(async (elements) => {
@@ -1319,17 +1317,16 @@ async function runStoryCapture(
 // A story owns its browser context. Reusing pages leaked globals, listeners and
 // rendered state between unrelated tests; a fresh-page fallback hid 50 failures
 // in run 43914903156. There is one capture attempt and one verdict now.
-test.describe
-  .parallel("storybook visual", () => {
-    for (const story of selectedStories) {
-      test(`${story.title} ${story.name} should not have visual regressions`, async ({
-        browser,
-      }, testInfo) => {
-        testInfo.annotations.push({
-          type: "visual-story-id",
-          description: story.id,
-        })
-        await runStoryCapture(browser, story, testInfo)
+test.describe.parallel("storybook visual", () => {
+  for (const story of selectedStories) {
+    test(`${story.title} ${story.name} should not have visual regressions`, async ({
+      browser,
+    }, testInfo) => {
+      testInfo.annotations.push({
+        type: "visual-story-id",
+        description: story.id,
       })
-    }
-  })
+      await runStoryCapture(browser, story, testInfo)
+    })
+  }
+})

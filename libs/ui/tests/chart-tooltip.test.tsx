@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import { Chart, type ChartProps } from "../src/molecules/chart"
 
 const captured = vi.hoisted(() => ({ definition: undefined as unknown }))

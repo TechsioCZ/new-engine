@@ -1,6 +1,7 @@
 import type { HttpTypes } from "@medusajs/types"
 import type { QueryClient } from "@tanstack/react-query"
 import { useQueryClient } from "@tanstack/react-query"
+
 import type { MedusaCompleteCartResult } from "../cart/medusa-service"
 import type {
   AddLineItemInputBase,
@@ -356,9 +357,11 @@ export function createMedusaCartFlow({
   const getCompletedCartIdFromContext = (
     context: unknown
   ): string | null | undefined => {
-    if (
-      !(context && typeof context === "object" && "completedCartId" in context)
-    ) {
+    if (!(
+      context &&
+      typeof context === "object" &&
+      "completedCartId" in context
+    )) {
       return
     }
     const completedCartId = (context as { completedCartId?: unknown })

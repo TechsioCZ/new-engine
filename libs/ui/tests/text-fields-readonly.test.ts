@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Input } from "../src/atoms/input"
 import { Textarea } from "../src/atoms/textarea"
 

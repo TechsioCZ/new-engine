@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import {
   type ColumnDef,
   DataTable,
@@ -56,8 +57,8 @@ describe("grouped header semantics", () => {
     )
     expect(placeholders).toHaveLength(1)
     expect(placeholders[0]?.attributes).not.toContain("scope=")
-    const named = headers.filter(({ attributes }) =>
-      !attributes.includes('role="presentation"')
+    const named = headers.filter(
+      ({ attributes }) => !attributes.includes('role="presentation"')
     )
     expect(named).toHaveLength(3)
     for (const name of ["Identity", "Name", "Identifier"]) {

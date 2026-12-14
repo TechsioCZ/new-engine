@@ -4,7 +4,9 @@ import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { after, before, test } from "node:test"
+
 import { chromium } from "@playwright/test"
+
 import { installVisualAssets } from "./visual-assets.mjs"
 
 const replayMissing = /missing/
@@ -49,7 +51,9 @@ after(async () => {
 })
 
 async function withReplay(harPath, run) {
-  const context = await (await getBrowser()).newContext({
+  const context = await (
+    await getBrowser()
+  ).newContext({
     serviceWorkers: "block",
   })
   try {
@@ -277,7 +281,9 @@ test("native minimal attached HAR recording can be replayed without conversion",
   const directory = await mkdtemp(path.join(temporaryRoot, "native-har-"))
   const harPath = path.join(directory, "assets.har")
   const url = "https://fixture.invalid/native.svg"
-  const recording = await (await getBrowser()).newContext({
+  const recording = await (
+    await getBrowser()
+  ).newContext({
     serviceWorkers: "block",
     recordHar: { path: harPath, content: "attach", mode: "minimal" },
   })
@@ -303,72 +309,80 @@ test("native minimal attached HAR recording can be replayed without conversion",
   })
 })
 
-test("replacing an image cancels its request without poisoning idle", {
-  timeout: 5000,
-}, async () => {
-  await withReplay(publishedHar, async (page, dispose, context) => {
-    const url = `${origin}/cancelled.svg`
-    const held = Promise.withResolvers()
-    const intercepted = Promise.withResolvers()
-    await context.route(url, async (route) => {
-      intercepted.resolve()
-      await held.promise
-      await route.fulfill({ contentType: "image/svg+xml", body: svg })
-    })
-    try {
-      const failed = page.waitForEvent(
-        "requestfailed",
-        (request) => request.url() === url
-      )
-      await page.evaluate((source) => {
-        const image = document.createElement("img")
-        image.id = "cancelled-image"
-        image.src = source
-        document.body.append(image)
-      }, url)
-      await intercepted.promise
-      await page.evaluate(() => {
-        document.getElementById("cancelled-image").src =
-          "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>"
+test(
+  "replacing an image cancels its request without poisoning idle",
+  {
+    timeout: 5000,
+  },
+  async () => {
+    await withReplay(publishedHar, async (page, dispose, context) => {
+      const url = `${origin}/cancelled.svg`
+      const held = Promise.withResolvers()
+      const intercepted = Promise.withResolvers()
+      await context.route(url, async (route) => {
+        intercepted.resolve()
+        await held.promise
+        await route.fulfill({ contentType: "image/svg+xml", body: svg })
       })
-      assert.equal((await failed).failure().errorText, "net::ERR_ABORTED")
-      await dispose.whenIdle()
-      await dispose()
-    } finally {
-      held.resolve()
-    }
-  })
-})
+      try {
+        const failed = page.waitForEvent(
+          "requestfailed",
+          (request) => request.url() === url
+        )
+        await page.evaluate((source) => {
+          const image = document.createElement("img")
+          image.id = "cancelled-image"
+          image.src = source
+          document.body.append(image)
+        }, url)
+        await intercepted.promise
+        await page.evaluate(() => {
+          document.getElementById("cancelled-image").src =
+            "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>"
+        })
+        assert.equal((await failed).failure().errorText, "net::ERR_ABORTED")
+        await dispose.whenIdle()
+        await dispose()
+      } finally {
+        held.resolve()
+      }
+    })
+  }
+)
 
-test("closing the context resolves the pending idle barrier", {
-  timeout: 5000,
-}, async () => {
-  await withReplay(publishedHar, async (page, dispose, context) => {
-    const url = `${origin}/closing.svg`
-    const held = Promise.withResolvers()
-    const intercepted = Promise.withResolvers()
-    await context.route(url, async () => {
-      intercepted.resolve()
-      await held.promise
-    })
-    try {
-      await page.evaluate((source) => {
-        const image = document.createElement("img")
-        image.src = source
-        document.body.append(image)
-      }, url)
-      await intercepted.promise
-      let completed = false
-      const idle = dispose.whenIdle().then(() => {
-        completed = true
+test(
+  "closing the context resolves the pending idle barrier",
+  {
+    timeout: 5000,
+  },
+  async () => {
+    await withReplay(publishedHar, async (page, dispose, context) => {
+      const url = `${origin}/closing.svg`
+      const held = Promise.withResolvers()
+      const intercepted = Promise.withResolvers()
+      await context.route(url, async () => {
+        intercepted.resolve()
+        await held.promise
       })
-      await new Promise((resolve) => setImmediate(resolve))
-      assert.equal(completed, false)
-      await context.close()
-      await idle
-      assert.equal(completed, true)
-    } finally {
-      held.resolve()
-    }
-  })
-})
+      try {
+        await page.evaluate((source) => {
+          const image = document.createElement("img")
+          image.src = source
+          document.body.append(image)
+        }, url)
+        await intercepted.promise
+        let completed = false
+        const idle = dispose.whenIdle().then(() => {
+          completed = true
+        })
+        await new Promise((resolve) => setImmediate(resolve))
+        assert.equal(completed, false)
+        await context.close()
+        await idle
+        assert.equal(completed, true)
+      } finally {
+        held.resolve()
+      }
+    })
+  }
+)

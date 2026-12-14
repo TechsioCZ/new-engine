@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { StatusText } from "../src/atoms/status-text"
 
 function source(file: string) {

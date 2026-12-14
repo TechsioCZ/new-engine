@@ -28,6 +28,7 @@
 // values built at runtime, Button-shaped data objects) surfaces as a type error.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
+
 import { transformSource } from "./transform.mjs"
 
 const args = process.argv.slice(2)

@@ -1,40 +1,17 @@
 {
-  "sources": [
-    "44328353369",
-    "44324578263",
-    "44318794138"
-  ],
+  "sources": ["44328353369", "44324578263", "44318794138"],
   "measurement": "Four-worker milliseconds: distribute each clean Playwright report's wall duration across passing test durations; keep the slower observation per file. Behavior is allocated first; screenshots reserve that allocation plus bundle 2's existing accessibility allowance.",
   "maxVisualCost": 1416000,
   "storyCount": 943,
   "medianCost": 8004,
   "cohostedCosts": [
-    251489,
-    900000,
-    193242,
-    188118,
-    190626,
-    189082,
-    190485,
-    188619,
-    189447,
+    251489, 900000, 193242, 188118, 190626, 189082, 190485, 188619, 189447,
     190614
   ],
   "behavior": {
     "storyCount": 42,
     "medianCost": 24505,
-    "cohostedCosts": [
-      0,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
+    "cohostedCosts": [0, 900000, 0, 0, 0, 0, 0, 0, 0, 0],
     "files": {
       "desktop/action-icon-caller-surfaces.spec.ts": {
         "cost": 10349,

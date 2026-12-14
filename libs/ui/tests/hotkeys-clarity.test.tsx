@@ -2,10 +2,12 @@
 import { readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+
 import { act, type ReactElement } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Hotkeys } from "../src/atoms/hotkeys"
 import meta, {
   FocusedSequence,

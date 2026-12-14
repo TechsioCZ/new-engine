@@ -51,9 +51,7 @@
   --aspect-product-card-media: 4 / 3;
   --aspect-product-card-image: var(--aspect-product-card-media);
   --spacing-product-card-name: calc(
-    2 *
-    var(--text-product-card-name-size) *
-    var(--leading-normal)
+    2 * var(--text-product-card-name-size) * var(--leading-normal)
   );
   --color-product-card-button-cart-bg-active: var(
     --color-product-card-button-cart-bg-hover

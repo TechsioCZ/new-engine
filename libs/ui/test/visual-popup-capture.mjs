@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test"
 import { PNG } from "pngjs"
+
 import { openContractStory } from "./visual-shared-contracts.mjs"
 
 /** @import { Page } from "@playwright/test" */

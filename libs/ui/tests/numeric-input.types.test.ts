@@ -1,6 +1,7 @@
 import type * as NumberInput from "@zag-js/number-input"
 import type { ComponentProps, Ref } from "react"
 import { describe, expectTypeOf, it } from "vitest"
+
 import type {
   NumericInput,
   NumericInputProps,

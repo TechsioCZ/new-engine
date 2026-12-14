@@ -159,11 +159,8 @@
   --height-date-picker-day-timed: var(--size-date-picker-day-timed);
   --width-date-picker-content: calc(var(--dimension-40) * 7);
   --width-date-picker-content-range: calc(
-    var(--width-date-picker-content) *
-    2 +
-    var(--gap-date-picker-calendar) +
-    var(--padding-date-picker-content) *
-    2
+    var(--width-date-picker-content) * 2 + var(--gap-date-picker-calendar) +
+      var(--padding-date-picker-content) * 2
   );
   --container-date-picker-viewport: calc(100vw - var(--spacing-250) * 2);
   --size-date-picker-segment: var(--dimension-24);

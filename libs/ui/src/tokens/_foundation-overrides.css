@@ -84,30 +84,22 @@
     2rem,
     calc(
       max(1lh, var(--line-height-form-control-sm)) +
-      var(--padding-form-control-block-sm) *
-      2 +
-      var(--border-width-form-control) *
-      2
+        var(--padding-form-control-block-sm) * 2 +
+        var(--border-width-form-control) * 2
     )
   );
   --height-form-control-md: max(
     2.75rem,
     calc(
-      1lh +
-      var(--padding-form-control-block-md) *
-      2 +
-      var(--border-width-form-control) *
-      2
+      1lh + var(--padding-form-control-block-md) * 2 +
+        var(--border-width-form-control) * 2
     )
   );
   --height-form-control-lg: max(
     3.5rem,
     calc(
-      1lh +
-      var(--padding-form-control-block-lg) *
-      2 +
-      var(--border-width-form-control) *
-      2
+      1lh + var(--padding-form-control-block-lg) * 2 +
+        var(--border-width-form-control) * 2
     )
   );
 
@@ -115,7 +107,10 @@
    * box. Keep this in the padding token so caller utilities can still win. */
   --padding-button-lg: calc(
       var(--padding-form-control-block-lg) -
-      max(0px, var(--border-width-button-lg) - var(--border-width-form-control))
+        max(
+          0px,
+          var(--border-width-button-lg) - var(--border-width-form-control)
+        )
     )
     var(--padding-button-x-lg);
 
@@ -175,12 +170,12 @@
 /* Two-severity focus: at least one edge contrasts with both bright fills and dark
  * surfaces. Do not replace validation outlines while the control is resting. */
 :where(button, a, input, select, textarea, [tabindex], [data-part]):is(
-  :focus-visible,
-  [data-focus-visible]
-):not(:disabled, [data-disabled]) {
+    :focus-visible,
+    [data-focus-visible]
+  ):not(:disabled, [data-disabled]) {
   box-shadow:
     0 0 0 calc(var(--default-ring-offset) + var(--default-ring-width) * 2)
-    var(--color-focus-contrast),
+      var(--color-focus-contrast),
     var(--tw-shadow, 0 0 #0000);
 }
 
@@ -206,9 +201,9 @@
     border-color: HighlightText;
   }
   [data-scope="switch"]:is(
-    [data-part="control"],
-    [data-part="thumb"]
-  )[data-disabled] {
+      [data-part="control"],
+      [data-part="thumb"]
+    )[data-disabled] {
     border-color: GrayText;
   }
   [data-scope="switch"][data-part="thumb"][data-disabled] {

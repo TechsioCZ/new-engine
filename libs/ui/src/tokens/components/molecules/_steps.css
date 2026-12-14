@@ -67,14 +67,14 @@
       & > [data-part="separator"] {
         margin-block-start: calc(
           var(--steps-connector-inset, 0px) +
-          (
-            var(
-              --steps-connector-indicator-size,
-              var(--size-steps-indicator-md)
-            ) -
-            var(--height-steps-separator)
-          ) /
-          2
+            (
+              var(
+                  --steps-connector-indicator-size,
+                  var(--size-steps-indicator-md)
+                ) -
+                var(--height-steps-separator)
+            ) /
+            2
         );
       }
     }

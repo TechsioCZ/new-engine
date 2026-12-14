@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+
 import {
   type ComponentType,
   createElement as h,
@@ -10,6 +11,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
 import { describe, expect, it, vi } from "vitest"
+
 import { Label } from "../src/atoms/label"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { syncReactFormControl } from "../src/internal/form-control-lifecycle"

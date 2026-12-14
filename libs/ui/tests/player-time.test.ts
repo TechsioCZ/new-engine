@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { formatPlayerTime } from "../src/internal/player-time"
 
 describe("spoken player time", () => {

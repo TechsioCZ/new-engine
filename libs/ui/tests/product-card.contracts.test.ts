@@ -1,6 +1,7 @@
 import { type ComponentProps, createElement, createRef, type Ref } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, expectTypeOf, it } from "vitest"
+
 import type { Image } from "../src/atoms/image"
 import { ProductCard } from "../src/molecules/product-card"
 import { Gallery } from "../src/organisms/gallery"

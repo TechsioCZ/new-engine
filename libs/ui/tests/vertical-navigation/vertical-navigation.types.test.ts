@@ -1,5 +1,6 @@
 import { type ComponentProps, createElement } from "react"
 import { expectTypeOf, it } from "vitest"
+
 import {
   VerticalNavigation,
   type VerticalNavigationLinkProps,

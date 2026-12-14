@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Meter, type MeterProps } from "../src/atoms/meter"
 
 const ROOT_TAG = /<div\b[^>]*role="meter"[^>]*>/

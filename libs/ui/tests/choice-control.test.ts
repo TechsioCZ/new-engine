@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+
 import {
   type ComponentPropsWithRef,
   createElement as h,
@@ -6,6 +7,7 @@ import {
 } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import {
   getControlledChoiceInputProps,
   handleChoiceArrowKey,

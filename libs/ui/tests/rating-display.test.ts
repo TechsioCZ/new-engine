@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Rating } from "../src/atoms/rating"
 
 const FRACTIONAL_GLYPH = /<span\b[^>]*data-part="fractional-glyph"[^>]*>/

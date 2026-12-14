@@ -34,6 +34,7 @@ import {
   useState,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import type { IconProps } from "../atoms/icon"
 import { Input as InputComponent, type InputProps } from "../atoms/input"
 import { Label, type LabelProps } from "../atoms/label"

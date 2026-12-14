@@ -1,6 +1,7 @@
 import { type ComponentProps, createElement, createRef, type Ref } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, expectTypeOf, it } from "vitest"
+
 import { LineItem, type LineItemProps } from "../src/organisms/line-item"
 
 describe("LineItem compound contract", () => {

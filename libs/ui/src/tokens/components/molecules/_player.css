@@ -30,19 +30,16 @@
   --color-player-control-bg-active: var(--color-fill-active);
   --color-player-overlay-control-fg: var(--color-player-media-content);
   --color-player-overlay-control-bg-hover: --alpha(
-    var(--color-player-media-content) /
-    20%
+    var(--color-player-media-content) / 20%
   );
   --color-player-overlay-control-bg-active: --alpha(
-    var(--color-player-media-content) /
-    30%
+    var(--color-player-media-content) / 30%
   );
   --color-player-video-bg: var(--color-player-media-surface);
   --color-player-feedback-bg: var(--color-player-surface);
   --color-player-feedback-fg: var(--color-player-content);
   --color-player-video-feedback-bg: --alpha(
-    var(--color-player-media-surface) /
-    90%
+    var(--color-player-media-surface) / 90%
   );
   --color-player-video-feedback-fg: var(--color-player-media-content);
   --color-player-caption-bg: --alpha(var(--color-player-media-surface) / 90%);
@@ -59,12 +56,10 @@
   --color-player-thumb-bg: var(--color-player-content);
   --color-player-thumb-border: var(--color-border-primary);
   --color-player-overlay-track-bg: --alpha(
-    var(--color-player-media-content) /
-    30%
+    var(--color-player-media-content) / 30%
   );
   --color-player-overlay-track-progress-bg: --alpha(
-    var(--color-player-media-content) /
-    50%
+    var(--color-player-media-content) / 50%
   );
   --color-player-overlay-track-fill-bg: var(--color-player-media-content);
   --color-player-focus-ring: var(--default-ring-color);
@@ -89,11 +84,8 @@
   --size-player-thumb: var(--spacing-200);
   --size-player-cover: var(--spacing-600);
   --size-player-caption-area: calc(
-    var(--text-player-caption) *
-    var(--leading-normal) *
-    3 +
-    var(--padding-player-caption) *
-    2
+    var(--text-player-caption) * var(--leading-normal) * 3 +
+      var(--padding-player-caption) * 2
   );
   --spacing-player-volume: var(--spacing-750);
   --spacing-player-preview: var(--spacing-950);
@@ -165,8 +157,7 @@
 
   &:has(.player-captions[data-available]) {
     min-height: calc(
-      var(--player-controls-height, 0px) +
-      var(--size-player-caption-area)
+      var(--player-controls-height, 0px) + var(--size-player-caption-area)
     );
   }
 }

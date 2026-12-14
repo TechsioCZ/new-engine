@@ -1,6 +1,7 @@
 import { type ComponentPropsWithRef, createRef } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, expectTypeOf, it, vi } from "vitest"
+
 import { LinkButton } from "../src/atoms/link-button"
 import { Carousel } from "../src/molecules/carousel"
 import { ProductCard } from "../src/molecules/product-card"

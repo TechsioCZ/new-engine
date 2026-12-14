@@ -2,9 +2,16 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import { parseReleaseShard, visualStories } from "../test/visual-completion.mjs"
-import { createVisualMatrix, shardVisualStories } from "../test/visual-projects.mjs"
-import { affectedStoriesFromDisk, readPathList } from "./visual-affected-stories.mjs"
+import {
+  createVisualMatrix,
+  shardVisualStories,
+} from "../test/visual-projects.mjs"
+import {
+  affectedStoriesFromDisk,
+  readPathList,
+} from "./visual-affected-stories.mjs"
 
 const directory = "libs/ui/test/visual.spec.ts-snapshots/"
 
@@ -17,7 +24,9 @@ export function trackedBaselines(repoRoot) {
     cwd: repoRoot,
     encoding: "utf8",
     maxBuffer: 8 * 1024 * 1024,
-  }).split("\0").filter(Boolean)
+  })
+    .split("\0")
+    .filter(Boolean)
 }
 
 /**
@@ -32,8 +41,10 @@ export function baselinePathsForShard({ files, stories, projects, shard }) {
   )
   return files.filter((file) => {
     const name = path.posix.basename(file)
-    return projects.some((project) => name.endsWith(`-${project.name}-linux.png`)) &&
+    return (
+      projects.some((project) => name.endsWith(`-${project.name}-linux.png`)) &&
       selected.some((story) => name.startsWith(`${story.id}-`))
+    )
   })
 }
 
@@ -41,9 +52,12 @@ function main() {
   const repoRoot = path.resolve(import.meta.dirname, "../../..")
   const shard = parseReleaseShard(process.env.SHARD, "SHARD")
   if (!shard) throw new Error("SHARD is required")
-  const index = JSON.parse(fs.readFileSync(
-    path.join(repoRoot, "libs/ui/storybook-static/index.json"), "utf8"
-  ))
+  const index = JSON.parse(
+    fs.readFileSync(
+      path.join(repoRoot, "libs/ui/storybook-static/index.json"),
+      "utf8"
+    )
+  )
   let stories = visualStories(index.entries)
   // The visual spec filters changed stories BEFORE sharding. A changed subset
   // can therefore assign a story to a different runner than the full matrix.
@@ -65,7 +79,8 @@ function main() {
     shard,
   })
   if (!files.length) {
-    if (process.env.SCOPE === "full") throw new Error("No tracked baselines for this component shard")
+    if (process.env.SCOPE === "full")
+      throw new Error("No tracked baselines for this component shard")
     console.log("This changed shard has no screenshot baselines to fetch")
     return
   }
@@ -74,9 +89,14 @@ function main() {
     input: files.map((file) => `/${file}`).join("\n") + "\n",
     stdio: ["pipe", "inherit", "inherit"],
   })
-  console.log(`Checked out ${files.length} baselines for shard ${shard.index}/${shard.total}`)
+  console.log(
+    `Checked out ${files.length} baselines for shard ${shard.index}/${shard.total}`
+  )
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+) {
   main()
 }

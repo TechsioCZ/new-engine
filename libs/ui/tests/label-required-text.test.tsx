@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Label } from "../src/atoms/label"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { Combobox } from "../src/molecules/combobox"

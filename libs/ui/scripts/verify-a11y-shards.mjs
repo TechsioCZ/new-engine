@@ -28,6 +28,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+
 import { a11yBrand, calibrationIds } from "../.storybook/a11y-policy.mjs"
 import { visualStories } from "../test/visual-completion.mjs"
 
@@ -187,9 +188,8 @@ async function changedSuites(indexFile, changedFiles) {
   if (!changedFiles) {
     throw new Error("A narrowed scan needs --changed-files")
   }
-  const { affectedStoriesFromDisk, readPathList } = await import(
-    "./visual-affected-stories.mjs"
-  )
+  const { affectedStoriesFromDisk, readPathList } =
+    await import("./visual-affected-stories.mjs")
   const selection = affectedStoriesFromDisk({
     repoRoot: path.resolve(import.meta.dirname, "../../.."),
     changedFiles: readPathList(changedFiles),
@@ -313,9 +313,11 @@ async function planShard(argv) {
   const allSuites = suiteStories(index)
   const themedIndex = {
     ...index,
-    entries: Object.fromEntries(Object.entries(index.entries ?? index).filter(
-      ([, entry]) => belongsToTheme(entry, theme)
-    )),
+    entries: Object.fromEntries(
+      Object.entries(index.entries ?? index).filter(([, entry]) =>
+        belongsToTheme(entry, theme)
+      )
+    ),
   }
   const suites = suiteStories(themedIndex)
   if (suites.size === 0) {
@@ -479,11 +481,15 @@ function assertScanEvidence(directory, planned) {
   const file = path.join(directory, "report.ndjson")
   const expected = new Set(planned.filter((id) => !calibrationIds.includes(id)))
   const seen = new Set()
-  const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n") : []
+  const lines = fs.existsSync(file)
+    ? fs.readFileSync(file, "utf8").split("\n")
+    : []
   for (const line of lines.filter(Boolean)) {
     const entry = JSON.parse(line)
     if (!expected.has(entry.storyId) || seen.has(entry.storyId)) {
-      throw new Error(`Unexpected or repeated accessibility scan: ${entry.storyId}`)
+      throw new Error(
+        `Unexpected or repeated accessibility scan: ${entry.storyId}`
+      )
     }
     if (!Array.isArray(entry.results?.violations)) {
       throw new Error(`Accessibility scan has no results: ${entry.storyId}`)
@@ -492,7 +498,9 @@ function assertScanEvidence(directory, planned) {
   }
   const missing = [...expected].filter((id) => !seen.has(id))
   if (missing.length) {
-    throw new Error(`No accessibility scan recorded for ${missing.length} planned stories: ${examples(missing)}`)
+    throw new Error(
+      `No accessibility scan recorded for ${missing.length} planned stories: ${examples(missing)}`
+    )
   }
 }
 
@@ -777,7 +785,9 @@ function declaredMatrix(plan) {
   for (const theme of themes) {
     const count = counts[theme]
     if (!(Number.isInteger(count) && count > 0)) {
-      throw new Error(`Theme ${theme} declares an invalid shard count: ${count}`)
+      throw new Error(
+        `Theme ${theme} declares an invalid shard count: ${count}`
+      )
     }
     shards.set(theme, count)
   }

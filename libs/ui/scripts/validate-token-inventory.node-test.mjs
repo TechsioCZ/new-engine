@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 import test from "node:test"
+
 import { compile } from "tailwindcss"
+
 import { analyzeUnusedTokens } from "./check-unused-tokens.js"
 import { tokenInventory } from "./validate-token-graph.js"
 

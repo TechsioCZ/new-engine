@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { VerticalNavigation } from "../../src/molecules/vertical-navigation"
 
 describe("VerticalNavigation server rendering", () => {

@@ -10,6 +10,7 @@
  * the product-card-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { ElementType, ReactNode } from "react"
+
 import { Badge, type BadgeProps } from "../atoms/badge"
 import { Link, type LinkProps } from "../atoms/link"
 import { useUiMessages } from "../messages/ui-messages-provider"

@@ -10,6 +10,7 @@
  * the numeric-input-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { Ref } from "react"
+
 import type { IconType } from "../atoms/icon"
 import { NumericInput, type NumericInputProps } from "../atoms/numeric-input"
 import { tv } from "../utils"

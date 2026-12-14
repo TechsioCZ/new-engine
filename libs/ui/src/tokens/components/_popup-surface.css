@@ -137,7 +137,7 @@
   /* Permanent gutter for the selection indicator. */
   padding-inline-end: calc(
     var(--popup-item-x, var(--padding-popup-item-x-md)) +
-    var(--size-popup-indicator)
+      var(--size-popup-indicator)
   );
 
   /* Every popup option is clickable — signal it like any other control. */

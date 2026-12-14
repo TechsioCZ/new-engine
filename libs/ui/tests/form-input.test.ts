@@ -5,6 +5,7 @@ import {
 } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Input } from "../src/atoms/input"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { StatusText } from "../src/atoms/status-text"

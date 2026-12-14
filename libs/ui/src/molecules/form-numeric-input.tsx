@@ -10,6 +10,7 @@
  * the form-numeric-input-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import { type ReactNode, useId } from "react"
+
 import { Label } from "../atoms/label"
 import { NumericInput, type NumericInputProps } from "../atoms/numeric-input"
 import { StatusText } from "../atoms/status-text"

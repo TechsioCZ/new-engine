@@ -4,6 +4,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
 import { visualStories } from "../test/visual-completion.mjs"
 import {
   affectedStoriesFromDisk,

@@ -10,7 +10,9 @@
 import fs, { globSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+
 import ts from "typescript"
+
 import {
   COLOR_PREFIXES,
   CORNER_SHAPE_PREFIXES,

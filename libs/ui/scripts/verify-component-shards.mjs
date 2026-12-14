@@ -8,6 +8,7 @@
 // clean. A shard with no changed stories leaves changed-none.json instead.
 import fs from "node:fs"
 import path from "node:path"
+
 import {
   assertVisualCompletion,
   visualStories,
@@ -16,7 +17,6 @@ import {
   createVisualMatrix,
   PLAYWRIGHT_GROUPS,
 } from "../test/visual-projects.mjs"
-
 import {
   assertBehaviorCompletion,
   behaviorShardPlan,

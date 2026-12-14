@@ -19,6 +19,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
+
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
 import { StatusText } from "../atoms/status-text"
@@ -240,12 +241,9 @@ function usePanelWidth(storageKey: string) {
       },
       onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
         const node = content.current
-        if (
-          !(
-            node &&
-            ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-          )
-        ) {
+        if (!(
+          node && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+        )) {
           return
         }
         event.preventDefault()

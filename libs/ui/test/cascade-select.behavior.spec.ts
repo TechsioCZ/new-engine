@@ -548,9 +548,9 @@ test.describe("CascadeSelect browser behavior", () => {
         const item = await desktops.boundingBox()
         return Boolean(
           viewport &&
-            item &&
-            item.x >= viewport.x &&
-            item.x + item.width <= viewport.x + viewport.width
+          item &&
+          item.x >= viewport.x &&
+          item.x + item.width <= viewport.x + viewport.width
         )
       })
       .toBe(true)

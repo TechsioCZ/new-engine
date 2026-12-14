@@ -1,4 +1,5 @@
 import { pathToFileURL } from "node:url"
+
 import { getInterpretedFile } from "storybook/internal/common-original"
 
 // biome-ignore lint/performance/noBarrelFile: Jest's replacement must preserve Storybook's complete common-module API.

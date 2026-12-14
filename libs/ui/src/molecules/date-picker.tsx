@@ -45,6 +45,7 @@ import {
   useRef,
   useState,
 } from "react"
+
 import { Button, type ButtonProps } from "../atoms/button"
 import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
@@ -1246,13 +1247,11 @@ export function DatePicker({
       isDateUnavailable ? (date) => isDateUnavailable(date, locale) : undefined
     )
   const submitDraft = () => {
-    if (
-      !(
-        canConfirm &&
-        coordinator.draft &&
-        candidateAllowed(coordinator.draft.candidate)
-      )
-    ) {
+    if (!(
+      canConfirm &&
+      coordinator.draft &&
+      candidateAllowed(coordinator.draft.candidate)
+    )) {
       return
     }
 
@@ -1330,12 +1329,9 @@ export function DatePicker({
           }
         },
         sendSegmentInput: (_index, segment, input) => {
-          if (
-            !(
-              interactionBlocked ||
-              disabledProbeRef.current?.matches(":disabled")
-            )
-          ) {
+          if (!(
+            interactionBlocked || disabledProbeRef.current?.matches(":disabled")
+          )) {
             dateInputService.send({ type: "SEGMENT.INPUT", segment, input })
           }
         },
@@ -1623,8 +1619,8 @@ DatePicker.Segments = function DatePickerSegments({
       }
       const hasError = Boolean(
         validationMessage ||
-          dateInputApi.invalid ||
-          errorDescriptions.describedById
+        dateInputApi.invalid ||
+        errorDescriptions.describedById
       )
       const errorIds = joinDescribedBy(
         errorDescriptions.describedById,

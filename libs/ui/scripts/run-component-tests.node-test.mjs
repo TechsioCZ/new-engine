@@ -4,6 +4,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
+
 import {
   assertBehaviorCompletion,
   behaviorShardPlan,
@@ -85,8 +86,8 @@ test("an explicitly empty behavior allocation reports coverage without starting 
   const index = JSON.stringify({ entries: {} })
   fs.writeFileSync(path.join(storybook, "index.json"), index)
   // No executable is on PATH. Even probing Docker would fail this test.
-  const shard = Array.from({ length: 10 }, (_, i) => i + 1).find((index) =>
-    behaviorShardPlan("mobile", { index, total: 10 }).emptyAllocation
+  const shard = Array.from({ length: 10 }, (_, i) => i + 1).find(
+    (index) => behaviorShardPlan("mobile", { index, total: 10 }).emptyAllocation
   )
   assert.ok(shard)
   const inherited = Object.fromEntries(

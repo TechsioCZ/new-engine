@@ -2,6 +2,7 @@ import { createElement, createRef, type ReactNode, type RefObject } from "react"
 import { createPortal } from "react-dom"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vitest"
+
 import { Tooltip } from "../src/atoms/tooltip"
 import {
   OverlayContainerProvider,

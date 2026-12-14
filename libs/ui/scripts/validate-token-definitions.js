@@ -14,6 +14,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { performance } from "node:perf_hooks"
 import { fileURLToPath, pathToFileURL } from "node:url"
+
 import {
   COLOR_PREFIXES,
   CORNER_SHAPE_PREFIXES,

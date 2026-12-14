@@ -22,6 +22,7 @@ import {
   useContext,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Link, type LinkProps } from "../atoms/link"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
@@ -119,8 +120,7 @@ type FooterContextValue = {
 const FooterContext = createContext<FooterContextValue>({})
 
 interface FooterProps
-  extends HTMLAttributes<HTMLElement>,
-    VariantProps<typeof footerVariants> {
+  extends HTMLAttributes<HTMLElement>, VariantProps<typeof footerVariants> {
   children: ReactNode
 }
 

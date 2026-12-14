@@ -4,6 +4,9 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
+import { createVisualMatrix } from "../test/visual-projects.mjs"
+import { behaviorShardPlan } from "./component-behavior-shards.mjs"
 import {
   assertChangedShard,
   loadChangedShards,
@@ -11,9 +14,6 @@ import {
   summarizeChangedShards,
   verifyShards,
 } from "./verify-component-shards.mjs"
-
-import { createVisualMatrix } from "../test/visual-projects.mjs"
-import { behaviorShardPlan } from "./component-behavior-shards.mjs"
 
 /** @param {object} stats */
 function cleanReport(stats = {}) {
@@ -377,9 +377,8 @@ describe("verifyShards", () => {
           scope: "ui",
           groups: { desktop: 2 },
         }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) => {
         assertThrowsText(
@@ -398,9 +397,8 @@ describe("verifyShards", () => {
     withShardTree(
       {
         "expected.json": expectedPlan({ scope: "ui", groups: { desktop: 1 } }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
         [`${shardFolder("rest", 1)}/all.json`]: JSON.stringify(cleanReport()),
       },
       (root) => {
@@ -592,9 +590,8 @@ describe("behavior allocation coverage gate", () => {
         [`${shardFolder("visual", 1)}/index.json`]: JSON.stringify({
           entries: { a: { id: "a", type: "story" } },
         }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) =>
         assertThrowsText(
@@ -612,9 +609,8 @@ describe("behavior allocation coverage gate", () => {
     withShardTree(
       {
         "expected.json": expectedPlan({ scope: "ui", groups: { desktop: 1 } }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) =>
         assertThrowsText(
@@ -664,9 +660,8 @@ describe("behavior allocation coverage gate", () => {
             scope: "ui",
             groups: { desktop: 2 },
           }),
-          [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-            cleanReport()
-          ),
+          [`${shardFolder("desktop", 1)}/all.json`]:
+            JSON.stringify(cleanReport()),
           [`${folder}/all.json`]: JSON.stringify(cleanReport()),
         },
         (root) =>

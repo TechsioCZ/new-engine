@@ -8,6 +8,7 @@ import {
 } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Checkbox } from "../src/atoms/checkbox"
 import { FormCheckbox } from "../src/molecules/form-checkbox"
 import { Switch } from "../src/molecules/switch"

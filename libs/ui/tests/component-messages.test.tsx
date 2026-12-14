@@ -2,6 +2,7 @@
 import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
+
 import { Rating } from "../src/atoms/rating"
 import { Skeleton } from "../src/atoms/skeleton"
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"

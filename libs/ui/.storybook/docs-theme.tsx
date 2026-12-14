@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react"
 import { useEffect } from "react"
+
 import { ThemedDocsContainer } from "./docs-container"
 import { bindDocsTheme } from "./theme.mjs"
 import { UIDefaultsPanel } from "./ui-defaults-panel"

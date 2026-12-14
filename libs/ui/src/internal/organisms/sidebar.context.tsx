@@ -10,6 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
+
 import { type DrawerApi, useDrawer } from "../../molecules/drawer"
 
 export type SidebarSide = "start" | "end"

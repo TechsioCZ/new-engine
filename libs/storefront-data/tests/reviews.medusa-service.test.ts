@@ -1,5 +1,6 @@
 import type Medusa from "@medusajs/js-sdk"
 import { describe, expect, it, vi } from "vitest"
+
 import { createMedusaProductReviewService } from "../src/reviews/medusa-service"
 import type { ReviewBase } from "../src/reviews/types"
 

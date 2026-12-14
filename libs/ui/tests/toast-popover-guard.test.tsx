@@ -2,6 +2,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { createToaster, Toaster } from "../src/molecules/toast"
 
 const originalShowPopover = Object.getOwnPropertyDescriptor(

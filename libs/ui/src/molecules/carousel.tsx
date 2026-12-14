@@ -25,6 +25,7 @@ import {
   useId,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { ActionIcon } from "../atoms/action-icon"
 import type { IconType } from "../atoms/icon"
 import { Image, ImageWithFallback } from "../atoms/image"
@@ -164,12 +165,10 @@ const carouselMachine: typeof machine = {
         const previous = horizontal ? backward : "ArrowUp"
         const onKeyDown = (event: KeyboardEvent) => {
           const target = event.target
-          if (
-            !(
-              target instanceof scope.getWin().HTMLElement &&
-              group.contains(target)
-            )
-          ) {
+          if (!(
+            target instanceof scope.getWin().HTMLElement &&
+            group.contains(target)
+          )) {
             return
           }
           if (target.closest('[data-part="item-group"]') !== group) {

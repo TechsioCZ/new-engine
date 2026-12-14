@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { NumericInput } from "../src/atoms/numeric-input"
 import { TenPointScale } from "../stories/atoms/rating.stories"
 

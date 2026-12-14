@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
 import path from "node:path"
+
 import tailwindcss from "@tailwindcss/postcss"
 import postcss, {
   type AtRule,
@@ -11,6 +12,7 @@ import postcss, {
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { NumericInput } from "../src/atoms/numeric-input"
 import { Textarea } from "../src/atoms/textarea"
 import { Disabled as InputDisabled } from "../stories/atoms/input.stories"

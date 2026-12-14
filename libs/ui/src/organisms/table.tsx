@@ -16,6 +16,7 @@ import {
   useContext,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
@@ -158,7 +159,8 @@ function useTableContext() {
 
 // Root component
 interface TableProps
-  extends VariantProps<typeof tableVariants>,
+  extends
+    VariantProps<typeof tableVariants>,
     ComponentPropsWithoutRef<"table"> {
   ref?: Ref<HTMLTableElement>
 }

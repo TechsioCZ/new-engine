@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
+
 import ts from "typescript"
 
 const clientAPIs = new Set([
@@ -239,12 +240,10 @@ export function hasClientDirective(source) {
     ts.ScriptKind.JS
   )
   for (const statement of file.statements) {
-    if (
-      !(
-        ts.isExpressionStatement(statement) &&
-        ts.isStringLiteral(statement.expression)
-      )
-    ) {
+    if (!(
+      ts.isExpressionStatement(statement) &&
+      ts.isStringLiteral(statement.expression)
+    )) {
       return false
     }
     if (statement.expression.text === "use client") {

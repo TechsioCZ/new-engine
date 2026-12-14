@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Sizes, Variants } from "../stories/atoms/textarea.stories"
 
 function renderFixture(story: typeof Variants) {

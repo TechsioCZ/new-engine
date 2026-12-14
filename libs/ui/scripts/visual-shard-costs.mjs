@@ -7,6 +7,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import {
   assertVisualCompletion,
   visualStories,
@@ -16,7 +17,6 @@ import {
   assertBehaviorCompletion,
   behaviorShardPlan,
 } from "./component-behavior-shards.mjs"
-
 import { readExpectedComponents } from "./verify-component-shards.mjs"
 
 function find(directory, name) {
@@ -240,9 +240,8 @@ export function componentCosts(roots, { bundles = 10 } = {}) {
     medianCost: median(Object.values(behaviorFiles).map(({ cost }) => cost)),
     // Keep bundle 2's accessibility/install allowance. Ten bundles leave room
     // for the observed 1.65x browser slowdown, not just a balanced fast run.
-    cohostedCosts: Array.from(
-      { length: bundles },
-      (_, index) => index === 1 ? 225000 * 4 : 0
+    cohostedCosts: Array.from({ length: bundles }, (_, index) =>
+      index === 1 ? 225000 * 4 : 0
     ),
     files: behaviorFiles,
   }

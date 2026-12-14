@@ -1,7 +1,20 @@
 {
   "name": "@techsio/ui-kit-ai",
   "version": "0.5.0",
+  "private": true,
   "description": "Techsio UI Kit AI — Agent Plugins 1.0.0 package (skills + MCP) for developing and consuming the @techsio/ui-kit design system in Codex, Claude Code and GitHub Copilot.",
+  "keywords": [
+    "agent-plugins",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "design-system",
+    "github-copilot",
+    "plugin",
+    "techsio",
+    "ui-kit"
+  ],
+  "license": "MIT",
   "author": {
     "name": "Lukáš Chylík",
     "email": "lukaschylik93@gmail.com"
@@ -10,24 +23,6 @@
     "type": "git",
     "url": "git+https://github.com/TechsioCZ/new-engine.git",
     "directory": "libs/ui/agent-plugin"
-  },
-  "keywords": [
-    "techsio",
-    "ui-kit",
-    "design-system",
-    "agent-plugins",
-    "codex",
-    "claude-code",
-    "github-copilot",
-    "agent-skills",
-    "plugin"
-  ],
-  "license": "MIT",
-  "private": true,
-  "scripts": {
-    "sync-skills": "node scripts/sync-skills.mjs",
-    "build:manifests": "node scripts/build-client-manifests.mjs",
-    "validate": "node scripts/validate-plugin.mjs"
   },
   "files": [
     "plugin.json",
@@ -43,5 +38,10 @@
     "LICENSE",
     "README.md"
   ],
+  "scripts": {
+    "sync-skills": "node scripts/sync-skills.mjs",
+    "build:manifests": "node scripts/build-client-manifests.mjs",
+    "validate": "node scripts/validate-plugin.mjs"
+  },
   "_publishing": "Distributed as an Agent Plugins directory via a marketplace (git source), not via npm. To publish to npm instead, drop `private` and add `publishConfig.access`."
 }

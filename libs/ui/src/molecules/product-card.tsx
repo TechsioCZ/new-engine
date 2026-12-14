@@ -21,6 +21,7 @@ import {
   useContext,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Button as ButtonComponent } from "../atoms/button"
 import { Image, type ImageProps, ImageWithFallback } from "../atoms/image"
 import { Rating as RatingComponent, type RatingProps } from "../atoms/rating"

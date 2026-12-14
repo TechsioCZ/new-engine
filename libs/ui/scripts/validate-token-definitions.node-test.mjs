@@ -3,7 +3,9 @@ import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+
 import postcss from "postcss"
+
 import { findUndefinedReferences } from "./validate-token-definitions.js"
 
 const NONZERO_TOKEN_COUNT = /Found [1-9]\d+ total tokens/

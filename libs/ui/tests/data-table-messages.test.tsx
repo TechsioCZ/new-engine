@@ -2,6 +2,7 @@
 import { act, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import type { UiMessagesInput } from "../src/messages/ui-messages"
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"
 import {

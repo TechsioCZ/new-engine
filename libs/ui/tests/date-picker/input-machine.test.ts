@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest"
+
 import { datePickerInputMachine } from "../../src/internal/date-picker-input"
 
 const focusActiveSegment =

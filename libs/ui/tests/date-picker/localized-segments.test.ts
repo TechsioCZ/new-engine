@@ -2,6 +2,7 @@ import { CalendarDate } from "@internationalized/date"
 import { type ComponentType, createElement, Fragment } from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import {
   DatePicker,
   type DatePickerDayRootProps,

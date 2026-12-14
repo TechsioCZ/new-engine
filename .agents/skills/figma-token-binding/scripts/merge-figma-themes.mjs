@@ -85,7 +85,7 @@ function readToken(css, start) {
 
 function tokenize(css) {
   const tokens = []
-  for (let i = 0; i < css.length; ) {
+  for (let i = 0; i < css.length;) {
     const token = readToken(css, i)
     tokens.push(token)
     i = token.end

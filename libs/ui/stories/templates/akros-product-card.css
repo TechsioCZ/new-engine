@@ -45,9 +45,9 @@
 [data-akros-card-grid] {
   display: grid;
   grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(100%, var(--container-2xs)), 1fr)
-    );
+    auto-fit,
+    minmax(min(100%, var(--container-2xs)), 1fr)
+  );
   gap: var(--spacing-300);
   width: 100%;
   max-width: var(--container-5xl);

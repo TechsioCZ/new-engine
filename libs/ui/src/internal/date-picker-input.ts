@@ -25,13 +25,11 @@ export const datePickerInputMachine: typeof machine = {
           const active = doc.activeElement
           // A modal initially focuses the first segment. Zag's later RAF must
           // not steal focus back after the user moves to the calendar trigger.
-          if (
-            !(
-              control?.isConnected &&
-              active?.matches('[data-part="segment"]') &&
-              control.contains(active)
-            )
-          ) {
+          if (!(
+            control?.isConnected &&
+            active?.matches('[data-part="segment"]') &&
+            control.contains(active)
+          )) {
             return
           }
           control

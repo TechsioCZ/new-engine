@@ -2,6 +2,7 @@
 import { act, type ReactElement } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
+
 import { createToaster, Toaster } from "../src/molecules/toast"
 
 beforeAll(() => {

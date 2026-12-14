@@ -8,6 +8,7 @@ import {
 } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Button } from "../src/atoms/button"
 import { Rating } from "../src/atoms/rating"
 

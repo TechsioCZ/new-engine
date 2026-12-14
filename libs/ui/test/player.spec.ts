@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+
 import { installPlayerMediaFixture } from "./player-media-fixture.mjs"
 
 const PLAY_LABEL = /^(Play|Pause)$/
@@ -1359,12 +1360,12 @@ test("subtitle settings select actual cues and keep Off idempotent", async ({
           const box = await item.boundingBox()
           return Boolean(
             box &&
-              box.width >= 24 &&
-              box.height >= 24 &&
-              box.x >= 0 &&
-              box.y >= 0 &&
-              box.x + box.width <= viewport.width &&
-              box.y + box.height <= viewport.height
+            box.width >= 24 &&
+            box.height >= 24 &&
+            box.x >= 0 &&
+            box.y >= 0 &&
+            box.x + box.width <= viewport.width &&
+            box.y + box.height <= viewport.height
           )
         })
         .toBe(true)
@@ -1647,7 +1648,7 @@ test("picture-in-picture follows native support and enters and exits when availa
       (document.pictureInPictureEnabled &&
         typeof element.requestPictureInPicture === "function" &&
         !element.disablePictureInPicture) ||
-        nativeVideo.webkitSupportsPresentationMode?.("picture-in-picture")
+      nativeVideo.webkitSupportsPresentationMode?.("picture-in-picture")
     )
   })
   const enter = page.getByRole("button", {

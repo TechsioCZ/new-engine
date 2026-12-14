@@ -5,7 +5,9 @@
 /** @import { Channel } from "storybook/internal/channels" */
 import { appendFileSync, mkdirSync } from "node:fs"
 import path from "node:path"
+
 import { getStoryContext } from "@storybook/test-runner"
+
 import { installPlayerMediaFixture } from "../test/player-media-fixture.mjs"
 import {
   assertCalibration,
@@ -14,8 +16,8 @@ import {
   blockingViolations,
   calibrationIds,
 } from "./a11y-policy.mjs"
-import { checkChartPointerSelection } from "./chart-pointer-regression.mjs"
 import { recordA11yResult } from "./a11y-report.mjs"
+import { checkChartPointerSelection } from "./chart-pointer-regression.mjs"
 
 /**
  * @typedef {Window & {
@@ -99,7 +101,9 @@ const testRunnerConfig = {
     // The planner excludes other brands' locked examples. A mismatch is a
     // broken plan, never a passing test with no accessibility scan.
     if (effectiveBrand !== brand || effectiveMode !== mode) {
-      throw new Error(`Story ${context.id} rendered ${effectiveBrand}/${effectiveMode} in the ${brand}/${mode} scan`)
+      throw new Error(
+        `Story ${context.id} rendered ${effectiveBrand}/${effectiveMode} in the ${brand}/${mode} scan`
+      )
     }
     await page.waitForFunction(
       ({ brand: expectedBrand, mode: expectedMode }) => {

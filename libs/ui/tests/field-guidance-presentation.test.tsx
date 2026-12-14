@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { StatusText } from "../src/atoms/status-text"
 import { ReadOnly as CheckboxReadOnly } from "../stories/atoms/checkbox.stories"
 import { Variants as InputVariants } from "../stories/atoms/input.stories"

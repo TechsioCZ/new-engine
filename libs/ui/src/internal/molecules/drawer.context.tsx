@@ -15,6 +15,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
+
 import { type DrawerSize, drawerVariants } from "./drawer.styles"
 
 export type DrawerApi = drawer.Api<PropTypes>

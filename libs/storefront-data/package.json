@@ -2,13 +2,25 @@
   "name": "@techsio/storefront-data",
   "version": "0.1.1",
   "description": "Medusa-first storefront data layer built on TanStack Query.",
+  "keywords": [
+    "ecommerce",
+    "medusa",
+    "react",
+    "storefront",
+    "tanstack-intent",
+    "tanstack-query"
+  ],
   "license": "MIT",
-  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TechsioCZ/new-engine.git",
     "directory": "libs/storefront-data"
   },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "type": "module",
   "exports": {
     ".": null,
     "./package.json": "./package.json",
@@ -345,10 +357,9 @@
       "import": "./dist/regions/types.js"
     }
   },
-  "files": [
-    "dist",
-    "skills"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rslib build",
     "dev": "rslib build --watch",
@@ -357,6 +368,28 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.type-tests.json",
     "validate:package": "node scripts/validate-package.mjs",
     "validate:release": "pnpm typecheck && pnpm test && pnpm build && pnpm validate:package"
+  },
+  "devDependencies": {
+    "@medusajs/js-sdk": "2.18.0",
+    "@medusajs/types": "2.18.0",
+    "@rsbuild/plugin-react": "^1.4.1",
+    "@rslib/core": "^0.18.0",
+    "@tanstack/intent": "^0.0.42",
+    "@testing-library/react": "^16.3.1",
+    "@types/react": "^19.2.3",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^27.4.0",
+    "msw": "^2.8.0",
+    "typescript": "^5.9.3",
+    "vite": "catalog:vite5-testing",
+    "vitest": "catalog:vite5-testing"
+  },
+  "peerDependencies": {
+    "@medusajs/js-sdk": ">=2.15.2",
+    "@medusajs/types": ">=2.15.2",
+    "@tanstack/react-query": ">=5.0.0",
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0"
   },
   "nx": {
     "tags": [
@@ -397,38 +430,5 @@
         }
       }
     }
-  },
-  "devDependencies": {
-    "@medusajs/js-sdk": "2.18.0",
-    "@medusajs/types": "2.18.0",
-    "@rsbuild/plugin-react": "^1.4.1",
-    "@rslib/core": "^0.18.0",
-    "@tanstack/intent": "^0.0.42",
-    "@testing-library/react": "^16.3.1",
-    "@types/react": "^19.2.3",
-    "@types/react-dom": "^19.2.3",
-    "jsdom": "^27.4.0",
-    "msw": "^2.8.0",
-    "typescript": "^5.9.3",
-    "vite": "catalog:vite5-testing",
-    "vitest": "catalog:vite5-testing"
-  },
-  "peerDependencies": {
-    "@medusajs/js-sdk": ">=2.15.2",
-    "@medusajs/types": ">=2.15.2",
-    "@tanstack/react-query": ">=5.0.0",
-    "react": ">=19.2.0",
-    "react-dom": ">=19.2.0"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "keywords": [
-    "ecommerce",
-    "medusa",
-    "react",
-    "storefront",
-    "tanstack-intent",
-    "tanstack-query"
-  ]
+  }
 }

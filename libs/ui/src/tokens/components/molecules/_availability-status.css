@@ -11,8 +11,7 @@
   --spacing-availability-status-icon-base: var(--spacing-250);
   --spacing-availability-status-pending-line-base: var(--spacing-250);
   --spacing-availability-status-pending-width-base: calc(
-    var(--spacing-950) *
-    2
+    var(--spacing-950) * 2
   );
 
   /* Derived color layer */

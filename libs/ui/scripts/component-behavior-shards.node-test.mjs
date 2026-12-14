@@ -4,13 +4,13 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
+
+import { shardVisualStories } from "../test/visual-projects.mjs"
+import costs from "../test/visual-shard-costs.json" with { type: "json" }
 import {
   assertBehaviorCompletion,
   behaviorShardPlan,
 } from "./component-behavior-shards.mjs"
-
-import costs from "../test/visual-shard-costs.json" with { type: "json" }
-import { shardVisualStories } from "../test/visual-projects.mjs"
 
 const runner = path.join(import.meta.dirname, "run-component-tests.mjs")
 const root = path.resolve(import.meta.dirname, "../test")

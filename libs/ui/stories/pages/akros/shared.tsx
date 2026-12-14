@@ -8,6 +8,7 @@
  * so the orders list, the order detail and the dashboard tell one story.
  */
 import { type ReactNode, useState } from "react"
+
 import { Badge } from "../../../src/atoms/badge"
 import { Icon, type IconType } from "../../../src/atoms/icon"
 import { StatusText } from "../../../src/atoms/status-text"

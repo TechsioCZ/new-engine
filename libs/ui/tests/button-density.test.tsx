@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Button } from "../src/atoms/button"
 import { LinkButton } from "../src/atoms/link-button"
 

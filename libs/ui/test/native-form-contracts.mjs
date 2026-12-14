@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test"
+
 import { openContractStory } from "./visual-shared-contracts.mjs"
 
 /** @import { Page } from "@playwright/test" */

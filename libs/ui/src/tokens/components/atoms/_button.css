@@ -51,10 +51,10 @@
  * busy, not unavailable: its aria-disabled guard keeps the variant paint. */
 @utility button-disabled {
   &:is(
-      :disabled,
-      [data-disabled=""],
-      [aria-disabled="true"]:not([data-loading])
-    ),
+    :disabled,
+    [data-disabled=""],
+    [aria-disabled="true"]:not([data-loading])
+  ),
   &:is(
       :disabled,
       [data-disabled=""],

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import tailwindcss from "@tailwindcss/postcss"
 import postcss, {
   type AtRule,
@@ -10,6 +11,7 @@ import postcss, {
 } from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Label } from "../src/atoms/label"
 
 // Focused regression for the Business label hierarchy: the alias the Label atom

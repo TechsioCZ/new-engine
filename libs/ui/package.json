@@ -2,12 +2,16 @@
   "name": "@techsio/ui-kit",
   "version": "0.3.2",
   "license": "MIT",
-  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TechsioCZ/new-engine.git",
     "directory": "libs/ui"
   },
+  "files": [
+    "dist",
+    "src/tokens"
+  ],
+  "type": "module",
   "exports": {
     "./hotkeys": {
       "types": "./dist/src/hotkeys.d.ts",
@@ -71,10 +75,9 @@
       "import": "./dist/utils.js"
     }
   },
-  "files": [
-    "dist",
-    "src/tokens"
-  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "rslib build",
     "check:package": "cross-env RSLIB_CHECK_OUTPUT=true rslib build && node scripts/validate-package-exports.mjs && pnpm check:consumer",
@@ -209,8 +212,5 @@
     "@types/react-dom": ">=19.2.0",
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0"
-  },
-  "publishConfig": {
-    "access": "public"
   }
 }

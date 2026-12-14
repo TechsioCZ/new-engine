@@ -4,7 +4,11 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
-import { baselinePathsForShard, trackedBaselines } from "./component-baselines.mjs"
+
+import {
+  baselinePathsForShard,
+  trackedBaselines,
+} from "./component-baselines.mjs"
 
 test("a shard checks out every capture variant but no retired project", () => {
   const prefix = "libs/ui/test/visual.spec.ts-snapshots/"
@@ -19,20 +23,32 @@ test("a shard checks out every capture variant but no retired project", () => {
     "atoms-button--default-retired-mobile-light-linux.png",
     "atoms-checkbox--default-business-desktop-light-linux.png",
   ].map((name) => prefix + name)
-  assert.deepEqual(baselinePathsForShard({
-    files,
-    stories: [{ id: "atoms-checkbox--default" }, { id: "atoms-button--default" }],
-    projects: [{ name: "business-desktop-light" }, { name: "business-mobile-light" }],
-    shard: { index: 1, total: 2 },
-  }), chosen.map((name) => prefix + name))
+  assert.deepEqual(
+    baselinePathsForShard({
+      files,
+      stories: [
+        { id: "atoms-checkbox--default" },
+        { id: "atoms-button--default" },
+      ],
+      projects: [
+        { name: "business-desktop-light" },
+        { name: "business-mobile-light" },
+      ],
+      shard: { index: 1, total: 2 },
+    }),
+    chosen.map((name) => prefix + name)
+  )
   // Checkbox belonged to shard 2 in the full list, but is shard 1 when it is
   // the only changed story. Its actual pixels must still be downloaded.
-  assert.deepEqual(baselinePathsForShard({
-    files,
-    stories: [{ id: "atoms-checkbox--default" }],
-    projects: [{ name: "business-desktop-light" }],
-    shard: { index: 1, total: 2 },
-  }), [prefix + "atoms-checkbox--default-business-desktop-light-linux.png"])
+  assert.deepEqual(
+    baselinePathsForShard({
+      files,
+      stories: [{ id: "atoms-checkbox--default" }],
+      projects: [{ name: "business-desktop-light" }],
+      shard: { index: 1, total: 2 },
+    }),
+    [prefix + "atoms-checkbox--default-business-desktop-light-linux.png"]
+  )
 })
 
 test("the reviewed inventory survives sparse checkout and selected blobs remain real", (t) => {
@@ -40,10 +56,13 @@ test("the reviewed inventory survives sparse checkout and selected blobs remain 
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const env = {
     ...process.env,
-    GIT_AUTHOR_NAME: "CI test", GIT_AUTHOR_EMAIL: "ci@example.invalid",
-    GIT_COMMITTER_NAME: "CI test", GIT_COMMITTER_EMAIL: "ci@example.invalid",
+    GIT_AUTHOR_NAME: "CI test",
+    GIT_AUTHOR_EMAIL: "ci@example.invalid",
+    GIT_COMMITTER_NAME: "CI test",
+    GIT_COMMITTER_EMAIL: "ci@example.invalid",
   }
-  const git = (...args) => execFileSync("git", args, { cwd: root, env, stdio: "pipe" })
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: root, env, stdio: "pipe" })
   git("init", "-q")
   const prefix = "libs/ui/test/visual.spec.ts-snapshots/"
   fs.mkdirSync(path.join(root, prefix), { recursive: true })
@@ -58,7 +77,10 @@ test("the reviewed inventory survives sparse checkout and selected blobs remain 
   git("sparse-checkout", "set", "--no-cone", "/*", `!/${prefix}*`)
   assert.ok(!fs.existsSync(path.join(root, selected)))
   git("sparse-checkout", "add", `/${selected}`)
-  assert.equal(fs.readFileSync(path.join(root, selected), "utf8"), "reviewed pixels")
+  assert.equal(
+    fs.readFileSync(path.join(root, selected), "utf8"),
+    "reviewed pixels"
+  )
   assert.ok(!fs.existsSync(path.join(root, other)))
   assert.deepEqual(trackedBaselines(root), inventory)
 })

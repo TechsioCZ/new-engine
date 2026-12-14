@@ -18,14 +18,12 @@ export async function assertDecodedVisualImages(storyId) {
   ]).get(storyId)
   /** @param {Element | null | undefined} replacement */
   function isRenderedAccessibleReplacement(replacement) {
-    if (
-      !(
-        replacement?.getAttribute("aria-label")?.trim() &&
-        Array.from(replacement.getClientRects()).some(
-          (box) => box.width > 0 && box.height > 0
-        )
+    if (!(
+      replacement?.getAttribute("aria-label")?.trim() &&
+      Array.from(replacement.getClientRects()).some(
+        (box) => box.width > 0 && box.height > 0
       )
-    ) {
+    )) {
       return false
     }
     for (let element = replacement; element; element = element.parentElement) {
@@ -52,9 +50,11 @@ export async function assertDecodedVisualImages(storyId) {
     ) {
       continue
     }
-    if (
-      !(image.complete && image.naturalWidth > 0 && image.naturalHeight > 0)
-    ) {
+    if (!(
+      image.complete &&
+      image.naturalWidth > 0 &&
+      image.naturalHeight > 0
+    )) {
       const media = image.closest('[data-image-state="error"]')
       const fallback = media?.querySelector('[data-image-fallback][role="img"]')
       if (

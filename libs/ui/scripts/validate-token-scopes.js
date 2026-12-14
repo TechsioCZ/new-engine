@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import postcss from "postcss"
 
 const root = fileURLToPath(new URL("../src/tokens/", import.meta.url))

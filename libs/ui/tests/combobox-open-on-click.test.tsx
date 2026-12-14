@@ -2,6 +2,7 @@
 import { act, type ReactElement } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Combobox } from "../src/molecules/combobox"
 
 const items = [

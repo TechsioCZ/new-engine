@@ -1,5 +1,6 @@
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
+
 import { getJestConfig } from "@storybook/test-runner"
 
 const config = getJestConfig()
@@ -25,9 +26,8 @@ export default {
     "^storybook/internal/common$": fileURLToPath(
       new URL("./test-runner-common.mjs", import.meta.url)
     ),
-    "^storybook/internal/common-original$": require.resolve(
-      "storybook/internal/common"
-    ),
+    "^storybook/internal/common-original$":
+      require.resolve("storybook/internal/common"),
   },
   modulePathIgnorePatterns: [
     ...(config.modulePathIgnorePatterns ?? []),

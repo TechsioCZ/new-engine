@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 import path from "node:path"
+
 import { calibrationIds } from "../.storybook/a11y-policy.mjs"
 
 const NEWLINE_REGEX = /\r?\n/

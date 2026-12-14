@@ -1,5 +1,7 @@
 import os from "node:os"
+
 import { defineConfig, devices } from "@playwright/test"
+
 import {
   createProjectNames,
   createVisualMatrix,

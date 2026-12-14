@@ -4,6 +4,7 @@ import fs from "node:fs"
 import { syncBuiltinESMExports } from "node:module"
 import { join } from "node:path"
 import { test } from "node:test"
+
 import {
   buildExports,
   isSingleColor,

@@ -1,6 +1,7 @@
 import { type ChangeEvent, createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import { Checkbox, type CheckboxProps } from "../src/atoms/checkbox"
 import { Rating } from "../src/atoms/rating"
 import { getControlledChoiceInputProps } from "../src/internal/choice-control"

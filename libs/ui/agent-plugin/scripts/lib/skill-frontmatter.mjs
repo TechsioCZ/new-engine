@@ -337,9 +337,9 @@ export function validateSkillPrerequisites(source, name, exists) {
   for (const dependency of String(readSkillField(source, "requires") ?? "")
     .split(/\s+/)
     .filter(Boolean)) {
-    if (
-      !(SKILL_NAME_RE.test(dependency) && exists(`../${dependency}/SKILL.md`))
-    ) {
+    if (!(
+      SKILL_NAME_RE.test(dependency) && exists(`../${dependency}/SKILL.md`)
+    )) {
       problems.push(`missing bundled prerequisite skill "${dependency}"`)
     }
   }
@@ -358,15 +358,13 @@ export function validateSkillPrerequisites(source, name, exists) {
     }
   }
   for (const resource of resources) {
-    if (
-      !(
-        // Resolve from SKILL.md: plugin-wide, own or sibling-skill references.
-        // Only reference subtrees are allowed; no arbitrary parent traversal.
-        /^(?:\.\.\/\.\.\/|\.\.\/[a-z0-9]+(?:-[a-z0-9]+)*\/)?references\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md$/.test(
-          resource
-        ) && exists(resource)
-      )
-    ) {
+    if (!(
+      // Resolve from SKILL.md: plugin-wide, own or sibling-skill references.
+      // Only reference subtrees are allowed; no arbitrary parent traversal.
+      /^(?:\.\.\/\.\.\/|\.\.\/[a-z0-9]+(?:-[a-z0-9]+)*\/)?references\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md$/.test(
+        resource
+      ) && exists(resource)
+    )) {
       problems.push(`missing or invalid bundled resource "${resource}"`)
     }
   }

@@ -49,7 +49,7 @@ function fixture(t) {
     assert.equal(result.status, 0, result.stderr)
     return {
       expected: JSON.parse(
-        fs.readFileSync(path.join(temporary, "ui-build-plan/expected.json")),
+        fs.readFileSync(path.join(temporary, "ui-build-plan/expected.json"))
       ),
       temporary,
     }
@@ -93,7 +93,7 @@ test("pushes and unavailable bases keep the full ten-bundle regression gate", (t
     assert.equal(run.expected.a11y.total, 4)
     assert.deepEqual(
       run.expected.components.include.map((bundle) => bundle.a11y),
-      ["", "n1-light@1/1 akros-light@2/2", "", "", "", "", "", "", "", ""],
+      ["", "n1-light@1/1 akros-light@2/2", "", "", "", "", "", "", "", ""]
     )
     // The reusable workflow actually starts this matrix. A stale YAML count
     // would either omit suites or leave the required gate waiting for reports.
@@ -101,13 +101,21 @@ test("pushes and unavailable bases keep the full ten-bundle regression gate", (t
       new URL("../../../.github/workflows/ui-quality.yml", import.meta.url),
       "utf8"
     )
-    const matrix = [...workflow.matchAll(
-      /\{group: (\w+), shard: (\d+), total: (\d+), a11y: "([^"]*)"\}/g
-    )].map(([, group, shard, total, a11y]) => ({
-      group, shard: Number(shard), total: Number(total), a11y,
+    const matrix = [
+      ...workflow.matchAll(
+        /\{group: (\w+), shard: (\d+), total: (\d+), a11y: "([^"]*)"\}/g
+      ),
+    ].map(([, group, shard, total, a11y]) => ({
+      group,
+      shard: Number(shard),
+      total: Number(total),
+      a11y,
     }))
     assert.deepEqual(matrix, run.expected.components.include)
-    assert.equal(Number(workflow.match(/max-parallel: (\d+)/)[1]), matrix.length)
+    assert.equal(
+      Number(workflow.match(/max-parallel: (\d+)/)[1]),
+      matrix.length
+    )
   }
 })
 
@@ -122,9 +130,9 @@ test("all consumers derive the same UI scope and NUL-separated changed paths", (
   assert.equal(
     fs.readFileSync(
       path.join(a.temporary, "ui-changed-files/changed-files.txt"),
-      "utf8",
+      "utf8"
     ),
-    file + "\0",
+    file + "\0"
   )
 })
 
@@ -136,7 +144,7 @@ test("scope-neutral diffs declare zero heavy reports; workflow diffs require ful
   assert.equal(none.expected.a11y.total, 0)
   const full = f.plan(
     "changed",
-    f.commit(".github/workflows/ui-quality.yml", "workflow"),
+    f.commit(".github/workflows/ui-quality.yml", "workflow")
   )
   assert.equal(full.expected.scope, "full")
 })
@@ -145,7 +153,7 @@ test("changed-file lists above one MiB still produce a complete plan", (t) => {
   const f = fixture(t)
   const paths = Array.from(
     { length: 6000 },
-    (_, index) => `changed-${index}-${"x".repeat(180)}.md`,
+    (_, index) => `changed-${index}-${"x".repeat(180)}.md`
   )
   const changed = paths.sort().join("\0") + "\0"
   assert.ok(Buffer.byteLength(changed) > 1024 * 1024)
@@ -155,8 +163,8 @@ test("changed-file lists above one MiB still produce a complete plan", (t) => {
   assert.equal(
     fs.readFileSync(
       path.join(run.temporary, "ui-changed-files/changed-files.txt"),
-      "utf8",
+      "utf8"
     ),
-    changed,
+    changed
   )
 })

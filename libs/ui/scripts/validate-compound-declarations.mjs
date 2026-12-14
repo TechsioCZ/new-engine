@@ -1,6 +1,7 @@
 import { glob, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+
 import ts from "typescript"
 
 const sourceExtension = /\.tsx?$/
@@ -23,12 +24,10 @@ function collectComponentMembers(source) {
   const componentMembers = new Map()
 
   for (const statement of source.statements) {
-    if (
-      !(
-        ts.isExpressionStatement(statement) &&
-        ts.isBinaryExpression(statement.expression)
-      )
-    ) {
+    if (!(
+      ts.isExpressionStatement(statement) &&
+      ts.isBinaryExpression(statement.expression)
+    )) {
       continue
     }
 
@@ -118,17 +117,15 @@ function getRuntimePropertyKey(property) {
     return name
   }
   for (const declaration of property.declarations ?? []) {
-    if (
-      !(
-        (ts.isPropertySignature(declaration) ||
-          ts.isMethodSignature(declaration) ||
-          ts.isPropertyDeclaration(declaration) ||
-          ts.isMethodDeclaration(declaration) ||
-          ts.isGetAccessorDeclaration(declaration) ||
-          ts.isSetAccessorDeclaration(declaration)) &&
-        ts.isComputedPropertyName(declaration.name)
-      )
-    ) {
+    if (!(
+      (ts.isPropertySignature(declaration) ||
+        ts.isMethodSignature(declaration) ||
+        ts.isPropertyDeclaration(declaration) ||
+        ts.isMethodDeclaration(declaration) ||
+        ts.isGetAccessorDeclaration(declaration) ||
+        ts.isSetAccessorDeclaration(declaration)) &&
+      ts.isComputedPropertyName(declaration.name)
+    )) {
       continue
     }
     const expression = declaration.name.expression

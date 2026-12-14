@@ -4,7 +4,9 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
 import { PNG } from "pngjs"
+
 import {
   assertUsable,
   chooseRun,
