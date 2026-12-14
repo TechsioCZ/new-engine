@@ -255,4 +255,22 @@ describe("Business field focus", () => {
     )
     expect(numeric.selector).toContain(":has(:is(input:focus))")
   })
+
+  it("keeps field focus over hover on a hovered, focused field", async () => {
+    // Same specificity, so source order decides: field-focus must come after
+    // hover, like focus: did. focus-within: would sort before hover:.
+    const source = [
+      '@import "tailwindcss" source(none);',
+      `@import "${path.join(tokensDir, "_reset.css")}";`,
+      '@source inline("hover:bg-red-500 field-focus:bg-blue-500");',
+    ].join("\n")
+    const { css } = await postcss([tailwindcss()]).process(source, {
+      from: path.join(tokensDir, "field-focus-order-probe.css"),
+    })
+    const hoverAt = css.indexOf(".hover\\:bg-red-500")
+    const focusAt = css.indexOf(".field-focus\\:bg-blue-500")
+    expect(hoverAt).toBeGreaterThan(-1)
+    expect(focusAt).toBeGreaterThan(hoverAt)
+    expect(css).toContain(".field-focus\\:bg-blue-500:focus")
+  })
 })
