@@ -149,12 +149,15 @@ const numericInputVariants = tv({
     input: [
       "h-full min-w-0 flex-1 rounded-none border-none",
       "bg-numeric-input-input-bg",
-      "focus-visible:bg-numeric-input-input-bg",
+      // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
+      // style on mouse focus too: `type="date"` and other non-text inputs do not match
+      // `:focus-visible` on click.
+      "focus-within:bg-numeric-input-input-bg",
       "hover:bg-numeric-input-input-bg",
       "disabled:hover:bg-numeric-input-input-bg",
       "disabled:cursor-not-allowed",
       "focus-visible:outline-hidden",
-      "duration-0 data-invalid:focus-visible:border-input-border-danger-focus",
+      "duration-0 data-invalid:focus-within:border-input-border-danger-focus",
     ],
     // Reserve the stepper width; only the editor shrinks in a narrow field.
     triggerContainer: [

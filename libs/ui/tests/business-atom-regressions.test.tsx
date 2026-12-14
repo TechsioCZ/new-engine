@@ -121,7 +121,7 @@ describe("Business atom regressions", () => {
       </NumericInput>
     )
     const input = canvas.querySelector('[role="spinbutton"]')
-    for (const state of ["focus-visible", "hover"]) {
+    for (const state of ["focus-within", "hover"]) {
       expect(
         input?.classList.contains(`${state}:bg-numeric-input-input-bg`)
       ).toBe(true)

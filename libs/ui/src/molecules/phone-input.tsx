@@ -156,7 +156,10 @@ const phoneInputVariants = tv({
       "text-phone-input-fg",
       "placeholder:text-phone-input-fg-placeholder",
       "hover:bg-phone-input-input-bg-hover",
-      "focus-visible:bg-phone-input-input-bg-focus",
+      // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
+      // style on mouse focus too: `type="date"` and other non-text inputs do not match
+      // `:focus-visible` on click.
+      "focus-within:bg-phone-input-input-bg-focus",
       "focus-visible:outline-hidden",
       "disabled:text-phone-input-fg-disabled",
     ],

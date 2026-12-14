@@ -118,9 +118,7 @@ const selectVariants = tv({
       "text-start",
       "hover:bg-select-trigger-bg-hover",
       "hover:border-select-trigger-border-hover",
-      // Keyboard focus, and the open popup for mouse users: a click shows the
-      // focus border while choosing, not after the popup closes.
-      "focus-visible:border-select-trigger-border-focus data-[state=open]:border-select-trigger-border-focus",
+      "focus-visible:border-select-trigger-border-focus",
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-select-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",

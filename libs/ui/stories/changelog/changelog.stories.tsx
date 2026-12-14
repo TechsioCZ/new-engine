@@ -14,31 +14,32 @@ const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
 ### Input v2.0.1
-- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### NumericInput v2.0.1
-- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### Textarea v2.0.1
-- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### Combobox v1.9.1
-- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### PhoneInput v1.3.1
-- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### DatePicker v2.0.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.
+- The AM/PM select in the time field shows the pointer cursor, like the other clickable controls.
 
 ### Menu v1.5.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Items are highlighted through \`data-highlighted\`, so nothing changes visually.
 
 ### Select v1.5.1
-- The trigger's focus border shows on keyboard focus (\`focus-visible\`) and while the popup is open, so a mouse click no longer leaves the border on after the popup closes.
+- The trigger's focus border shows only on keyboard focus (\`focus-visible\`), so a mouse click no longer leaves it on after the popup closes.
 
 ### CascadeSelect v1.3.1
-- The trigger's focus border shows on keyboard focus (\`focus-visible\`) and while the popup is open, so a mouse click no longer leaves the border on after the popup closes. The column step number uses tabular figures.
+- The trigger's focus border shows only on keyboard focus (\`focus-visible\`), so a mouse click no longer leaves it on after the popup closes. The column step number uses tabular figures.
 
 ### ColorSelect v1.3.1
 - The item count uses tabular figures, so its width doesn't shift as the count changes.

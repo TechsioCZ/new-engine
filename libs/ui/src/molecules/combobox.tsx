@@ -85,7 +85,10 @@ const comboboxVariants = tv({
     input: [
       "relative h-full min-w-0 flex-1 border-none bg-combobox-input-bg-base",
       "hover:bg-combobox-input-bg-hover focus-visible:outline-hidden",
-      "focus-visible:bg-combobox-input-bg-focus",
+      // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
+      // style on mouse focus too: `type="date"` and other non-text inputs do not match
+      // `:focus-visible` on click.
+      "focus-within:bg-combobox-input-bg-focus",
       "placeholder:text-combobox-fg-placeholder",
       "data-disabled:text-combobox-fg-disabled",
       "data-disabled:bg-combobox-bg-disabled",

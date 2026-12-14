@@ -485,7 +485,7 @@ const datePickerVariants = tv({
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-date-picker-time-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",
-      "disabled:cursor-not-allowed disabled:opacity-date-picker-disabled",
+      "cursor-pointer disabled:cursor-not-allowed disabled:opacity-date-picker-disabled",
     ],
     timeZone:
       "ms-auto self-center truncate text-date-picker-time-label text-date-picker-time-label-fg",

@@ -52,7 +52,7 @@
     "systomic/tabular-nums": "warn",
     // Waiting on a kit cursor policy (pointer on everything clickable, or the
     // native arrow); promote to error once decided and fixed.
-    "systomic/interactive-cursor": "warn",
+    "systomic/interactive-cursor": ["warn", { "cursor": "pointer" }],
     "systomic/interactive-select-none": "warn",
     // Date is public API of a published library, and Temporal isn't in every
     // browser the kit supports.

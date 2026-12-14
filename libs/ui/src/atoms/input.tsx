@@ -32,7 +32,10 @@ const inputVariants = tv({
     "rounded-input",
     "transition duration-200 motion-reduce:transition-none",
     "hover:border-input-border-hover hover:bg-input-bg-hover",
-    "focus-visible:border-input-border-focus focus-visible:bg-input-bg-focus",
+    // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
+    // style on mouse focus too: `type="date"` and other non-text inputs do not match
+    // `:focus-visible` on click.
+    "focus-within:border-input-border-focus focus-within:bg-input-bg-focus",
     "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
     "focus-visible:outline-input-ring",
     "focus-visible:outline-offset-(length:--default-ring-offset)",
@@ -42,7 +45,7 @@ const inputVariants = tv({
     "user-invalid:border-(length:--border-width-validation)",
     "user-invalid:border-input-border-danger-base",
     "user-invalid:hover:border-input-border-danger-hover",
-    "user-invalid:focus-visible:border-input-border-danger-focus",
+    "user-invalid:focus-within:border-input-border-danger-focus",
   ],
   variants: {
     size: {
@@ -56,19 +59,19 @@ const inputVariants = tv({
         "border-(length:--border-width-validation)",
         "border-input-border-danger-base",
         "hover:border-input-border-danger-hover",
-        "focus-visible:border-input-border-danger-focus",
+        "focus-within:border-input-border-danger-focus",
       ],
       success: [
         "border-(length:--border-width-validation)",
         "border-input-border-success-base",
         "hover:border-input-border-success-hover",
-        "focus-visible:border-input-border-success-focus",
+        "focus-within:border-input-border-success-focus",
       ],
       warning: [
         "border-(length:--border-width-validation)",
         "border-input-border-warning-base",
         "hover:border-input-border-warning-hover",
-        "focus-visible:border-input-border-warning-focus",
+        "focus-within:border-input-border-warning-focus",
       ],
     },
     withButtonInside: {
@@ -97,7 +100,7 @@ const inputVariants = tv({
       readOnly: true,
       class: [
         "hover:border-input-border-readonly-hover",
-        "focus-visible:border-input-border-readonly-focus",
+        "focus-within:border-input-border-readonly-focus",
       ],
     },
   ],

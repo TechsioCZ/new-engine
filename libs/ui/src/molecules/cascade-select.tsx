@@ -107,9 +107,7 @@ export const cascadeSelectVariants = tv({
       "text-start font-normal",
       "hover:border-cascade-select-trigger-border-hover",
       "hover:bg-cascade-select-trigger-bg-hover",
-      // Keyboard focus, and the open popup for mouse users: a click shows the
-      // focus border while choosing, not after the popup closes.
-      "focus-visible:border-cascade-select-trigger-border-focus data-[state=open]:border-cascade-select-trigger-border-focus",
+      "focus-visible:border-cascade-select-trigger-border-focus",
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-cascade-select-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",
