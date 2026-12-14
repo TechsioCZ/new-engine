@@ -14,19 +14,19 @@ const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
 ### Input v2.0.1
-- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### NumericInput v2.0.1
-- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### Textarea v2.0.1
-- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### Combobox v1.9.1
-- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### PhoneInput v1.3.1
-- The field's focus styles use \`focus-within\` instead of \`focus\`. On the field element itself both match the same way, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
 ### DatePicker v2.0.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.

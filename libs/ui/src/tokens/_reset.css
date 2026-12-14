@@ -17,6 +17,15 @@
   }
 }
 
+/*
+ * Form fields show their focus style on any focus, mouse included: a clicked
+ * type="date" field does not match :focus-visible. Same selector as focus:,
+ * but a custom variant sorts after hover:, so a hovered field that has focus
+ * keeps the focus colour. Use it only on the <input>/<textarea> itself;
+ * buttons and other controls use focus-visible:.
+ */
+@custom-variant field-focus (&:focus);
+
 @layer base {
   :root {
     /* Lets height/width transition to and from `auto` (accordions, disclosures). */

@@ -74,8 +74,9 @@ async function compileFieldFocusCss() {
   const source = [
     '@import "tailwindcss" source(none);',
     `@import "${path.join(tokensDir, "figma/variables.css")}";`,
+    `@import "${path.join(tokensDir, "_reset.css")}";`,
     `@import "${businessAtomsPath}";`,
-    '@source inline("focus-within:bg-input-bg-focus focus-within:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
+    '@source inline("field-focus:bg-input-bg-focus field-focus:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
   ].join("\n")
   const { css } = await postcss([tailwindcss()]).process(source, {
     from: path.join(tokensDir, "business-field-focus-probe.css"),
@@ -171,14 +172,14 @@ describe("Business field focus", () => {
       renderToStaticMarkup(<Input aria-label="Name" defaultValue="Alex" />)
     )
     expect(inputClasses).toContain("bg-input-bg-base")
-    expect(inputClasses).toContain("focus-within:bg-input-bg-focus")
+    expect(inputClasses).toContain("field-focus:bg-input-bg-focus")
     expect(inputClasses).toContain("disabled:hover:bg-input-bg-disabled")
 
     const textareaClasses = classAttribute(
       renderToStaticMarkup(<Textarea aria-label="Notes" defaultValue="Hi" />)
     )
     expect(textareaClasses).toContain("bg-textarea-bg")
-    expect(textareaClasses).toContain("focus-within:bg-textarea-bg-focus")
+    expect(textareaClasses).toContain("field-focus:bg-textarea-bg-focus")
 
     const canvas = document.createElement("div")
     canvas.innerHTML = renderToStaticMarkup(
@@ -203,11 +204,9 @@ describe("Business field focus", () => {
     ).toBe(true)
     expect(editor?.classList.contains("bg-numeric-input-input-bg")).toBe(true)
     expect(
-      editor?.classList.contains("focus-within:bg-numeric-input-input-bg")
+      editor?.classList.contains("field-focus:bg-numeric-input-input-bg")
     ).toBe(true)
-    expect(editor?.classList.contains("focus-within:bg-transparent")).toBe(
-      false
-    )
+    expect(editor?.classList.contains("field-focus:bg-transparent")).toBe(false)
 
     const css = await compileFieldFocusCss()
     const root = postcss.parse(css)

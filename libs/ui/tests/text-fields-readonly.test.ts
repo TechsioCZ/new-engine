@@ -34,8 +34,8 @@ describe.each([
       : "hover:border-textarea-border-hover"
   const editableFocus =
     name === "input"
-      ? "focus-within:border-input-border-focus"
-      : "focus-within:border-textarea-border-focus"
+      ? "field-focus:border-input-border-focus"
+      : "field-focus:border-textarea-border-focus"
 
   it("swaps only the hover/focus border tokens and keeps the focus ring", () => {
     const classes = classOf(
@@ -43,7 +43,7 @@ describe.each([
     )
     expect(classes).toContain(`hover:border-${name}-border-readonly-hover`)
     expect(classes).toContain(
-      `focus-within:border-${name}-border-readonly-focus`
+      `field-focus:border-${name}-border-readonly-focus`
     )
     expect(classes).not.toContain(editableHover)
     expect(classes).not.toContain(editableFocus)
@@ -64,7 +64,7 @@ describe.each([
         renderField({ readOnly: true, validateStatus: "error" })
       )
     )
-    expect(classes).toContain(`focus-within:border-${name}-border-danger-focus`)
+    expect(classes).toContain(`field-focus:border-${name}-border-danger-focus`)
     expect(classes.some((c) => c.includes("border-readonly-"))).toBe(false)
   })
 
@@ -98,7 +98,7 @@ describe("textarea inline padding", () => {
       renderToStaticMarkup(h(Textarea, { readonly: true }))
     )
     expect(classes).toContain(
-      "focus-within:border-textarea-border-readonly-focus"
+      "field-focus:border-textarea-border-readonly-focus"
     )
   })
 })

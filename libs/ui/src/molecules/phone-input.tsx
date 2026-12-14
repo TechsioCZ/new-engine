@@ -156,10 +156,9 @@ const phoneInputVariants = tv({
       "text-phone-input-fg",
       "placeholder:text-phone-input-fg-placeholder",
       "hover:bg-phone-input-input-bg-hover",
-      // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
-      // style on mouse focus too: `type="date"` and other non-text inputs do not match
-      // `:focus-visible` on click.
-      "focus-within:bg-phone-input-input-bg-focus",
+      // `field-focus` (src/tokens/_reset.css) is `:focus` for fields: a clicked
+      // `type="date"` field does not match `:focus-visible`.
+      "field-focus:bg-phone-input-input-bg-focus",
       "focus-visible:outline-hidden",
       "disabled:text-phone-input-fg-disabled",
     ],

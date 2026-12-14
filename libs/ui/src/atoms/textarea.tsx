@@ -33,10 +33,9 @@ const textareaVariants = tv(
       "rounded-textarea",
       "transition duration-200 motion-reduce:transition-none",
       "hover:border-textarea-border-hover hover:bg-textarea-bg-hover",
-      // `focus-within` on the field itself matches like `:focus`. A field keeps its focus
-      // style on mouse focus too: `type="date"` and other non-text inputs do not match
-      // `:focus-visible` on click.
-      "focus-within:border-textarea-border-focus focus-within:bg-textarea-bg-focus",
+      // `field-focus` (src/tokens/_reset.css) is `:focus` for fields: a clicked
+      // `type="date"` field does not match `:focus-visible`.
+      "field-focus:border-textarea-border-focus field-focus:bg-textarea-bg-focus",
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-textarea-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",
@@ -48,7 +47,7 @@ const textareaVariants = tv(
       "user-invalid:border-(length:--border-width-validation)",
       "user-invalid:border-textarea-border-danger-base",
       "user-invalid:hover:border-textarea-border-danger-hover",
-      "user-invalid:focus-within:border-textarea-border-danger-focus",
+      "user-invalid:field-focus:border-textarea-border-danger-focus",
     ],
     variants: {
       // Declared before validateStatus so a validation border wins over `ghost`.
@@ -58,7 +57,7 @@ const textareaVariants = tv(
           "border-transparent",
           "bg-textarea-bg-borderless",
           "hover:bg-textarea-bg-borderless-hover",
-          "focus-within:bg-textarea-bg-borderless-focus",
+          "field-focus:bg-textarea-bg-borderless-focus",
         ],
       },
       validateStatus: {
@@ -67,20 +66,20 @@ const textareaVariants = tv(
           "border-(length:--border-width-validation)",
           "border-textarea-border-danger-base",
           "hover:border-textarea-border-danger-hover",
-          "focus-within:border-textarea-border-danger-focus",
+          "field-focus:border-textarea-border-danger-focus",
           "placeholder:text-textarea-placeholder-danger",
         ],
         success: [
           "border-(length:--border-width-validation)",
           "border-textarea-border-success-base",
           "hover:border-textarea-border-success-hover",
-          "focus-within:border-textarea-border-success-focus",
+          "field-focus:border-textarea-border-success-focus",
         ],
         warning: [
           "border-(length:--border-width-validation)",
           "border-textarea-border-warning-base",
           "hover:border-textarea-border-warning-hover",
-          "focus-within:border-textarea-border-warning-focus",
+          "field-focus:border-textarea-border-warning-focus",
         ],
       },
       size: {
@@ -107,7 +106,7 @@ const textareaVariants = tv(
         readOnly: true,
         class: [
           "hover:border-textarea-border-readonly-hover",
-          "focus-within:border-textarea-border-readonly-focus",
+          "field-focus:border-textarea-border-readonly-focus",
         ],
       },
     ],
