@@ -46,7 +46,7 @@ function CheckoutThankYou({ order }) {
 
 ## Linting notes
 
-The repository `biome.json` disables `noDangerouslySetInnerHtml` and `noImgElement` for `libs/analytics/src/**/*.tsx` because pixel/components intentionally:
+The repository `oxlint.config.mts` does not extend the Next.js preset (so `<img>` is allowed) and reports `react/no-danger` as a warning, because pixel components intentionally:
 
 - Inject vendor snippets via `next/script` (some providers require inline bootstrap code).
 - Render `<noscript><img ... /></noscript>` fallbacks for non-JS environments.

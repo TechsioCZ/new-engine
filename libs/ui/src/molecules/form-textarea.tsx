@@ -9,11 +9,14 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the form-textarea-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import { cloneElement, isValidElement, type ReactNode, useId } from "react"
+import { cloneElement, isValidElement, useId } from "react"
+import type { ReactNode } from "react"
 
 import { Label } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
-import { Textarea, type TextareaProps } from "../atoms/textarea"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
+import { Textarea } from "../atoms/textarea"
+import type { TextareaProps } from "../atoms/textarea"
 import { joinDescribedBy } from "../internal/described-by"
 import { useUIDefaults } from "../theme/ui-provider"
 

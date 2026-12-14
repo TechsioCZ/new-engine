@@ -143,7 +143,7 @@ function mapValues(node, rule, edits, sourceFile) {
 }
 
 function reviewNote(notes, where, prop, expression, sourceFile, outcome) {
-  const code = expression.getText(sourceFile).replace(/\s+/g, " ")
+  const code = expression.getText(sourceFile).replaceAll(/\s+/g, " ")
   if (outcome.special.length > 0) {
     notes.push(
       `${where}: \`${prop}={${code}}\` can be ${outcome.special.map((v) => `"${v}"`).join(", ")}, which needs separate props — rewrite by hand`

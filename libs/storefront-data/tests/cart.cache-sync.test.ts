@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
+import { expect, describe, it } from "vitest"
 
 import { createCartQueryKeys } from "../src/cart/query-keys"
 import type { CartQueryKeys } from "../src/cart/types"

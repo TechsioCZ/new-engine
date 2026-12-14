@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 const callerPaddingClass = /\bp-200\b/
 const incompleteNameDescription = /first and last name/

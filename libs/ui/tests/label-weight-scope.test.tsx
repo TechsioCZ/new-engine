@@ -3,12 +3,8 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 import tailwindcss from "@tailwindcss/postcss"
-import postcss, {
-  type AtRule,
-  type Declaration,
-  type Node,
-  type Rule,
-} from "postcss"
+import postcss from "postcss"
+import type { AtRule, Declaration, Node, Rule } from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
@@ -18,10 +14,10 @@ import { Label } from "../src/atoms/label"
 // wears must stay a live reference, and only Business may quiet it.
 const tokensDir = fileURLToPath(new URL("../src/tokens/", import.meta.url))
 const tokensSource = (file: string) =>
-  readFileSync(path.join(tokensDir, file), "utf8")
+  readFileSync(path.join(tokensDir, file), "utf-8")
 const labelSource = readFileSync(
   new URL("../src/atoms/label.tsx", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 
 const LABEL_WEIGHT = "--font-weight-label"

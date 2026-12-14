@@ -1,13 +1,12 @@
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
+import type { ReactNode } from "react"
 import { expect, waitFor, within } from "storybook/test"
 
 import { VariantContainer, VariantGroup } from "../../.storybook/decorator"
 import { Button } from "../../src/atoms/button"
 import { AudioPlayer } from "../../src/molecules/audio-player"
-import {
-  Player,
-  type PlayerErrorContentProps,
-} from "../../src/molecules/player"
+import { Player } from "../../src/molecules/player"
+import type { PlayerErrorContentProps } from "../../src/molecules/player"
 import { VideoPlayer } from "../../src/molecules/video-player"
 
 type PlayerKind = "audio" | "video" | "compound"
@@ -148,7 +147,7 @@ export function PlayerStates({ kind }: { kind: PlayerKind }) {
             Loading feedback follows real media loading and buffering. To
             inspect it, open Playground, select a slow network profile in
             browser developer tools, disable the cache and reload. With
-            preload="none", loading begins after Play.
+            preload=&quot;none&quot;, loading begins after Play.
           </p>
         </VariantGroup>
       </VariantContainer>

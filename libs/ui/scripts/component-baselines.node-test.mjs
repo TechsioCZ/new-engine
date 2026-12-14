@@ -47,7 +47,7 @@ test("a shard checks out every capture variant but no retired project", () => {
       projects: [{ name: "business-desktop-light" }],
       shard: { index: 1, total: 2 },
     }),
-    [prefix + "atoms-checkbox--default-business-desktop-light-linux.png"]
+    [`${prefix}atoms-checkbox--default-business-desktop-light-linux.png`]
   )
 })
 
@@ -66,8 +66,8 @@ test("the reviewed inventory survives sparse checkout and selected blobs remain 
   git("init", "-q")
   const prefix = "libs/ui/test/visual.spec.ts-snapshots/"
   fs.mkdirSync(path.join(root, prefix), { recursive: true })
-  const selected = prefix + "selected.png"
-  const other = prefix + "other.png"
+  const selected = `${prefix}selected.png`
+  const other = `${prefix}other.png`
   fs.writeFileSync(path.join(root, selected), "reviewed pixels")
   fs.writeFileSync(path.join(root, other), "other reviewed pixels")
   fs.writeFileSync(path.join(root, "package.json"), "{}")
@@ -78,7 +78,7 @@ test("the reviewed inventory survives sparse checkout and selected blobs remain 
   assert.ok(!fs.existsSync(path.join(root, selected)))
   git("sparse-checkout", "add", `/${selected}`)
   assert.equal(
-    fs.readFileSync(path.join(root, selected), "utf8"),
+    fs.readFileSync(path.join(root, selected), "utf-8"),
     "reviewed pixels"
   )
   assert.ok(!fs.existsSync(path.join(root, other)))

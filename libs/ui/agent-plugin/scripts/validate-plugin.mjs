@@ -23,7 +23,6 @@ import {
   realpathSync,
 } from "node:fs"
 import { dirname, join, relative, resolve, sep } from "node:path"
-import { fileURLToPath } from "node:url"
 
 import {
   AUTHORED_SKILLS,
@@ -31,13 +30,13 @@ import {
   validateSkillPrerequisites,
 } from "./lib/skill-frontmatter.mjs"
 
-const pluginDir = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const pluginDir = resolve(import.meta.dirname, "..")
 const SPEC = "1.0.0"
 const PLUGIN_SCHEMA = `https://agent-plugins.org/schemas/${SPEC}/plugin.schema.json`
 const MCP_SCHEMA = `https://agent-plugins.org/schemas/${SPEC}/mcp.schema.json`
 const NAME_RE = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/
 const NAMESPACE_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/
-const MANIFEST_FIELDS = [
+const MANIFEST_FIELDS = new Set([
   "$schema",
   "name",
   "version",
@@ -48,14 +47,14 @@ const MANIFEST_FIELDS = [
   "license",
   "keywords",
   "extensions",
-]
+])
 
 const errors = []
 const fail = (where, message) => errors.push(`${where}: ${message}`)
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 const readJson = (path) => {
   try {
-    return JSON.parse(readFileSync(join(pluginDir, path), "utf8"))
+    return JSON.parse(readFileSync(join(pluginDir, path), "utf-8"))
   } catch (error) {
     fail(path, `not valid JSON (${error.message})`)
   }
@@ -85,7 +84,7 @@ walk(pluginDir)
 const manifest = readJson("plugin.json")
 if (isObject(manifest)) {
   for (const key of Object.keys(manifest)) {
-    if (!MANIFEST_FIELDS.includes(key)) {
+    if (!MANIFEST_FIELDS.has(key)) {
       fail(
         "plugin.json",
         `unknown top-level field "${key}" (client data belongs under extensions)`
@@ -184,7 +183,7 @@ if (existsSync(skillsDir)) {
       continue
     }
     skillCount += 1
-    const source = readFileSync(file, "utf8")
+    const source = readFileSync(file, "utf-8")
     for (const problem of validatePortableSkill(source, name)) {
       fail(`skills/${name}/SKILL.md`, problem)
     }

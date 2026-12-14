@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import { StorefrontDataProvider } from "../src/client/provider"
 import { createCustomerHooks } from "../src/customers/hooks"
@@ -145,7 +146,7 @@ describe("storefront-data cache/query consistency", () => {
       getAddresses: async () => ({ addresses: [] }),
       createAddress: async () => ({ id: "addr_1" }),
       updateAddress: async () => ({ id: "addr_1" }),
-      deleteAddress: async () => undefined,
+      deleteAddress: async () => {},
       updateCustomer: async () => ({ id: "cust_1" }),
     }
 
@@ -233,7 +234,7 @@ describe("storefront-data cache/query consistency", () => {
       getAddresses: async () => ({ addresses: [] }),
       createAddress: async () => ({ id: "addr_1" }),
       updateAddress: async () => ({ id: "addr_1" }),
-      deleteAddress: async () => undefined,
+      deleteAddress: async () => {},
       updateCustomer: async () => ({ id: "cust_1" }),
     }
 
@@ -306,7 +307,7 @@ describe("storefront-data cache/query consistency", () => {
       )
     )
 
-    expect(authInvalidationCalls.length).toBe(3)
+    expect(authInvalidationCalls).toHaveLength(3)
     expect(queryClient.getQueryState(authCustomerQueryKey)?.isInvalidated).toBe(
       true
     )

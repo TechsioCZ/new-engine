@@ -12,10 +12,7 @@
 import * as numberInput from "@zag-js/number-input"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
@@ -24,6 +21,7 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import { flushSync } from "react-dom"
 
 import {
@@ -33,24 +31,26 @@ import {
   trackChoiceFormControl,
 } from "../internal/choice-control"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import {
   createNumericInputEditing,
-  type NumericInputEditing,
   syncNumericInputValue,
 } from "../internal/numeric-input-editing"
+import type { NumericInputEditing } from "../internal/numeric-input-editing"
 import { definedEntries } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
-import { Button, type ButtonAppearance, type ButtonSeverity } from "./button"
+import { Button } from "./button"
+import type { ButtonAppearance, ButtonSeverity } from "./button"
 import type { IconType } from "./icon"
 import { Input } from "./input"
-import { StatusText, type StatusTextProps } from "./status-text"
+import { StatusText } from "./status-text"
+import type { StatusTextProps } from "./status-text"
 
 // Zag guards native keys but not all machine actions (notably blur clamping,
 // wheel and an already-running press). Enforce immutability at the value boundary.
@@ -328,7 +328,7 @@ export type NumericInputProps = Omit<
     locale?: string
   }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: the catalog locale fallback adds one branch to the existing input contract.
+// the catalog locale fallback adds one branch to the existing input contract.
 export function NumericInput({
   density,
   id,
@@ -382,7 +382,7 @@ export function NumericInput({
     precision === undefined
       ? formatOptions
       : {
-          ...(formatOptions ?? {}),
+          ...formatOptions,
           minimumFractionDigits: Math.min(
             formatOptions?.minimumFractionDigits ?? 0,
             precision
@@ -731,7 +731,7 @@ NumericInput.Input = function NumericInputInput({
     },
     [ref]
   )
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Zag can synchronize the DOM after any machine update, even when the controlled draft is unchanged.
+  // Zag can synchronize the DOM after any machine update, even when the controlled draft is unchanged.
   useLayoutEffect(() => {
     const input = inputRef.current
     const cancel =

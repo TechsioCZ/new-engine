@@ -55,7 +55,7 @@ import {
 } from "./visual-rsc-boundaries.mjs"
 
 const read = (relative) =>
-  readFileSync(new URL(relative, import.meta.url), "utf8")
+  readFileSync(new URL(relative, import.meta.url), "utf-8")
 
 test("visual and accessibility defaults cover every registry pair, with every brand on desktop and every story on mobile", () => {
   const pairs = createThemeMatrix()
@@ -354,7 +354,7 @@ test("all hook-free compound templates are included in the build boundary set", 
   const clients = getClientBoundaryModules(sourceRoot)
   for (const template of ["select", "popover", "numeric-input", "gallery"]) {
     const filename = `${sourceRoot}templates/${template}.tsx`
-    assert.equal(needsClientBoundary(readFileSync(filename, "utf8")), false)
+    assert.equal(needsClientBoundary(readFileSync(filename, "utf-8")), false)
     assert.equal(clients.has(filename), true, template)
   }
 })
@@ -634,7 +634,7 @@ async function fakeAssetReplay() {
     route: async () => {},
   })
   const dispose = await installVisualAssets(context, {
-    harPath: new URL("./fixtures/visual-assets/assets.har", import.meta.url)
+    harPath: new URL("fixtures/visual-assets/assets.har", import.meta.url)
       .pathname,
     origin: "http://127.0.0.1:6006",
   })
@@ -1036,9 +1036,7 @@ test("role-free portal anatomy is discovered and hidden surfaces are excluded", 
     element.style = { overflowY }
     const clippedHierarchy = await visibleFloatingSurfaces(page)
     assert.equal(clippedHierarchy[0].clipped, false)
-    assert.deepEqual(Array.from(clippedHierarchy[0].clippedDescendants), [
-      "Phones",
-    ])
+    assert.deepEqual([...clippedHierarchy[0].clippedDescendants], ["Phones"])
     assert.throws(
       () =>
         assertFloatingContainment(clippedHierarchy, {
@@ -1222,7 +1220,7 @@ function componentPlan(env) {
   const result = spawnSync(
     process.execPath,
     [COMPONENT_RUNNER, "--print-plan"],
-    { env: { ...Object.fromEntries(inherited), ...env }, encoding: "utf8" }
+    { env: { ...Object.fromEntries(inherited), ...env }, encoding: "utf-8" }
   )
   return {
     status: result.status,
@@ -1246,7 +1244,7 @@ function behaviorAllocation(group, shard) {
       ? ["$^", "--pass-with-no-tests"]
       : plan.testFiles.map(
           (file) =>
-            `/^/app/test/${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$/`
+            `/^/app/test/${file.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$/`
         ),
   }
 }

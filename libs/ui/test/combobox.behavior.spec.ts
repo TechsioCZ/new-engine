@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 // Stories with play functions drive the same Combobox the test drives. Wait for
 // the play to finish so it cannot close a popup the test just opened.
@@ -196,7 +197,7 @@ async function expectRichItemContrast(option: Locator) {
         const luminance = (rgba: Uint8ClampedArray) => {
           const linear = Array.from(rgba.slice(0, 3), (value) => {
             const channel = value / 255
-            return channel <= 0.040_45
+            return channel <= 0.04045
               ? channel / 12.92
               : ((channel + 0.055) / 1.055) ** 2.4
           })
@@ -204,7 +205,7 @@ async function expectRichItemContrast(option: Locator) {
           return 0.2126 * red + 0.7152 * green + 0.0722 * blue
         }
         const backgroundLuminance = luminance(background.data)
-        return Array.from(row.querySelectorAll("span"))
+        return [...row.querySelectorAll("span")]
           .filter((node) => node.getClientRects().length > 0)
           .map((node) => {
             context.putImageData(background, 0, 0)

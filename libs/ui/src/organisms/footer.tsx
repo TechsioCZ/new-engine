@@ -11,19 +11,22 @@
  */
 import {
   Children,
-  type ComponentPropsWithoutRef,
   cloneElement,
   createContext,
-  type ElementType,
   Fragment,
-  type HTMLAttributes,
   isValidElement,
-  type ReactNode,
   useContext,
+} from "react"
+import type {
+  ComponentPropsWithoutRef,
+  ElementType,
+  HTMLAttributes,
+  ReactNode,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
 
-import { Link, type LinkProps } from "../atoms/link"
+import { Link } from "../atoms/link"
+import type { LinkProps } from "../atoms/link"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
@@ -119,22 +122,22 @@ type FooterContextValue = {
 
 const FooterContext = createContext<FooterContextValue>({})
 
-interface FooterProps
-  extends HTMLAttributes<HTMLElement>, VariantProps<typeof footerVariants> {
+type FooterProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLElement> &
+  VariantProps<typeof footerVariants>
 
-interface FooterContainerProps extends HTMLAttributes<HTMLElement> {
+type FooterContainerProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLElement>
 
-interface FooterSectionProps extends HTMLAttributes<HTMLElement> {
+type FooterSectionProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLElement>
 
-interface FooterTitleProps extends HTMLAttributes<HTMLElement> {
+type FooterTitleProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLElement>
 
 type FooterLinkBaseProps = {
   children: ReactNode
@@ -160,19 +163,19 @@ type FooterLinkProps<T extends ElementType = "a"> = T extends "a"
   ? FooterNativeLinkProps
   : FooterCustomLinkProps<T>
 
-interface FooterTextProps extends HTMLAttributes<HTMLElement> {
+type FooterTextProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLElement>
 
-interface FooterListProps extends HTMLAttributes<HTMLUListElement> {
+type FooterListProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLUListElement>
 
-interface FooterDividerProps extends HTMLAttributes<HTMLHRElement> {}
+type FooterDividerProps = HTMLAttributes<HTMLHRElement>
 
-interface FooterBottomProps extends HTMLAttributes<HTMLDivElement> {
+type FooterBottomProps = {
   children: ReactNode
-}
+} & HTMLAttributes<HTMLDivElement>
 
 export function Footer({
   children,
@@ -220,7 +223,7 @@ Footer.Section = function FooterSection({
     sectionFlow,
   })
   return (
-    // biome-ignore lint/a11y/useSemanticElements: Footer content groups are not form fieldsets or standalone page landmarks.
+    // Footer content groups are not form fieldsets or standalone page landmarks.
     <div className={section({ className })} role="group" {...props}>
       {children}
     </div>
@@ -338,7 +341,7 @@ Footer.Bottom = function FooterBottom({
 }
 
 // Declare colliding member names explicitly so native TypeScript emits no synthetic public aliases.
-// biome-ignore lint/style/noNamespace: Ambient merging preserves compound functions without emitting runtime code.
+// Ambient merging preserves compound functions without emitting runtime code.
 export declare namespace Footer {
   export let Text: (props: FooterTextProps) => import("react").JSX.Element
 }

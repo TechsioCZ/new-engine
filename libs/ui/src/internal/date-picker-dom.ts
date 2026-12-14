@@ -1,9 +1,9 @@
 import {
   DateFormatter,
-  type DateValue,
   toCalendarDate,
   toTimeZone,
 } from "@internationalized/date"
+import type { DateValue } from "@internationalized/date"
 import type { Ref } from "react"
 
 export function composeDatePickerRefs<T>(...refs: (Ref<T> | undefined)[]) {
@@ -63,6 +63,6 @@ export function normalizeDatePickerDigits(text: string, locale: string) {
   )
   return Array.from(text, (character) => {
     const index = digits.indexOf(character)
-    return index < 0 ? character : String(index)
+    return index === -1 ? character : String(index)
   }).join("")
 }

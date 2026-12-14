@@ -18,7 +18,7 @@ const createClient = (response: unknown) => {
   }
 }
 
-describe("loadMedusaStorefrontMessages", () => {
+describe(loadMedusaStorefrontMessages, () => {
   it("loads the exact market and locale without caching", async () => {
     const signal = AbortSignal.timeout(1000)
     const { calls, client } = createClient({

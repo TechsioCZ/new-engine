@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Embed mode disables Storybook autoplay: this suite owns all user input.
 // Story play functions remain covered independently by visual.spec.ts.

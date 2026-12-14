@@ -39,70 +39,68 @@ export function visibleFloatingSurfaces(page) {
       }
       return clipped
     }
-    return Array.from(document.querySelectorAll(selector)).flatMap(
-      (element) => {
-        const style = getComputedStyle(element)
-        const box = element.getBoundingClientRect()
-        if (
-          !(box.width && box.height) ||
-          style.display === "none" ||
-          style.visibility === "hidden" ||
-          element.getClientRects().length === 0
-        ) {
-          return []
-        }
-        const positioner = element.closest('[data-part="positioner"]')
-        const positionerBox = positioner?.getBoundingClientRect()
-        return [
-          {
-            scope: element.getAttribute("data-scope"),
-            role: element.getAttribute("role"),
-            part: element.getAttribute("data-part"),
-            external: !root?.contains(element),
-            clipped: isClipped(element, box),
-            // An intact outer panel does not prove its hierarchy/calendar/menu
-            // survived overflow clipping. Ignore scrollports here: offscreen rows
-            // in a genuinely scrollable list are valid. Checkpoint targets below
-            // additionally require full intersection through *all* ancestors.
-            clippedDescendants: Array.from(
-              element.querySelectorAll(
-                '[role="treeitem"], [role^="menuitem"], [role="grid"], [data-part="table-cell-trigger"]'
-              )
-            ).flatMap((descendant) => {
-              const bounds = descendant.getBoundingClientRect()
-              const descendantStyle = getComputedStyle(descendant)
-              if (
-                !(bounds.width && bounds.height) ||
-                descendantStyle.display === "none" ||
-                descendantStyle.visibility === "hidden" ||
-                !isClipped(descendant, bounds, false)
-              ) {
-                return []
-              }
-              return [
-                descendant.getAttribute("aria-label") ??
-                  descendant.getAttribute("data-value") ??
-                  descendant.getAttribute("role"),
-              ]
-            }),
-            inaccessible: !!element.closest('[inert], [aria-hidden="true"]'),
-            x: box.x + scrollX,
-            y: box.y + scrollY,
-            width: box.width,
-            height: box.height,
-            positioner:
-              positionerBox?.width && positionerBox.height
-                ? {
-                    x: positionerBox.x + scrollX,
-                    y: positionerBox.y + scrollY,
-                    width: positionerBox.width,
-                    height: positionerBox.height,
-                  }
-                : null,
-          },
-        ]
+    return [...document.querySelectorAll(selector)].flatMap((element) => {
+      const style = getComputedStyle(element)
+      const box = element.getBoundingClientRect()
+      if (
+        !(box.width && box.height) ||
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        element.getClientRects().length === 0
+      ) {
+        return []
       }
-    )
+      const positioner = element.closest('[data-part="positioner"]')
+      const positionerBox = positioner?.getBoundingClientRect()
+      return [
+        {
+          scope: element.getAttribute("data-scope"),
+          role: element.getAttribute("role"),
+          part: element.getAttribute("data-part"),
+          external: !root?.contains(element),
+          clipped: isClipped(element, box),
+          // An intact outer panel does not prove its hierarchy/calendar/menu
+          // survived overflow clipping. Ignore scrollports here: offscreen rows
+          // in a genuinely scrollable list are valid. Checkpoint targets below
+          // additionally require full intersection through *all* ancestors.
+          clippedDescendants: [
+            ...element.querySelectorAll(
+              '[role="treeitem"], [role^="menuitem"], [role="grid"], [data-part="table-cell-trigger"]'
+            ),
+          ].flatMap((descendant) => {
+            const bounds = descendant.getBoundingClientRect()
+            const descendantStyle = getComputedStyle(descendant)
+            if (
+              !(bounds.width && bounds.height) ||
+              descendantStyle.display === "none" ||
+              descendantStyle.visibility === "hidden" ||
+              !isClipped(descendant, bounds, false)
+            ) {
+              return []
+            }
+            return [
+              descendant.getAttribute("aria-label") ??
+                descendant.getAttribute("data-value") ??
+                descendant.getAttribute("role"),
+            ]
+          }),
+          inaccessible: !!element.closest('[inert], [aria-hidden="true"]'),
+          x: box.x + scrollX,
+          y: box.y + scrollY,
+          width: box.width,
+          height: box.height,
+          positioner:
+            positionerBox?.width && positionerBox.height
+              ? {
+                  x: positionerBox.x + scrollX,
+                  y: positionerBox.y + scrollY,
+                  width: positionerBox.width,
+                  height: positionerBox.height,
+                }
+              : null,
+        },
+      ]
+    })
   })
 }
 

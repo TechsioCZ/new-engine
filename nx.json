@@ -33,7 +33,7 @@
     ],
     "lintTooling": [
       "workspaceTooling",
-      "{workspaceRoot}/biome.json",
+      "{workspaceRoot}/oxlint.config.mts",
       "{workspaceRoot}/eslint.nx.config.cjs"
     ],
     "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml"]

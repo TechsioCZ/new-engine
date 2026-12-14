@@ -8,7 +8,9 @@ import costs from "../test/visual-shard-costs.json" with { type: "json" }
 import { classifyScope, GIT_MAX_BUFFER } from "./visual-affected-stories.mjs"
 
 const temporary = process.env.RUNNER_TEMP
-if (!temporary) throw new Error("RUNNER_TEMP is required")
+if (!temporary) {
+  throw new Error("RUNNER_TEMP is required")
+}
 const changedDirectory = path.join(temporary, "ui-changed-files")
 const planDirectory = path.join(temporary, "ui-build-plan")
 fs.mkdirSync(changedDirectory, { recursive: true })
@@ -20,7 +22,7 @@ if (process.env.MODE === "changed" && process.env.BASE_SHA) {
     base = execFileSync(
       "git",
       ["merge-base", process.env.BASE_SHA, process.env.HEAD_SHA],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
+      { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim()
   } catch {
     // An unavailable comparison must still run the full regression gate.
@@ -63,7 +65,7 @@ const shards = Object.fromEntries(
 )
 fs.writeFileSync(
   path.join(planDirectory, "expected.json"),
-  JSON.stringify(
+  `${JSON.stringify(
     {
       scope,
       components: idle
@@ -81,8 +83,9 @@ fs.writeFileSync(
     },
     null,
     2
-  ) + "\n"
+  )}\n`
 )
-if (process.env.GITHUB_OUTPUT)
+if (process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`)
+}
 console.log(`UI scope: ${scope}; ${idle ? 0 : bundles} browser bundles`)

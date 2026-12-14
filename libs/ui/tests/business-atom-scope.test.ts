@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest"
 
 const source = readFileSync(
   new URL("../src/tokens/_business-atoms.css", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 const css = postcss.parse(source)
 // Keep the existing component families and allow only the named Tooltip shadow
@@ -38,7 +38,7 @@ describe("Business atom scope", () => {
     const shared = (file: string) =>
       readFileSync(
         new URL(`../src/tokens/components/atoms/${file}`, import.meta.url),
-        "utf8"
+        "utf-8"
       )
     expect(shared("_hotkeys.css")).toContain(
       "--gap-hotkeys: var(--spacing-50);"

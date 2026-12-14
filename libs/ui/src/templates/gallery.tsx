@@ -12,12 +12,13 @@
 import type { ElementType, ReactNode } from "react"
 
 import type { IconType } from "../atoms/icon"
-import { Carousel, type CarouselRootProps } from "../molecules/carousel"
-import {
-  Gallery,
-  type GalleryItem,
-  type GalleryProps,
-  type GalleryRenderThumbnailParams,
+import { Carousel } from "../molecules/carousel"
+import type { CarouselRootProps } from "../molecules/carousel"
+import { Gallery } from "../organisms/gallery"
+import type {
+  GalleryItem,
+  GalleryProps,
+  GalleryRenderThumbnailParams,
 } from "../organisms/gallery"
 
 function resolveSlides(

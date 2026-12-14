@@ -76,7 +76,7 @@ export function createProductAttributeQueryOptionsFactory<
           return service.getProductAttributes(detailParams, signal)
         },
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
   }

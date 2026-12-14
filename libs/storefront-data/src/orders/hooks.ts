@@ -1,4 +1,5 @@
-import { type CacheConfig, createCacheConfig } from "../shared/cache-config"
+import { createCacheConfig } from "../shared/cache-config"
+import type { CacheConfig } from "../shared/cache-config"
 import type {
   QueryFactoryOptions,
   ReadQueryOptions,

@@ -46,7 +46,7 @@ if (process.argv.includes("--print-plan")) {
   )
   const result = spawnSync("bash", ["libs/ui/scripts/component-ci-bundle.sh"], {
     cwd: repo,
-    encoding: "utf8",
+    encoding: "utf-8",
     env: {
       ...process.env,
       PATH: `${bin}:${process.env.PATH}`,
@@ -76,7 +76,7 @@ test("every visual runner also executes its desktop and mobile shards", (t) => {
       `ui-${group}-shard-4`,
       "all.json"
     )
-    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), {
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf-8")), {
       group,
       shard: "4/6",
     })

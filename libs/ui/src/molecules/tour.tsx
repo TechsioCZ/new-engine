@@ -6,37 +6,36 @@
  * @skill tour-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
-import {
-  mergeProps,
-  normalizeProps,
-  type PropTypes,
-  useMachine,
-} from "@zag-js/react"
-import {
-  type Api,
-  connect,
-  machine,
-  type Props,
-  type Service,
-  type StepActionFn,
-  type StepActionType,
-  type StepDetails,
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import type { PropTypes } from "@zag-js/react"
+import { connect, machine } from "@zag-js/tour"
+import type {
+  Api,
+  Props,
+  Service,
+  StepActionFn,
+  StepActionType,
+  StepDetails,
 } from "@zag-js/tour"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type KeyboardEventHandler,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
 } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  KeyboardEventHandler,
+  ReactNode,
+  Ref,
+} from "react"
 
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
-import { Button, type ButtonProps } from "../atoms/button"
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import { BodyPortal as Portal } from "../internal/overlay-portal"
 import { definedEntries } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
@@ -444,7 +443,7 @@ Tour.Description = function TourDescription({
   const api = useTourContext()
   const messages = useUiMessages()
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: The default named group is keyboard-scrollable; callers can override its role.
+    // The default named group is keyboard-scrollable; callers can override its role.
     <div
       {...mergeProps(props, api.getDescriptionProps())}
       aria-label={props["aria-label"] ?? messages.tour.guidance}

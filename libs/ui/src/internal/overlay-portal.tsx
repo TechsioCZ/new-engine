@@ -1,11 +1,11 @@
 import type { PortalProps } from "@zag-js/react"
 import {
   createContext,
-  type ReactNode,
   useContext,
   useLayoutEffect,
   useSyncExternalStore,
 } from "react"
+import type { ReactNode } from "react"
 import { createPortal } from "react-dom"
 
 // Internal overlay integration: popup portals belong to their nearest modal,
@@ -22,12 +22,18 @@ const subscribeToModals = (listener: () => void) => {
 const getActiveModal = () => modalContainers.at(-1) ?? null
 const getServerModal = () => null
 
-/** @internal Shared by overlay primitives; not a replacement for a modal trap. */
+/**
+ * Shared by overlay primitives; not a replacement for a modal trap.
+ * @internal
+ */
 export function useActiveModalContainer() {
   return useSyncExternalStore(subscribeToModals, getActiveModal, getServerModal)
 }
 
-/** @internal Keeps portalled descendants inside the owning modal's ARIA/focus scope. */
+/**
+ * Keeps portalled descendants inside the owning modal's ARIA/focus scope.
+ * @internal
+ */
 export function OverlayContainerProvider({
   container,
   children,
@@ -63,9 +69,12 @@ export function OverlayContainerProvider({
   )
 }
 
-/** @internal Wait for actual removal/hiding and focus-trap teardown, rather than
+/**
+ * Wait for actual removal/hiding and focus-trap teardown, rather than
  * racing a single animation frame against portal cleanup. Stop for intentional
- * outside focus, and cancel on reopen/unmount through the returned disposer. */
+ * outside focus, and cancel on reopen/unmount through the returned disposer.
+ * @internal
+ */
 export function restoreFocusAfterOverlayClose(
   content: HTMLElement,
   getTarget: () => HTMLElement | null
@@ -73,7 +82,7 @@ export function restoreFocusAfterOverlayClose(
   const doc = content.ownerDocument
   const view = doc.defaultView
   if (!view) {
-    return () => undefined
+    return () => {}
   }
   let frame = 0
   let attempts = 0
@@ -114,12 +123,15 @@ function PortalChildren({ children }: { children?: ReactNode }) {
   return children
 }
 
-/** @internal Zag's Portal targets, with the children's tree shape kept equal to
+/**
+ * Zag's Portal targets, with the children's tree shape kept equal to
  * the inline server render. Zag maps each child to its own portal, which turns
  * a single child into a one-item list on the client only. Every useId below
  * then differs from the server's, and a hydrated overlay keeps server ids its
  * machines cannot look up. Here React adopts the server nodes as they are, and
- * a client-only render still portals on its first commit. */
+ * a client-only render still portals on its first commit.
+ * @internal
+ */
 export function BodyPortal({
   children,
   container,
@@ -136,7 +148,10 @@ export function BodyPortal({
   )
 }
 
-/** @internal Uses React portals rather than moving React-owned DOM nodes. */
+/**
+ * Uses React portals rather than moving React-owned DOM nodes.
+ * @internal
+ */
 export function OverlayPortal({
   children,
   ...props

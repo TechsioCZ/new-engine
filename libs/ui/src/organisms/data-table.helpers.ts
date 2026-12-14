@@ -5,8 +5,6 @@
  * rendering. Re-exported through `data-table.tsx` for consumers.
  */
 import {
-  type CellData,
-  type ColumnSizingState,
   columnFilteringFeature,
   columnOrderingFeature,
   columnPinningFeature,
@@ -19,8 +17,6 @@ import {
   createSortedRowModel,
   filterFn_includesString,
   globalFilteringFeature,
-  type ReactTable,
-  type RowData,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
@@ -28,17 +24,32 @@ import {
   sortFn_alphanumeric,
   sortFn_datetime,
   sortFn_text,
-  type TableFeatures,
-  type Cell as TanstackCell,
-  type CellContext as TanstackCellContext,
-  type Column as TanstackColumn,
-  type ColumnDef as TanstackColumnDef,
-  type FilterFn as TanstackFilterFn,
-  type Header as TanstackHeader,
-  type Row as TanstackRow,
   tableFeatures,
 } from "@tanstack/react-table"
+import type {
+  CellData,
+  ColumnSizingState,
+  ReactTable,
+  RowData,
+  TableFeatures,
+  Cell as TanstackCell,
+  CellContext as TanstackCellContext,
+  Column as TanstackColumn,
+  ColumnDef as TanstackColumnDef,
+  FilterFn as TanstackFilterFn,
+  Header as TanstackHeader,
+  Row as TanstackRow,
+} from "@tanstack/react-table"
 import type { CSSProperties, ReactNode } from "react"
+
+import type {
+  DataTableColumnType,
+  DataTableEditorContext,
+  DataTableFilterContext,
+  DataTableFilterValue,
+  DataTableOption,
+} from "./data-table.fields"
+import { isBlank, matchBetween, typedFilterMatch } from "./data-table.fields"
 
 /** The feature set every DataTable type is parameterised by. */
 export type DataTableFeatures = typeof dataTableFeatures
@@ -76,15 +87,6 @@ export type Header<
 > = TanstackHeader<DataTableFeatures, T, V>
 export type FilterFn<T extends RowData> = TanstackFilterFn<DataTableFeatures, T>
 
-import type {
-  DataTableColumnType,
-  DataTableEditorContext,
-  DataTableFilterContext,
-  DataTableFilterValue,
-  DataTableOption,
-} from "./data-table.fields"
-import { isBlank, matchBetween, typedFilterMatch } from "./data-table.fields"
-
 /**
  * Signature for the filter functions DataTable registers on its own feature
  * set. `TFeatures` is left as `any` on purpose: the feature set is defined in
@@ -92,14 +94,14 @@ import { isBlank, matchBetween, typedFilterMatch } from "./data-table.fields"
  * TanStack widens an `any` feature set to the full API surface, so nothing is
  * lost inside the function body.
  */
-// biome-ignore lint/suspicious/noExplicitAny: breaks a circular type reference — see above
+// breaks a circular type reference — see above
 type AnyFilterFn = TanstackFilterFn<any, any>
 
 /* ── Column meta augmentation ─────────────────────────────────────────────
  * Lets a column declare how it filters, aligns and edits without leaking
  * DataTable concerns into every consumer's ColumnDef. */
 declare module "@tanstack/react-table" {
-  // biome-ignore lint/style/useConsistentTypeDefinitions: module augmentation requires interface
+  // module augmentation requires interface
   interface ColumnMeta<
     // TypeScript requires a merged declaration to repeat the upstream
     // parameter list verbatim, names included, even though this augmentation
@@ -153,7 +155,7 @@ declare module "@tanstack/react-table" {
     filterOptions?: DataTableOption[]
   }
 
-  // biome-ignore lint/style/useConsistentTypeDefinitions: module augmentation requires interface
+  // module augmentation requires interface
   interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {
     /** Commit an inline cell edit; wired by DataTable to `onCellEditCommit`. */
     updateData?: (rowId: string, columnId: string, value: unknown) => void
@@ -407,33 +409,45 @@ function evaluateCondition(
   }
 
   switch (operator) {
-    case "contains":
+    case "contains": {
       return text.includes(query)
-    case "notContains":
+    }
+    case "notContains": {
       return !text.includes(query)
-    case "equals":
+    }
+    case "equals": {
       // NUMBER_FILTER_OPERATORS offers "=" on numeric columns; comparing as
       // strings there would fail "07" vs 7 even though gt/gte/lt/lte on the
       // same column already compare numerically.
       return isNumericColumn ? num === target : text === query
-    case "notEquals":
+    }
+    case "notEquals": {
       return isNumericColumn ? num !== target : text !== query
-    case "startsWith":
+    }
+    case "startsWith": {
       return text.startsWith(query)
-    case "endsWith":
+    }
+    case "endsWith": {
       return text.endsWith(query)
-    case "gt":
+    }
+    case "gt": {
       return num > target
-    case "gte":
+    }
+    case "gte": {
       return num >= target
-    case "lt":
+    }
+    case "lt": {
       return num < target
-    case "lte":
+    }
+    case "lte": {
       return num <= target
-    case "between":
+    }
+    case "between": {
       return evaluateBetween(num, cellHasNoNumber, value, to)
-    default:
+    }
+    default: {
       return true
+    }
   }
 }
 

@@ -2,13 +2,12 @@ import { readFileSync } from "node:fs"
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 
-import {
-  type Browser,
-  type BrowserContextOptions,
-  expect,
-  type Page,
-  type TestInfo,
-  test,
+import { expect, test } from "@playwright/test"
+import type {
+  Browser,
+  BrowserContextOptions,
+  Page,
+  TestInfo,
 } from "@playwright/test"
 import { PNG } from "pngjs"
 
@@ -344,12 +343,10 @@ async function assertPostCaptureBehavior(page: Page, storyId: string) {
           ) {
             return false
           }
-          return Array.from(element.querySelectorAll("tbody tr")).every(
-            (row) => {
-              const style = getComputedStyle(row)
-              return style.transform === "none" && style.translate === "none"
-            }
-          )
+          return [...element.querySelectorAll("tbody tr")].every((row) => {
+            const style = getComputedStyle(row)
+            return style.transform === "none" && style.translate === "none"
+          })
         })
       )
       .toBe(true)
@@ -402,8 +399,7 @@ async function assertPostCaptureBehavior(page: Page, storyId: string) {
   const progress = canvas.getByRole("progressbar", {
     name: horizontal ? "Release progress" : "Step progress",
   })
-  const percent = () =>
-    progress.getAttribute("aria-valuenow").then((value) => Number(value))
+  const percent = () => progress.getAttribute("aria-valuenow").then(Number)
   await expect.poll(percent).toBeCloseTo(66.67, 1)
   if (horizontal) {
     await canvas.getByRole("button", { name: "Continue", exact: true }).click()
@@ -442,7 +438,9 @@ const harPath =
 const indexPath = path.join(staticDir, "index.json")
 let storybookIndex: StorybookIndex
 try {
-  storybookIndex = JSON.parse(readFileSync(indexPath, "utf8")) as StorybookIndex
+  storybookIndex = JSON.parse(
+    readFileSync(indexPath, "utf-8")
+  ) as StorybookIndex
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code === "ENOENT") {
     throw new Error(
@@ -714,7 +712,7 @@ async function waitForAssets(page: Page, storyId: string) {
   })
   await page.waitForFunction(
     () =>
-      Array.from(document.images).every((image) => {
+      [...document.images].every((image) => {
         const style = getComputedStyle(image)
         return (
           !image.currentSrc ||
@@ -729,7 +727,7 @@ async function waitForAssets(page: Page, storyId: string) {
   await page.evaluate(assertDecodedVisualImages, storyId)
   await page.evaluate(async () => {
     await document.fonts.ready
-    const failedFonts = Array.from(document.fonts).filter(
+    const failedFonts = [...document.fonts].filter(
       (font) => font.status === "error"
     )
     if (failedFonts.length) {
@@ -775,21 +773,21 @@ async function waitForAssets(page: Page, storyId: string) {
       }
     }
     await Promise.all(
-      Array.from(backgroundUrls).map(async (src) => {
+      [...backgroundUrls].map(async (src) => {
         const image = new Image()
         await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(
             () => reject(new Error(`Background image timed out: ${src}`)),
             30_000
           )
-          image.onload = () => {
+          image.addEventListener("load", () => {
             clearTimeout(timeout)
             resolve()
-          }
-          image.onerror = () => {
+          })
+          image.addEventListener("error", () => {
             clearTimeout(timeout)
             reject(new Error(`Background image failed to load: ${src}`))
-          }
+          })
           image.src = src
         })
         await image.decode()
@@ -817,7 +815,7 @@ function assertThemeTokens(
           `Theme CSS is missing for ${expectedBrand} ${expectedMode}`
         )
       }
-      const names = Array.from(style).filter((name) => name.startsWith("--"))
+      const names = [...style].filter((name) => name.startsWith("--"))
       const selected = names.map((name) => style.getPropertyValue(name).trim())
       let overridden = false
       try {
@@ -947,7 +945,7 @@ async function captureStory(run: StoryRun): Promise<void> {
         if (relative.startsWith("..") || path.isAbsolute(relative)) {
           throw new Error(`Local SVG escapes supplied static tree: ${url}`)
         }
-        return Promise.resolve(readFileSync(file, "utf8"))
+        return Promise.resolve(readFileSync(file, "utf-8"))
       },
     })
     await page.evaluate(() => {
@@ -1056,11 +1054,11 @@ async function captureStory(run: StoryRun): Promise<void> {
           const rootBox = element.getBoundingClientRect()
           // Positioned marker labels deliberately extend beyond the slider
           // root. Include their ink without resizing or hiding overflow.
-          const markers = Array.from(
-            element.querySelectorAll(
+          const markers = [
+            ...element.querySelectorAll(
               '[data-scope="slider"][data-part="marker"], [data-scope="slider"][data-part="marker"] *'
-            )
-          )
+            ),
+          ]
             .filter((marker) => {
               const style = getComputedStyle(marker)
               return (

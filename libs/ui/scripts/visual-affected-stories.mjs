@@ -6,7 +6,6 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { visualStories } from "../test/visual-completion.mjs"
 
@@ -109,8 +108,8 @@ const IMPORT_CALL_SITE = /\b(?:import|require)\s*\(/g
  */
 function stripComments(source) {
   return source
-    .replace(BLOCK_COMMENT, (match) => match.replace(/[^\n]/g, " "))
-    .replace(LINE_COMMENT, (_match, lead) => lead)
+    .replaceAll(BLOCK_COMMENT, (match) => match.replaceAll(/[^\n]/g, " "))
+    .replaceAll(LINE_COMMENT, (_match, lead) => lead)
 }
 
 /**
@@ -185,7 +184,7 @@ function matchExport(packageExports, subpath) {
   let best
   for (const key of Object.keys(packageExports)) {
     const star = key.indexOf("*")
-    if (star === -1 || key.indexOf("*", star + 1) !== -1) {
+    if (star === -1 || key.includes("*", star + 1)) {
       continue
     }
     const prefix = key.slice(0, star)
@@ -614,7 +613,7 @@ export function parsePathList(text) {
  * @returns {string[]}
  */
 export function readPathList(file) {
-  return parsePathList(fs.readFileSync(file, "utf8"))
+  return parsePathList(fs.readFileSync(file, "utf-8"))
 }
 
 /**
@@ -653,10 +652,10 @@ export function affectedStoriesFromDisk({
   if (!isFile(indexPath)) {
     throw new Error("Storybook index.json not found. Build Storybook first.")
   }
-  const index = JSON.parse(fs.readFileSync(indexPath, "utf8"))
+  const index = JSON.parse(fs.readFileSync(indexPath, "utf-8"))
   const entries = index.entries ?? index
   const pkg = JSON.parse(
-    fs.readFileSync(path.join(uiRoot, "package.json"), "utf8")
+    fs.readFileSync(path.join(uiRoot, "package.json"), "utf-8")
   )
   const storyFiles = [
     ...new Set(
@@ -666,7 +665,7 @@ export function affectedStoriesFromDisk({
   const { closures, unresolved } = buildStoryClosures({
     uiRoot,
     storyFiles,
-    readFile: (absPath) => fs.readFileSync(absPath, "utf8"),
+    readFile: (absPath) => fs.readFileSync(absPath, "utf-8"),
     exists: isFile,
     packageExports: pkg.exports ?? {},
   })
@@ -684,7 +683,7 @@ export function gitChangedFiles(repoRoot, sinceRef) {
   const gitOutput = (args) =>
     execFileSync("git", args, {
       cwd: repoRoot,
-      encoding: "utf8",
+      encoding: "utf-8",
       maxBuffer: GIT_MAX_BUFFER,
     })
   const run = (args) => gitOutput(args).split("\n").filter(Boolean)
@@ -751,10 +750,7 @@ function main(argv) {
   )
 }
 
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   try {
     main(process.argv.slice(2))
   } catch (error) {

@@ -9,12 +9,12 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the image-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentPropsWithRef,
-  type CSSProperties,
-  type ElementType,
-  type ReactEventHandler,
-  useState,
+import { useState } from "react"
+import type {
+  ComponentPropsWithRef,
+  CSSProperties,
+  ElementType,
+  ReactEventHandler,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
 

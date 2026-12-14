@@ -9,21 +9,15 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the radio-card-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  connect,
-  type ItemProps,
-  type ValueChangeDetails,
-  type Props as ZagRadioGroupProps,
+import { connect } from "@zag-js/radio-group"
+import type {
+  ItemProps,
+  ValueChangeDetails,
+  Props as ZagRadioGroupProps,
 } from "@zag-js/radio-group"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type ReactNode,
-  type Ref,
-  useContext,
-  useId,
-} from "react"
+import { createContext, useContext, useId } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { Label } from "../atoms/label"
@@ -37,11 +31,11 @@ import {
   useChoiceFocusRecovery,
 } from "../internal/choice-control"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 import { radioChoiceMachine } from "./radio-group"
@@ -329,7 +323,7 @@ type RadioCardContextValue = {
   validateStatus: RadioCardValidateStatus
 } & DescribedBy
 
-const ignoreDescription = () => () => undefined
+const ignoreDescription = () => () => {}
 
 const RadioCardContext = createContext<RadioCardContextValue | null>(null)
 
@@ -547,7 +541,7 @@ RadioCard.Item = function RadioCardItem({
 
   return (
     <RadioCardItemContext.Provider value={{ itemProps, ...descriptions }}>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: The compound hidden input is rendered by children and shares these Zag item props. */}
+      {/* The compound hidden input is rendered by children and shares these Zag item props. */}
       <label
         className={styles.item({ className })}
         ref={ref}

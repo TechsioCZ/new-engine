@@ -41,9 +41,11 @@ function getPanelFocusTarget({
 }) {
   const root = document.getElementById(rootId)
   const triggers = root
-    ? Array.from(
-        root.querySelectorAll<HTMLButtonElement>("button[data-sidebar-trigger]")
-      ).filter(
+    ? [
+        ...root.querySelectorAll<HTMLButtonElement>(
+          "button[data-sidebar-trigger]"
+        ),
+      ].filter(
         (candidate) =>
           candidate.closest('[data-scope="sidebar"][data-part="root"]') ===
             root &&

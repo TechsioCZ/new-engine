@@ -11,12 +11,8 @@
  */
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { connect, machine } from "@zag-js/switch"
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  type Ref,
-  useId,
-} from "react"
+import { useId } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { Label } from "../atoms/label"

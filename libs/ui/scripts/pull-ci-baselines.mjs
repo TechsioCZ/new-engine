@@ -111,7 +111,7 @@ export function explainGhFailure(error) {
 function gh(args) {
   try {
     return execFileSync("gh", args, {
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,
     })
@@ -435,7 +435,7 @@ export function findShardFolders(downloadDir) {
  * @returns {{ suites?: object[] }}
  */
 function readReport(shardDir) {
-  return JSON.parse(fs.readFileSync(path.join(shardDir, REPORT_PATH), "utf8"))
+  return JSON.parse(fs.readFileSync(path.join(shardDir, REPORT_PATH), "utf-8"))
 }
 
 /**

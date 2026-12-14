@@ -26,9 +26,9 @@ Use this as the validation pass after changing a component slice.
 Pick checks by touched area:
 
 ```text
-TSX only      -> Biome + build
+TSX only      -> Ultracite + build
 Token CSS     -> token validators + build
-Stories       -> Biome + Storybook build when visual/docs behavior changed
+Stories       -> Ultracite + Storybook build when visual/docs behavior changed
 Zag/compound  -> build + Storybook/a11y or component tests when practical
 Figma mapping -> figma connect parse
 Release       -> ui-kit-publish-readiness
@@ -152,7 +152,7 @@ Source: libs/ui/src/molecules/carousel.tsx
 ## Validation Commands
 
 ```sh
-bunx biome check --write libs/ui/src/atoms/button.tsx libs/ui/stories/atoms/button.stories.tsx
+bunx ultracite fix libs/ui/src/atoms/button.tsx libs/ui/stories/atoms/button.stories.tsx
 pnpm --dir libs/ui validate:tokens
 pnpm --dir libs/ui build
 pnpm --dir libs/ui figma:connect:parse

@@ -1,12 +1,8 @@
 // @vitest-environment happy-dom
-import {
-  act,
-  type ComponentProps,
-  createElement as h,
-  type MouseEvent,
-  useState,
-} from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act, createElement as h, useState } from "react"
+import type { ComponentProps, MouseEvent } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Checkbox } from "../src/atoms/checkbox"
@@ -83,7 +79,7 @@ describe.each(toggles)("%s programmatic click", (_name, component) => {
     expect(onCheckedChange.mock.calls).toEqual([[true]])
     await settle()
     expect(input().checked).toBe(true)
-    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledOnce()
 
     click()
     expect(input().checked).toBe(false)
@@ -112,7 +108,7 @@ describe.each(toggles)("%s programmatic click", (_name, component) => {
     expect(onCheckedChange.mock.calls).toEqual([[true]])
     await settle()
     expect(input().checked).toBe(true)
-    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledOnce()
 
     click()
     expect(input().checked).toBe(false)
@@ -144,7 +140,7 @@ describe.each(toggles)("%s programmatic click", (_name, component) => {
     expect(onCheckedChange.mock.calls).toEqual([[true]])
     await settle()
     expect(input().checked).toBe(false)
-    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledOnce()
   })
 
   it("proposes once when a controlled parent accepts later", async () => {
@@ -166,7 +162,7 @@ describe.each(toggles)("%s programmatic click", (_name, component) => {
     expect(onCheckedChange.mock.calls).toEqual([[true]])
     await settle()
     expect(input().checked).toBe(true)
-    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledOnce()
   })
 
   it("toggles exactly once when the label is clicked", async () => {
@@ -182,7 +178,7 @@ describe.each(toggles)("%s programmatic click", (_name, component) => {
     expect(onCheckedChange.mock.calls).toEqual([[true]])
     await settle()
     expect(input().checked).toBe(true)
-    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledOnce()
   })
 
   it("leaves Space to the single native activation click", async () => {
@@ -237,9 +233,9 @@ describe("Checkbox atom programmatic click", () => {
 
     click()
     expect(input().checked).toBe(true)
-    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledOnce()
     await settle()
     expect(input().checked).toBe(true)
-    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledOnce()
   })
 })

@@ -47,7 +47,7 @@ test("error summary and label target the native numeric input", () => {
       createElement(FormNumericInput, {
         id: "quantity-field",
         label: "Quantity",
-        // biome-ignore lint/correctness/noChildrenProp: createElement requires the component's mandatory children in its props argument for TypeScript.
+        // createElement requires the component's mandatory children in its props argument for TypeScript.
         children: createElement(
           NumericInput.Control,
           null,

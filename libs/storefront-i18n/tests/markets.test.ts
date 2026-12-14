@@ -17,7 +17,7 @@ const resolver = defineStorefrontMarkets({
   },
 })
 
-describe("defineStorefrontMarkets", () => {
+describe(defineStorefrontMarkets, () => {
   it("resolves normalized hosts before accepted languages", () => {
     expect(
       resolver.resolveMarket({

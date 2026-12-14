@@ -9,13 +9,8 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the skeleton-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type ReactNode,
-  type Ref,
-  useContext,
-} from "react"
+import { createContext, useContext } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
@@ -287,7 +282,7 @@ Skeleton.Text = function SkeletonText({
             className={styles.shape({
               className: styles.textLine({ className }),
             })}
-            // biome-ignore lint/suspicious/noArrayIndexKey: Fixed, stateless placeholder lines have no reorderable identity.
+            // Fixed, stateless placeholder lines have no reorderable identity.
             key={`skeleton-text-${index}`}
             style={{ width }}
           />

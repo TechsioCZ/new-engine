@@ -14,12 +14,12 @@ function plan(args = [], release = false, shard = "1/1") {
   const result = spawnSync(
     process.execPath,
     [
-      new URL("./run-component-tests.mjs", import.meta.url).pathname,
+      new URL("run-component-tests.mjs", import.meta.url).pathname,
       "--print-plan",
       ...args,
     ],
     {
-      encoding: "utf8",
+      encoding: "utf-8",
       env: {
         ...process.env,
         PLAYWRIGHT_GROUP: "desktop",
@@ -62,8 +62,8 @@ test("a focused non-release grep can cleanly select no tests", () => {
 test("allocated filters match only their exact case-sensitive container paths", () => {
   for (const release of [true, false]) {
     const value = plan([], release)
-    const arg = value.testArgs.find((arg) =>
-      fileMatcher(arg).test("/app/test/player.spec.ts")
+    const arg = value.testArgs.find((candidate) =>
+      fileMatcher(candidate).test("/app/test/player.spec.ts")
     )
     assert.ok(arg)
     for (const file of [
@@ -73,7 +73,9 @@ test("allocated filters match only their exact case-sensitive container paths", 
     ]) {
       assert.equal(fileMatcher(arg).test(file), false, file)
     }
-    assert.ok(!value.testArgs.some((arg) => arg.startsWith("--shard=")))
+    assert.ok(
+      !value.testArgs.some((candidate) => candidate.startsWith("--shard="))
+    )
   }
 })
 
@@ -87,7 +89,9 @@ test("an explicitly empty behavior allocation reports coverage without starting 
   fs.writeFileSync(path.join(storybook, "index.json"), index)
   // No executable is on PATH. Even probing Docker would fail this test.
   const shard = Array.from({ length: 10 }, (_, i) => i + 1).find(
-    (index) => behaviorShardPlan("mobile", { index, total: 10 }).emptyAllocation
+    (shardIndex) =>
+      behaviorShardPlan("mobile", { index: shardIndex, total: 10 })
+        .emptyAllocation
   )
   assert.ok(shard)
   const inherited = Object.fromEntries(
@@ -97,9 +101,9 @@ test("an explicitly empty behavior allocation reports coverage without starting 
   )
   const result = spawnSync(
     process.execPath,
-    [new URL("./run-component-tests.mjs", import.meta.url).pathname],
+    [new URL("run-component-tests.mjs", import.meta.url).pathname],
     {
-      encoding: "utf8",
+      encoding: "utf-8",
       env: {
         ...inherited,
         PATH: root,
@@ -115,5 +119,8 @@ test("an explicitly empty behavior allocation reports coverage without starting 
   const report = JSON.parse(fs.readFileSync(path.join(reports, "all.json")))
   assertBehaviorCompletion([report], "mobile", [])
   assert.equal(report.stats.duration, 0)
-  assert.equal(fs.readFileSync(path.join(reports, "index.json"), "utf8"), index)
+  assert.equal(
+    fs.readFileSync(path.join(reports, "index.json"), "utf-8"),
+    index
+  )
 })

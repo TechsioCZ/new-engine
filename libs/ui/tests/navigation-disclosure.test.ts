@@ -10,7 +10,8 @@ import { Accordion } from "../src/molecules/accordion"
 import { Breadcrumb } from "../src/molecules/breadcrumb"
 import { Pagination, paginationVariants } from "../src/molecules/pagination"
 import { Steps, useSteps } from "../src/molecules/steps"
-import { type TreeNode, TreeView } from "../src/molecules/tree-view"
+import { TreeView } from "../src/molecules/tree-view"
+import type { TreeNode } from "../src/molecules/tree-view"
 import { Footer } from "../src/organisms/footer"
 import { AccordionTemplate } from "../src/templates/accordion"
 import { BreadcrumbTemplate } from "../src/templates/breadcrumb"
@@ -43,6 +44,7 @@ describe("bounded navigation state", () => {
       }
     }
   )
+
   it("defines zero-step progress and completion semantics", () => {
     const html = renderToStaticMarkup(
       h(
@@ -59,6 +61,7 @@ describe("bounded navigation state", () => {
     expect(html).not.toContain('role="tabpanel"')
     expect(html).not.toContain("trigger:0")
   })
+
   it("forwards machine ids without leaking validation props onto the DOM", () => {
     const html = renderToStaticMarkup(
       h(Steps, {
@@ -74,6 +77,7 @@ describe("bounded navigation state", () => {
       /(?:isStepValid|isStepSkippable|onStepInvalid|ids)=/
     )
   })
+
   it("uses an ordered list and real disabled headers for linear flows", () => {
     const html = renderToStaticMarkup(
       h(
@@ -94,6 +98,7 @@ describe("bounded navigation state", () => {
       /role="tab(?:list)?"|aria-selected|aria-owns|aria-orientation/
     )
   })
+
   it("renders no navigable destinations for zero results", () => {
     const html = renderToStaticMarkup(
       h(Pagination, { count: 0, compact: true, getPageUrl: href })
@@ -102,6 +107,7 @@ describe("bounded navigation state", () => {
     expect(html).not.toContain("href=")
     expect(html).not.toContain("<a ")
   })
+
   it("does not claim a clamped page when a controlled owner still displays invalid data", () => {
     const html = renderToStaticMarkup(
       h(Pagination, { count: 20, page: 10, getPageUrl: href })
@@ -110,6 +116,7 @@ describe("bounded navigation state", () => {
     expect(html).not.toContain("href=")
     expect(html).not.toContain('aria-current="page"')
   })
+
   it("gives ghost current pages a persistent non-color cue", () => {
     expect(paginationVariants({ appearance: "ghost" }).link()).toContain(
       "data-selected:underline"
@@ -140,6 +147,7 @@ describe("landmark naming and nested groups", () => {
     expect(panel).toContain('role="group"')
     expect(panel).not.toContain("aria-labelledby=")
   })
+
   it("keeps indexed step content a labelled group rather than a page landmark", () => {
     const html = renderToStaticMarkup(
       h(
@@ -152,15 +160,16 @@ describe("landmark naming and nested groups", () => {
     expect(html).toContain("aria-labelledby=")
     expect(html).not.toContain("<section")
   })
+
   it("keeps footer subsections grouped inside the named footer landmark", () => {
     const html = renderToStaticMarkup(
       h(
         Footer,
-        // biome-ignore lint/correctness/noChildrenProp: createElement requires the public component's children prop in its props type.
+        // createElement requires the public component's children prop in its props type.
         { "aria-label": "Store information", children: null },
         h(
           Footer.Section,
-          // biome-ignore lint/correctness/noChildrenProp: createElement requires the public component's children prop in its props type.
+          // createElement requires the public component's children prop in its props type.
           { "aria-label": "Contact", children: null },
           "Contact details"
         )
@@ -171,6 +180,7 @@ describe("landmark naming and nested groups", () => {
     expect(html).toContain('role="group"')
     expect(html).not.toContain("<section")
   })
+
   it("names the keyboard-scrollable filter landmark even when every control is disabled", () => {
     const html = renderToStaticMarkup(
       h(FacetFilterPanel, {
@@ -202,6 +212,7 @@ describe("shared template semantics and typography", () => {
     )
     expect(html.match(rootTag)?.[0]).toContain('aria-label="Outer"')
   })
+
   it("applies template heading levels to item headings, not the root", () => {
     const html = renderToStaticMarkup(
       h(AccordionTemplate, {
@@ -212,6 +223,7 @@ describe("shared template semantics and typography", () => {
     expect(html).toMatch(/<h3\b[^>]*aria-level="2"/)
     expect(html.match(rootTag)?.[0]).not.toContain("aria-level")
   })
+
   it("inherits breadcrumb typography by default while preserving explicit overrides", () => {
     const compound = renderToStaticMarkup(
       h(
@@ -223,7 +235,7 @@ describe("shared template semantics and typography", () => {
           h(
             Breadcrumb.Item,
             null,
-            // biome-ignore lint/correctness/noChildrenProp: The polymorphic Link type requires children in props for createElement.
+            // The polymorphic Link type requires children in props for createElement.
             h(Breadcrumb.Link, { href: "#home", children: "Home" })
           )
         )
@@ -240,10 +252,11 @@ describe("shared template semantics and typography", () => {
     )
     expect(template.match(/<a\b[^>]*>/)?.[0]).toContain("text-link-lg")
   })
+
   it("keeps complete documented tab examples inside a named list", () => {
     const skill = readFileSync(
       new URL("../skills/tabs-usage/SKILL.md", import.meta.url),
-      "utf8"
+      "utf-8"
     )
     const completeExamples = [
       ...skill.matchAll(/```tsx\n(<Tabs\s[\s\S]*?)\n```/g),
@@ -263,6 +276,7 @@ describe("tree selection eligibility", () => {
     { id: "disabled", name: "Disabled", disabled: true },
     { id: "custom", name: "Custom", selectable: false },
   ]
+
   it.each(["all", "leaf-only", "custom"] as const)(
     "disables descendants consistently for %s selection and focus without mutating data",
     (selectionBehavior) => {
@@ -332,6 +346,7 @@ describe("tree selection eligibility", () => {
       expect(nested.disabled).toBeUndefined()
     }
   )
+
   it.each(["leaf-only", "custom"] as const)(
     "filters controlled and default %s selections before machine state",
     (selectionBehavior) => {
@@ -386,7 +401,7 @@ describe("navigation Docs sources", () => {
   const stories = components.map((component) =>
     readFileSync(
       new URL(`../stories/molecules/${component}.stories.tsx`, import.meta.url),
-      "utf8"
+      "utf-8"
     )
   )
 
@@ -412,7 +427,7 @@ describe("navigation Docs sources", () => {
 
   it("typechecks the exact copied examples using the public subpath export contract", () => {
     const root = fileURLToPath(new URL("../", import.meta.url))
-    const packageJson = JSON.parse(readFileSync(`${root}package.json`, "utf8"))
+    const packageJson = JSON.parse(readFileSync(`${root}package.json`, "utf-8"))
     expect(packageJson.exports["./molecules/*"].types).toBe(
       "./dist/src/molecules/*.d.ts"
     )
@@ -431,7 +446,7 @@ describe("navigation Docs sources", () => {
         }
         return [
           `${root}tests/copied-${component}.tsx`,
-          source.replace(sourceEscapePattern, "$1"),
+          source.replaceAll(sourceEscapePattern, "$1"),
         ]
       })
     )

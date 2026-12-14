@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Functional regression for the Hotkeys/Tooltip supporting-atom polish.
 // Every expected value is resolved through the live cascade: the keycap scale
@@ -218,7 +219,7 @@ for (const [brand, mode] of themes) {
     await expect(separator).toHaveCount(1)
     await expect(separator).toHaveAttribute("aria-hidden", "true")
     const parts = await compound.evaluate((node) => {
-      const children = Array.from(node.children)
+      const children = [...node.children]
       return {
         root: getComputedStyle(node).fontSize,
         parts: children.map((child) => getComputedStyle(child).fontSize),

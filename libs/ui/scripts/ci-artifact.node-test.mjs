@@ -94,9 +94,9 @@ test("rate limits respect the server's delay without retrying permission failure
 
 test("the wait reads artifacts every 5 s for two minutes, and producer state at most every 15 s", () => {
   const schedule = Array.from({ length: 24 }, (_, poll) =>
-    pollPlan(poll * 5_000, poll)
+    pollPlan(poll * 5000, poll)
   )
-  assert.ok(schedule.every(({ interval }) => interval === 5_000))
+  assert.ok(schedule.every(({ interval }) => interval === 5000))
   assert.deepEqual(
     schedule
       .map(({ readJobs }, poll) => (readJobs ? poll : -1))

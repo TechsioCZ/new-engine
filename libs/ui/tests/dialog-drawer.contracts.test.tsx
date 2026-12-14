@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act, createRef, createElement as h } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -203,15 +204,15 @@ describe("Dialog contentRef", () => {
       '[data-part="content"]'
     )
     expect(content).not.toBeNull()
-    expect(contentRef).toHaveBeenCalledTimes(1)
+    expect(contentRef).toHaveBeenCalledOnce()
     expect(contentRef).toHaveBeenCalledWith(content)
     expect(cleanup).not.toHaveBeenCalled()
 
     await act(async () => root?.unmount())
     root = undefined
 
-    expect(cleanup).toHaveBeenCalledTimes(1)
-    expect(contentRef).toHaveBeenCalledTimes(1)
+    expect(cleanup).toHaveBeenCalledOnce()
+    expect(contentRef).toHaveBeenCalledOnce()
     expect(contentRef).not.toHaveBeenCalledWith(null)
   })
 })

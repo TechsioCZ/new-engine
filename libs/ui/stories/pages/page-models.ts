@@ -76,12 +76,12 @@ export function templateText(
   registry: readonly { token: string; sample: string }[]
 ) {
   const samples = new Map(registry.map((entry) => [entry.token, entry.sample]))
-  const unknown = [...new Set(text.match(/\{\{[^{}]*\}\}/g) ?? [])].filter(
+  const unknown = [...new Set(text.match(/\{\{[^{}]*\}\}/g))].filter(
     (token) => !samples.has(token)
   )
   return {
     unknown,
-    rendered: text.replace(
+    rendered: text.replaceAll(
       /\{\{[^{}]*\}\}/g,
       (token) => samples.get(token) ?? token
     ),

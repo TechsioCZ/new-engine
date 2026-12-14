@@ -174,7 +174,7 @@ function resolveTargetWorktree({ dir, gitDir }) {
       ["--git-dir", gitDir, "rev-parse", "--absolute-git-dir"],
       {
         cwd: dir,
-        encoding: "utf8",
+        encoding: "utf-8",
         stdio: ["ignore", "pipe", "ignore"],
       }
     ).trim()
@@ -286,7 +286,7 @@ const gitConfig = (key, cwd) => {
   try {
     return execFileSync("git", ["config", "--get", key], {
       cwd,
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
   } catch {

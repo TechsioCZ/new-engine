@@ -135,10 +135,10 @@ type HeaderContextValue = {
 
 export const HeaderContext = createContext<HeaderContextValue>({
   mobileMenuId: "",
-  setMobileMenuId: () => undefined,
+  setMobileMenuId: () => {},
   isMobileMenuOpen: false,
-  setIsMobileMenuOpen: () => undefined,
-  toggleMobileMenu: () => undefined,
+  setIsMobileMenuOpen: () => {},
+  toggleMobileMenu: () => {},
 })
 
 // === TYPE DEFINITIONS ===

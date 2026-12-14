@@ -6,7 +6,8 @@ import {
   startTransition,
   useState,
 } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Button } from "../src/atoms/button"
@@ -68,8 +69,9 @@ async function mount(element: Parameters<Root["render"]>[0]) {
   return container
 }
 
-const radios = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]'))
+const radios = (container: HTMLElement) => [
+  ...container.querySelectorAll<HTMLElement>('[role="radio"]'),
+]
 
 const checkedIndex = (container: HTMLElement) =>
   radios(container).findIndex(
@@ -138,7 +140,7 @@ function stubFrames(mode: "immediate" | "deferred" | "never") {
     }
     return frames.length
   })
-  vi.stubGlobal("cancelAnimationFrame", () => undefined)
+  vi.stubGlobal("cancelAnimationFrame", () => {})
   return async () => {
     await act(() => {
       for (const callback of frames.splice(0)) {
@@ -158,7 +160,7 @@ function rating(name = "score") {
 }
 
 function buttonNamed(container: HTMLElement, name: string) {
-  const match = Array.from(container.querySelectorAll("button")).find(
+  const match = [...container.querySelectorAll("button")].find(
     (button) => button.textContent?.trim() === name
   )
   if (!match) {
@@ -257,8 +259,7 @@ describe("Rating focus ownership across browser scheduling", () => {
     expect(tabIndexOf(container, 1)).toBe("0")
     expect(tabIndexOf(container, 2)).toBe("-1")
     expect(activeIndex(container)).toBe(1)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith(2)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(2)
   })
 
   it.each([false, true])(
@@ -289,8 +290,7 @@ describe("Rating focus ownership across browser scheduling", () => {
       expect(checkedIndex(container)).toBe(1)
       expect(tabIndexOf(container, 1)).toBe("0")
       expect(activeIndex(container)).toBe(1)
-      expect(onChange).toHaveBeenCalledTimes(1)
-      expect(onChange).toHaveBeenCalledWith(2)
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(2)
     }
   )
 
@@ -315,8 +315,7 @@ describe("Rating focus ownership across browser scheduling", () => {
     expect(scoreOf(container)).toBe("1")
     expect(checkedIndex(container)).toBe(0)
     expect(activeIndex(container)).toBe(0)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith(1)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(1)
   })
 
   it("keeps the recovered star focused when the scale clamps the score", async () => {
@@ -357,8 +356,7 @@ describe("Rating focus ownership across browser scheduling", () => {
     expect(scoreOf(container)).toBe("3")
     expect(checkedIndex(container)).toBe(2)
     expect(activeIndex(container)).toBe(2)
-    expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith(3)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(3)
   })
 
   it("restores a silent reset without notifying or claiming focus", async () => {
@@ -391,7 +389,7 @@ describe("Rating focus ownership across browser scheduling", () => {
     expect(scoreOf(container)).toBe("3")
     expect(checkedIndex(container)).toBe(2)
     expect(tabIndexOf(container, 2)).toBe("0")
-    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledOnce()
     expect(activeIndex(container)).toBe(1)
   })
 

@@ -12,17 +12,16 @@
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
   connect as connectSteps,
-  type Props as StepsMachineProps,
   splitProps as splitStepsProps,
   machine as stepsMachine,
-  type Api as ZagStepsApi,
-  type ItemState as ZagStepsItemState,
+} from "@zag-js/steps"
+import type {
+  Props as StepsMachineProps,
+  Api as ZagStepsApi,
+  ItemState as ZagStepsItemState,
 } from "@zag-js/steps"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
@@ -30,10 +29,12 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import { flushSync } from "react-dom"
 import type { VariantProps } from "tailwind-variants"
 
-import { Button, type ButtonProps } from "../atoms/button"
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import { Icon } from "../atoms/icon"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
@@ -919,7 +920,7 @@ Steps.Content = function StepsContent({
   useRegisterStepsContent(index)
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: A workflow panel can contain more than form controls, so it is a group rather than a fieldset.
+    // A workflow panel can contain more than form controls, so it is a group rather than a fieldset.
     <div
       className={styles.content({ className })}
       ref={ref}
@@ -987,7 +988,7 @@ Steps.CompletedContent = function StepsCompletedContent({
   const contentProps = mergeProps(machineContentProps, props)
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: Completion content is a named group, not a group of form controls.
+    // Completion content is a named group, not a group of form controls.
     <div
       className={styles.completedContent({ className })}
       ref={ref}
@@ -1103,8 +1104,8 @@ Steps.Root = Steps satisfies typeof Steps
 Steps.displayName = "Steps"
 
 // Declare colliding member names explicitly so native TypeScript emits no synthetic public aliases.
-// biome-ignore lint/style/noNamespace: Ambient merging preserves compound functions without emitting runtime code.
+// Ambient merging preserves compound functions without emitting runtime code.
 export declare namespace Steps {
-  // biome-ignore lint/suspicious/noShadowRestrictedNames: This ambient member describes the existing writable compound API.
+  // This ambient member describes the existing writable compound API.
   export let Number: (props: StepsNumberProps) => import("react").JSX.Element
 }

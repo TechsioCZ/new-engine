@@ -6,7 +6,7 @@ import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-const script = fileURLToPath(new URL("./ci-ui-plan.mjs", import.meta.url))
+const script = fileURLToPath(new URL("ci-ui-plan.mjs", import.meta.url))
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ui-plan-"))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
@@ -21,7 +21,7 @@ function fixture(t) {
     execFileSync("git", args, {
       cwd: root,
       env,
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: "pipe",
     }).trim()
   git("init", "-q")
@@ -37,7 +37,7 @@ function fixture(t) {
     const temporary = fs.mkdtempSync(path.join(root, "run-"))
     const result = spawnSync(process.execPath, [script], {
       cwd: root,
-      encoding: "utf8",
+      encoding: "utf-8",
       env: {
         ...env,
         MODE: mode,
@@ -59,7 +59,7 @@ function fixture(t) {
     const tree = execFileSync("git", ["mktree", "-z"], {
       cwd: root,
       input: paths.map((file) => `100644 blob ${blob}\t${file}\0`).join(""),
-      encoding: "utf8",
+      encoding: "utf-8",
     }).trim()
     return git("commit-tree", tree, "-p", base, "-m", "large diff")
   }
@@ -99,7 +99,7 @@ test("pushes and unavailable bases keep the full ten-bundle regression gate", (t
     // would either omit suites or leave the required gate waiting for reports.
     const workflow = fs.readFileSync(
       new URL("../../../.github/workflows/ui-quality.yml", import.meta.url),
-      "utf8"
+      "utf-8"
     )
     const matrix = [
       ...workflow.matchAll(
@@ -130,9 +130,9 @@ test("all consumers derive the same UI scope and NUL-separated changed paths", (
   assert.equal(
     fs.readFileSync(
       path.join(a.temporary, "ui-changed-files/changed-files.txt"),
-      "utf8"
+      "utf-8"
     ),
-    file + "\0"
+    `${file}\0`
   )
 })
 
@@ -155,7 +155,7 @@ test("changed-file lists above one MiB still produce a complete plan", (t) => {
     { length: 6000 },
     (_, index) => `changed-${index}-${"x".repeat(180)}.md`
   )
-  const changed = paths.sort().join("\0") + "\0"
+  const changed = `${paths.sort().join("\0")}\0`
   assert.ok(Buffer.byteLength(changed) > 1024 * 1024)
   const head = f.commitPaths(["README.md", ...paths])
   const run = f.plan("changed", head)
@@ -163,7 +163,7 @@ test("changed-file lists above one MiB still produce a complete plan", (t) => {
   assert.equal(
     fs.readFileSync(
       path.join(run.temporary, "ui-changed-files/changed-files.txt"),
-      "utf8"
+      "utf-8"
     ),
     changed
   )

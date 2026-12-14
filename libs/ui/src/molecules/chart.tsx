@@ -25,27 +25,29 @@ import {
   areaY,
   barX,
   barY,
-  type ChartAxisOptions,
-  type ChartColorOptions,
-  type ChartFocusPreset,
-  type ChartPoint,
-  type ChartScene,
-  type ChartTooltipAnchorContext,
-  type ChartTooltipContent,
-  type ChartTooltipInput,
-  type ChartTooltipPosition,
-  type ChartTooltipRow,
-  type ChartValue,
   colorLegend,
   colorLegendItems,
-  type DomChartDefinition,
   d3Curve,
   dot,
   group,
   lineY,
-  type RenderChartSvgOptions,
-  type SceneNode,
   stack,
+} from "@tanstack/charts"
+import type {
+  ChartAxisOptions,
+  ChartColorOptions,
+  ChartFocusPreset,
+  ChartPoint,
+  ChartScene,
+  ChartTooltipAnchorContext,
+  ChartTooltipContent,
+  ChartTooltipInput,
+  ChartTooltipPosition,
+  ChartTooltipRow,
+  ChartValue,
+  DomChartDefinition,
+  RenderChartSvgOptions,
+  SceneNode,
 } from "@tanstack/charts"
 import { polar, radialArc } from "@tanstack/charts/polar"
 import { Chart as TanstackChart } from "@tanstack/charts/react"
@@ -55,7 +57,8 @@ import { scalePoint } from "@tanstack/charts/scales/point"
 import { renderChartSvg } from "@tanstack/charts/svg"
 import { tooltip as chartTooltip } from "@tanstack/charts/tooltip"
 import { scaleUtc } from "d3-scale"
-import { curveMonotoneX, type PieArcDatum, pie } from "d3-shape"
+import { curveMonotoneX, pie } from "d3-shape"
+import type { PieArcDatum } from "d3-shape"
 import { useMemo, useRef, useState } from "react"
 
 import { usePrefersReducedMotion } from "../internal/reduced-motion"
@@ -828,20 +831,27 @@ function buildChartDefinition<TDatum>(
 ): DomChartDefinition<TDatum> {
   const build = resolveBuild(config)
   switch (config.type) {
-    case "area":
+    case "area": {
       return buildArea(build)
-    case "bar":
+    }
+    case "bar": {
       return buildBars(build, false)
-    case "bar-horizontal":
+    }
+    case "bar-horizontal": {
       return buildBars(build, true)
-    case "scatter":
+    }
+    case "scatter": {
       return buildScatter(build)
-    case "pie":
+    }
+    case "pie": {
       return buildPolar(build, false)
-    case "donut":
+    }
+    case "donut": {
       return buildPolar(build, true)
-    default:
+    }
+    default: {
       return buildLine(build)
+    }
   }
 }
 
@@ -861,7 +871,7 @@ function cartesianGuidePaintOrder(key: string, order: readonly string[]) {
   const index = order.findIndex(
     (prefix) => key === prefix || key.startsWith(`${prefix}:`)
   )
-  return index < 0 ? order.length : index
+  return index === -1 ? order.length : index
 }
 
 /** Preserve the previous Cartesian rasterization at overlapping translucent guides. */
@@ -1063,7 +1073,7 @@ function ChartLineLegend({
   )
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: each fallback text (catalog entry) adds one branch to the public Chart root.
+// each fallback text (catalog entry) adds one branch to the public Chart root.
 export function Chart<TDatum>({
   type = "line",
   data,

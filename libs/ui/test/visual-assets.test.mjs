@@ -39,10 +39,8 @@ before(async () => {
 
 after(async () => {
   try {
-    await browserPromise?.then(
-      (browser) => browser.close(),
-      () => undefined
-    )
+    const browser = await browserPromise?.catch(() => null)
+    await browser?.close()
   } finally {
     if (temporaryRoot) {
       await rm(temporaryRoot, { recursive: true, force: true })
@@ -106,9 +104,9 @@ async function expectRejectedRequest(
     { source: url, type: resourceType }
   )
   const request = await failed
-  // biome-ignore lint/suspicious/noMisplacedAssertion: Shared assertion helper is awaited by each contract test.
+  // Shared assertion helper is awaited by each contract test.
   assert.equal(request.resourceType(), resourceType)
-  // biome-ignore lint/suspicious/noMisplacedAssertion: Shared assertion helper is awaited by each contract test.
+  // Shared assertion helper is awaited by each contract test.
   await assert.rejects(
     dispose.whenIdle(),
     (error) =>
@@ -118,7 +116,7 @@ async function expectRejectedRequest(
 }
 
 test("every remote HAR image retains its response bytes and headers", async () => {
-  const har = JSON.parse(await readFile(publishedHar, "utf8"))
+  const har = JSON.parse(await readFile(publishedHar, "utf-8"))
   assert.equal(har.log.entries.length, 41)
   await withReplay(publishedHar, async (page, dispose) => {
     for (const entry of har.log.entries) {
@@ -147,7 +145,7 @@ test("missing remote fixture", async () => {
 })
 
 test("a known image URL cannot be replayed as a stylesheet", async () => {
-  const har = JSON.parse(await readFile(publishedHar, "utf8"))
+  const har = JSON.parse(await readFile(publishedHar, "utf-8"))
   await withReplay(publishedHar, (page, dispose) =>
     expectRejectedRequest(
       page,
@@ -191,7 +189,7 @@ async function syntheticHar(content) {
   return { directory, harPath, url: entry.request.url }
 }
 
-for (const encoding of ["utf8", "base64", "sha256", "sha1"]) {
+for (const encoding of ["utf-8", "base64", "sha256", "sha1"]) {
   test(`SVG source and native replay support ${encoding} HAR bodies`, async () => {
     const file = ["sha256", "sha1"].includes(encoding)
       ? `${hash(svg, encoding)}.svg`
@@ -297,7 +295,7 @@ test("native minimal attached HAR recording can be replayed without conversion",
   } finally {
     await recording.close()
   }
-  const har = JSON.parse(await readFile(harPath, "utf8"))
+  const har = JSON.parse(await readFile(harPath, "utf-8"))
   assert.equal(har.log.entries[0]._resourceType, "image")
   await withReplay(harPath, async (page, dispose) => {
     assert.equal(await dispose.readSvg(url), svg)

@@ -55,7 +55,7 @@ const normalizeVariantId = (variantId?: string | null) => {
   }
 
   const trimmedVariantId = variantId.trim()
-  return trimmedVariantId ? trimmedVariantId : null
+  return trimmedVariantId || null
 }
 
 export const productListItemMatchesSelection = (

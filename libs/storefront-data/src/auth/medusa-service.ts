@@ -277,7 +277,7 @@ export function createMedusaAuthService(
         // does not keep a bearer token around, so we forward the login token
         // explicitly to the refresh endpoint.
         return await refreshRegisterSession(loginToken)
-      } catch (err) {
+      } catch (error) {
         const logoutContext: MedusaLogoutErrorContext = customerCreated
           ? "register-signin-recovery"
           : "register-cleanup"
@@ -285,10 +285,10 @@ export function createMedusaAuthService(
         await cleanupRegisterSession(logoutContext)
 
         if (customerCreated) {
-          throw new MedusaRegistrationSignInError(data.email, err)
+          throw new MedusaRegistrationSignInError(data.email, error)
         }
 
-        throw err
+        throw error
       }
     },
 

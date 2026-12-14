@@ -14,7 +14,7 @@ const themeDir = fileURLToPath(new URL("../src/theme/", import.meta.url))
 const builtInOutput = path.join(themeDir, "built-in-brands.ts")
 const foundationOutput = path.join(themeDir, "foundation-tokens.ts")
 const brandList = JSON.parse(
-  readFileSync(path.join(root, "figma/brands.json"), "utf8")
+  readFileSync(path.join(root, "figma/brands.json"), "utf-8")
 )
 const IMPORT_PATH = /^["'](\.[^"']+)["']/
 const DYNAMIC_VALUE = /var\(|light-dark\(/
@@ -25,7 +25,7 @@ function collect(file) {
     return
   }
   visited.add(file)
-  const css = postcss.parse(readFileSync(file, "utf8"))
+  const css = postcss.parse(readFileSync(file, "utf-8"))
   css.each((node) => {
     if (node.type === "atrule" && node.name === "import") {
       const relative = node.params.match(IMPORT_PATH)?.[1]
@@ -53,7 +53,7 @@ const corrections = new Map()
 const brandCorrections = new Map()
 for (const file of ["_foundation-overrides.css", "_business-atoms.css"]) {
   postcss
-    .parse(readFileSync(path.join(root, file), "utf8"))
+    .parse(readFileSync(path.join(root, file), "utf-8"))
     .walkDecls((decl) => {
       if (!decl.prop.startsWith("--")) {
         return
@@ -72,7 +72,7 @@ for (const file of ["_foundation-overrides.css", "_business-atoms.css"]) {
     })
 }
 const brands = postcss.parse(
-  readFileSync(path.join(root, "figma/brand-overrides.css"), "utf8")
+  readFileSync(path.join(root, "figma/brand-overrides.css"), "utf-8")
 )
 // Brand literals must not leak into a different nested brand. Brands are
 // open data, so any foundation literal may be overridden: reset every one, and
@@ -112,10 +112,13 @@ for (const { key } of brandList) {
     )
   }
 }
-const camel = (key) => key.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
+const camel = (key) => key.replaceAll(/-([a-z0-9])/g, (_, c) => c.toUpperCase())
 // Runtime brand values are single-line CSS; drop the formatter's line breaks.
 const flat = (value) =>
-  value.replace(/\s+/g, " ").replace(/\(\s/g, "(").replace(/\s\)/g, ")")
+  value
+    .replaceAll(/\s+/g, " ")
+    .replaceAll(/\(\s/g, "(")
+    .replaceAll(/\s\)/g, ")")
 const record = (entries) =>
   `{\n${[...entries].map(([name, value]) => `  ${JSON.stringify(name)}: ${JSON.stringify(flat(value))},`).join("\n")}\n}`
 const generated =
@@ -150,8 +153,8 @@ export const foundationTokens: Readonly<Record<string, string>> = ${record(
   [...foundation].sort(([a], [b]) => (a < b ? -1 : 1))
 )}
 `
-// Biome formats checked-in CSS. Compare syntax rather than whitespace. The
-// generated TypeScript is excluded from Biome, so it compares exactly.
+// oxfmt formats checked-in CSS. Compare syntax rather than whitespace. The
+// generated TypeScript is excluded from oxfmt, so it compares exactly.
 const sources = [
   [builtInOutput, builtInSource],
   [foundationOutput, foundationSource],
@@ -160,11 +163,11 @@ const normalize = (css) =>
   postcss
     .parse(css)
     .toString()
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s+/g, "")
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "")
+    .replaceAll(/\s+/g, "")
 if (process.argv.includes("--write")) {
   if (existsSync(output)) {
-    readFileSync(output, "utf8")
+    readFileSync(output, "utf-8")
   }
   writeFileSync(output, result)
   for (const [file, source] of sources) {
@@ -172,10 +175,10 @@ if (process.argv.includes("--write")) {
   }
   console.log(`Wrote scheme scopes and brand data (${aliases.size} tokens).`)
 } else if (
-  normalize(readFileSync(output, "utf8")) === normalize(result) &&
+  normalize(readFileSync(output, "utf-8")) === normalize(result) &&
   sources.every(
     ([file, source]) =>
-      existsSync(file) && readFileSync(file, "utf8") === source
+      existsSync(file) && readFileSync(file, "utf-8") === source
   )
 ) {
   console.log("Scheme alias scopes and brand data are up to date.")

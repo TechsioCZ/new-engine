@@ -1,10 +1,12 @@
-import { type ComponentPropsWithRef, createRef, type Ref } from "react"
+import { createRef } from "react"
+import type { ComponentPropsWithRef, Ref } from "react"
 
 import { Badge } from "../src/atoms/badge"
 import { Icon } from "../src/atoms/icon"
 import { Image, ImageWithFallback } from "../src/atoms/image"
 import { Label } from "../src/atoms/label"
-import { Link, type NativeLinkProps } from "../src/atoms/link"
+import { Link } from "../src/atoms/link"
+import type { NativeLinkProps } from "../src/atoms/link"
 import { LinkButton } from "../src/atoms/link-button"
 
 function ButtonAdapter(
@@ -15,14 +17,14 @@ function ButtonAdapter(
 function ImageAdapter(
   props: ComponentPropsWithRef<"img"> & { priority?: boolean }
 ) {
-  // biome-ignore lint/performance/noImgElement: Native adapter contract, not a Next.js app.
+  // Native adapter contract, not a Next.js app.
   return <img alt={props.alt} height={80} width={80} {...props} />
 }
 function RefLessLink({ href }: { href: string }) {
   return <a href={href}>Orders</a>
 }
 function RefLessImage({ src, alt }: { src: string; alt: string }) {
-  // biome-ignore lint/performance/noImgElement: Native ref-less adapter type fixture.
+  // Native ref-less adapter type fixture.
   return <img alt={alt} height={80} src={src} width={80} />
 }
 

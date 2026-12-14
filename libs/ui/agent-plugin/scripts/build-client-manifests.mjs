@@ -38,13 +38,12 @@ import {
   writeFileSync,
 } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { parseCodexAgentToml } from "./lib/codex-agent-toml.mjs"
 
-const pluginDir = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const pluginDir = resolve(import.meta.dirname, "..")
 const check = process.argv.includes("--check")
-const readText = (path) => readFileSync(join(pluginDir, path), "utf8")
+const readText = (path) => readFileSync(join(pluginDir, path), "utf-8")
 const readJson = (path) => JSON.parse(readText(path))
 
 const manifest = readJson("plugin.json")
@@ -239,7 +238,7 @@ files.set(
 // ── Write or check ──────────────────────────────────────────────────────────
 const same = (path, expected, current) =>
   path.endsWith(".json")
-    ? // Compare parsed JSON, so reformatting the file (biome) never reads as stale.
+    ? // Compare parsed JSON, so reformatting the file (oxfmt) never reads as stale.
       JSON.stringify(JSON.parse(current)) ===
       JSON.stringify(JSON.parse(expected))
     : current === expected
@@ -262,7 +261,7 @@ for (const legacy of [".claude-plugin/hooks.json"]) {
 for (const [path, content] of files) {
   const target = join(pluginDir, path)
   if (check) {
-    const current = existsSync(target) ? readFileSync(target, "utf8") : null
+    const current = existsSync(target) ? readFileSync(target, "utf-8") : null
     if (current === null) {
       problems.push(`${path} (missing)`)
     } else if (!same(path, content, current)) {

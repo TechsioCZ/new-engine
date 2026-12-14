@@ -10,7 +10,7 @@ import { LinkButton } from "../src/atoms/link-button"
 
 const css = readFileSync(
   new URL("../src/tokens/components/atoms/_button.css", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 
 function declarations(name: string) {
@@ -33,7 +33,7 @@ describe("disabled action treatments", () => {
         "../src/tokens/components/atoms/_action-icon.css",
         import.meta.url
       ),
-      "utf8"
+      "utf-8"
     )
     postcss.parse(source).walkDecls((decl) => {
       aliases.set(decl.prop, decl.value)
@@ -50,7 +50,7 @@ describe("disabled action treatments", () => {
     const aliases = new Map<string, string>()
     const source = readFileSync(
       new URL("../src/tokens/_business-atoms.css", import.meta.url),
-      "utf8"
+      "utf-8"
     )
     postcss.parse(source).walkDecls((decl) => {
       aliases.set(decl.prop, decl.value)
@@ -133,7 +133,7 @@ describe("disabled action treatments", () => {
 
   it("keeps unavailable interaction guards and excludes busy actions", () => {
     const values = declarations("button-disabled")
-    expect(values.get("background-color")?.replace(/\s+/g, "")).toBe(
+    expect(values.get("background-color")?.replaceAll(/\s+/g, "")).toBe(
       "var(--color-button-bg-disabled-treatment,var(--color-button-bg-disabled))"
     )
     expect(values.get("cursor")).toBe("not-allowed")

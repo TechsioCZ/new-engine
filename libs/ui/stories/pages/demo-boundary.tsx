@@ -1,12 +1,5 @@
-import {
-  type ComponentProps,
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { Button } from "../../src/atoms/button"
 import { StatusText } from "../../src/atoms/status-text"

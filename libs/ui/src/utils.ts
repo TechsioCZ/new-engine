@@ -36,9 +36,9 @@ export function slugify(str: string) {
   return str
     .toString()
     .toLowerCase()
-    .replace(WHITESPACE_REGEX, "-")
-    .replace(NON_WORD_REGEX, "")
-    .replace(MULTIPLE_DASHES_REGEX, "-")
+    .replaceAll(WHITESPACE_REGEX, "-")
+    .replaceAll(NON_WORD_REGEX, "")
+    .replaceAll(MULTIPLE_DASHES_REGEX, "-")
     .replace(LEADING_DASHES_REGEX, "")
     .replace(TRAILING_DASHES_REGEX, "")
 }

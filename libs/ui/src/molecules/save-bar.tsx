@@ -104,29 +104,34 @@ export function SaveBar({
   )
   const statusContent = (() => {
     switch (status) {
-      case "dirty":
+      case "dirty": {
         return <StatusText size="sm">{messages.unsaved}</StatusText>
-      case "saved":
+      }
+      case "saved": {
         return (
           <StatusText size="sm" status="success">
             {messages.saved}
           </StatusText>
         )
-      case "invalid":
+      }
+      case "invalid": {
         return (
           <StatusText size="sm" status="warning">
             {messages.invalid}
           </StatusText>
         )
-      case "proposed":
+      }
+      case "proposed": {
         return <StatusText size="sm">{messages.proposed}</StatusText>
-      case "error":
+      }
+      case "error": {
         return (
           <StatusText size="sm" status="error">
             {error ?? messages.failed}
           </StatusText>
         )
-      case "conflict":
+      }
+      case "conflict": {
         return (
           <>
             <StatusText size="sm" status="warning">
@@ -135,7 +140,8 @@ export function SaveBar({
             {onReloadLatest && secondary(messages.reloadLatest, onReloadLatest)}
           </>
         )
-      case "reload-required":
+      }
+      case "reload-required": {
         return (
           <>
             <StatusText size="sm" status="warning">
@@ -145,9 +151,11 @@ export function SaveBar({
               secondary(messages.reloadKeepingDrafts, onReloadKeepingDrafts)}
           </>
         )
-      default:
+      }
+      default: {
         // idle and ready say nothing; the button itself shows a running save.
         return null
+      }
     }
   })()
   return (

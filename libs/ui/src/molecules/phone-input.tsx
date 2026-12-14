@@ -11,20 +11,15 @@
  */
 import {
   AsYouType,
-  type CountryCode,
-  type E164Number,
   formatIncompletePhoneNumber,
   getCountryCallingCode,
   isSupportedCountry,
   parseIncompletePhoneNumber,
   parsePhoneNumberFromString,
 } from "libphonenumber-js/max"
+import type { CountryCode, E164Number } from "libphonenumber-js/max"
 import {
-  type ChangeEventHandler,
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
@@ -33,18 +28,26 @@ import {
   useRef,
   useState,
 } from "react"
+import type {
+  ChangeEventHandler,
+  ComponentPropsWithoutRef,
+  ReactNode,
+  Ref,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import type { IconProps } from "../atoms/icon"
-import { Input as InputComponent, type InputProps } from "../atoms/input"
-import { Label, type LabelProps } from "../atoms/label"
+import { Input as InputComponent } from "../atoms/input"
+import type { InputProps } from "../atoms/input"
+import { Label } from "../atoms/label"
+import type { LabelProps } from "../atoms/label"
 import { StatusText as StatusTextComponent } from "../atoms/status-text"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
@@ -847,7 +850,7 @@ PhoneInput.Input = function PhoneInputInput({
     }
     // International paste drops the calling code from the visible national
     // number, so exclude those leading digits from both selection boundaries.
-    const digits = (text: string) => text.replace(phoneNonDigits, "").length
+    const digits = (text: string) => text.replaceAll(phoneNonDigits, "").length
     const dropped = selection.value.startsWith("+")
       ? Math.max(0, digits(selection.value) - digits(input.value))
       : 0

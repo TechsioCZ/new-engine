@@ -23,7 +23,7 @@ test("loading the runner does not disable enforcement in child workers", () => {
     ],
     {
       env: { ...process.env, A11Y_REPORT_FAIL_ON_VIOLATIONS: "true" },
-      encoding: "utf8",
+      encoding: "utf-8",
     }
   )
   assert.equal(result.status, 0, result.stderr)
@@ -66,7 +66,7 @@ test("parallel scan workers retain each result and summarize only after completi
   )
   const report = path.join(output, "report.ndjson")
   const entries = fs
-    .readFileSync(report, "utf8")
+    .readFileSync(report, "utf-8")
     .trim()
     .split("\n")
     .map(JSON.parse)
@@ -77,17 +77,17 @@ test("parallel scan workers retain each result and summarize only after completi
   const result = spawnSync(
     process.execPath,
     [
-      new URL("./storybook-a11y-summary.mjs", import.meta.url).pathname,
+      new URL("storybook-a11y-summary.mjs", import.meta.url).pathname,
       "--input",
       report,
       "--output",
       summary,
     ],
-    { encoding: "utf8" }
+    { encoding: "utf-8" }
   )
   assert.equal(result.status, 0, result.stderr)
-  assert.match(fs.readFileSync(summary, "utf8"), /Total stories: 80/)
-  assert.match(fs.readFileSync(summary, "utf8"), /Total violations: 80/)
+  assert.match(fs.readFileSync(summary, "utf-8"), /Total stories: 80/)
+  assert.match(fs.readFileSync(summary, "utf-8"), /Total violations: 80/)
 })
 
 test("a result append never truncates an earlier scan or hides its violations", (t) => {
@@ -105,6 +105,6 @@ test("a result append never truncates an earlier scan or hides its violations", 
     parameters: null,
     results: { violations: [] },
   })
-  assert.ok(fs.readFileSync(file, "utf8").startsWith(previous))
-  assert.equal(fs.readFileSync(file, "utf8").trim().split("\n").length, 2)
+  assert.ok(fs.readFileSync(file, "utf-8").startsWith(previous))
+  assert.equal(fs.readFileSync(file, "utf-8").trim().split("\n").length, 2)
 })

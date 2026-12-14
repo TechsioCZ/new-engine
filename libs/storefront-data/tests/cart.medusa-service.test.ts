@@ -1,4 +1,5 @@
 import type { HttpTypes } from "@medusajs/types"
+import { vi, describe, expect, it } from "vitest"
 
 import { createMedusaCartService } from "../src/cart/medusa-service"
 
@@ -53,7 +54,7 @@ function createSdkMock(
   }
 }
 
-describe("createMedusaCartService", () => {
+describe(createMedusaCartService, () => {
   it("returns cart when retrieve succeeds", async () => {
     const sdk = createSdkMock()
     const service = createMedusaCartService(sdk as never)

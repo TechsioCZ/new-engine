@@ -207,7 +207,7 @@ function storyFilesUnder(dir) {
 
 describe("Storybook build inputs cover the story closures (real tree)", () => {
   const pkg = JSON.parse(
-    fs.readFileSync(path.join(REAL_UI, "package.json"), "utf8")
+    fs.readFileSync(path.join(REAL_UI, "package.json"), "utf-8")
   )
 
   it("libs/ui declares no workspace dependency (classifyScope relies on it)", () => {
@@ -225,7 +225,7 @@ describe("Storybook build inputs cover the story closures (real tree)", () => {
       skip: REAL_SKIP,
     },
     () => {
-      const entries = JSON.parse(fs.readFileSync(REAL_INDEX, "utf8")).entries
+      const entries = JSON.parse(fs.readFileSync(REAL_INDEX, "utf-8")).entries
       const built = new Set(
         visualStories(entries).map((entry) => entry.importPath)
       )
@@ -243,7 +243,7 @@ describe("Storybook build inputs cover the story closures (real tree)", () => {
     const { closures } = buildStoryClosures({
       uiRoot: REAL_UI,
       storyFiles: [...storyFiles, "./.storybook/preview.ts"],
-      readFile: (absPath) => fs.readFileSync(absPath, "utf8"),
+      readFile: (absPath) => fs.readFileSync(absPath, "utf-8"),
       exists: isFile,
       packageExports: pkg.exports ?? {},
     })

@@ -32,9 +32,12 @@ export const datePickerInputMachine: typeof machine = {
           )) {
             return
           }
-          control
-            .querySelectorAll<HTMLElement>('[data-part="segment"]')
-            [context.get("activeSegmentIndex")]?.focus({ preventScroll: true })
+          const segments = control.querySelectorAll<HTMLElement>(
+            '[data-part="segment"]'
+          )
+          segments[context.get("activeSegmentIndex")]?.focus({
+            preventScroll: true,
+          })
         })
       },
     },

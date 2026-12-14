@@ -1,4 +1,5 @@
 import type Medusa from "@medusajs/js-sdk"
+import { vi, describe, expect, it } from "vitest"
 
 import { createMedusaProductListService } from "../src/product-lists/medusa-service"
 
@@ -9,7 +10,7 @@ const createSdkMock = (response: unknown = {}) =>
     },
   }) as unknown as Medusa
 
-describe("createMedusaProductListService", () => {
+describe(createMedusaProductListService, () => {
   it("lists product lists with normalized pagination and forwards signal", async () => {
     const sdk = createSdkMock({
       product_lists: [{ id: "list_1", title: "Favorites" }],

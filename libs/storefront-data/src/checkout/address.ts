@@ -41,9 +41,8 @@ type CheckoutAddressValidationScope = "shipping" | "billing" | "customer"
 
 export type NormalizedCheckoutAddress<
   TAddress extends CheckoutAddressInput = CheckoutAddressInput,
-> = Omit<TAddress, CheckoutAddressStringField> & {
-  [K in CheckoutAddressStringField]?: string
-}
+> = Omit<TAddress, CheckoutAddressStringField> &
+  Partial<Record<CheckoutAddressStringField, string>>
 
 export type CheckoutAddressData<
   TAddress extends CheckoutAddressInput = CheckoutAddressInput,

@@ -20,7 +20,7 @@ function classes(html: string | undefined) {
 function declarations(file: string) {
   const values = new Map<string, string>()
   postcss
-    .parse(readFileSync(new URL(file, import.meta.url), "utf8"))
+    .parse(readFileSync(new URL(file, import.meta.url), "utf-8"))
     .walkDecls((declaration) => {
       values.set(declaration.prop, declaration.value)
     })

@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import { createAuthHooks } from "../src/auth/hooks"
 import { createAuthQueryKeys } from "../src/auth/query-keys"
@@ -211,7 +212,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => customer,
       login: async () => null,
       register: async () => null,
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const { useAuth } = createAuthHooks({
@@ -239,7 +240,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => ({ id: "cus_1" }),
       login: async () => null,
       register: async () => null,
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const queryKeyNamespace = "test-auth-logout"
@@ -278,7 +279,7 @@ describe("storefront-data missing hook coverage", () => {
         ok: true,
       }),
       register: async () => ({ ok: true }),
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const queryKeyNamespace = "test-auth-invalidation"
@@ -326,7 +327,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => ({ id: "cus_1" }),
       login,
       register: async () => ({ ok: true }),
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const { useLogin } = createAuthHooks({
@@ -352,7 +353,7 @@ describe("storefront-data missing hook coverage", () => {
       ).rejects.toThrow("Invalid email or password")
     })
 
-    expect(login).toHaveBeenCalledTimes(1)
+    expect(login).toHaveBeenCalledOnce()
   })
 
   it("calculates checkout shipping prices and writes cart updates", async () => {

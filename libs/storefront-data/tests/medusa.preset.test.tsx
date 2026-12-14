@@ -3,6 +3,7 @@ import type { HttpTypes } from "@medusajs/types"
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import type {
   MedusaAuthCredentials,
@@ -15,17 +16,17 @@ import type { CatalogFacets } from "../src/catalog/types"
 import {
   createCheckoutCartAddressAdapter,
   createCheckoutCustomerAddressAdapter,
-  type CheckoutAddressInput,
-  type MedusaCartAddressPayload,
-  type CheckoutCustomerAddressUpdateInput,
+} from "../src/checkout/address"
+import type {
+  CheckoutAddressInput,
+  MedusaCartAddressPayload,
+  CheckoutCustomerAddressUpdateInput,
 } from "../src/checkout/address"
 import { StorefrontDataProvider } from "../src/client/provider"
 import type { MedusaCustomerListInput } from "../src/customers/medusa-service"
 import type { CustomerQueryKeys } from "../src/customers/types"
-import {
-  createMedusaStorefrontPreset,
-  type CreateMedusaStorefrontPresetConfig,
-} from "../src/medusa/preset"
+import { createMedusaStorefrontPreset } from "../src/medusa/preset"
+import type { CreateMedusaStorefrontPresetConfig } from "../src/medusa/preset"
 import type {
   MedusaOrderDetailInput,
   MedusaOrderListInput,
@@ -47,7 +48,7 @@ const createWrapper =
 type StoreCartLike = {
   id: string
   region_id?: string | null
-  shipping_methods?: Array<{ shipping_option_id?: string }>
+  shipping_methods?: { shipping_option_id?: string }[]
   payment_collection?: { payment_sessions?: unknown[] } | null
 }
 
@@ -122,7 +123,7 @@ const createSdkMock = () => {
   }
 }
 
-describe("createMedusaStorefrontPreset", () => {
+describe(createMedusaStorefrontPreset, () => {
   it("allows thin cart hook overrides without buildAddParams", () => {
     const { sdk } = createSdkMock()
 
@@ -132,8 +133,8 @@ describe("createMedusaStorefrontPreset", () => {
         hooks: {
           cartStorage: {
             get: () => null,
-            set: () => undefined,
-            clear: () => undefined,
+            set: () => {},
+            clear: () => {},
           },
         },
       },
@@ -365,7 +366,7 @@ describe("createMedusaStorefrontPreset", () => {
     )
 
     await waitFor(() => {
-      expect(result.current.shippingOptions.length).toBe(1)
+      expect(result.current.shippingOptions).toHaveLength(1)
     })
 
     await act(async () => {

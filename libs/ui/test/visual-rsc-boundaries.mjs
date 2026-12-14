@@ -222,7 +222,7 @@ export function getClientBoundaryModules(sourceRoot) {
       )
       .map((filename) => {
         const absolute = path.resolve(sourceRoot, filename)
-        return [absolute, readFileSync(absolute, "utf8")]
+        return [absolute, readFileSync(absolute, "utf-8")]
       })
   )
   return detectClientBoundaries(sources, sourceRoot)

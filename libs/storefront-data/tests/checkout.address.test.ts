@@ -1,3 +1,5 @@
+import { describe, expect, it } from "vitest"
+
 import {
   buildCheckoutCartAddressInput,
   createCheckoutCartAddressAdapter,
@@ -5,8 +7,8 @@ import {
   getCheckoutAddressValidationIssues,
   mapCheckoutAddressToMedusaCartAddress,
   mapMedusaAddressToCheckoutAddress,
-  type CheckoutAddressInput,
 } from "../src/checkout/address"
+import type { CheckoutAddressInput } from "../src/checkout/address"
 
 describe("checkout address defaults", () => {
   it("returns validation issues for missing shipping, billing, and email", () => {

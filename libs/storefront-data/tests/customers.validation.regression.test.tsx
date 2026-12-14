@@ -1,15 +1,14 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import { createCheckoutCustomerAddressAdapter } from "../src/checkout/address"
 import { StorefrontDataProvider } from "../src/client/provider"
 import { createCustomerHooks } from "../src/customers/hooks"
 import type { CustomerAddressAdapter } from "../src/customers/types"
-import {
-  StorefrontAddressValidationError,
-  type StorefrontAddressValidationIssue,
-} from "../src/shared/address"
+import { StorefrontAddressValidationError } from "../src/shared/address"
+import type { StorefrontAddressValidationIssue } from "../src/shared/address"
 
 const createWrapper =
   (client: QueryClient) =>
@@ -211,7 +210,7 @@ describe("customer validation regression", () => {
       expect(created.id).toBe("addr_1")
     })
 
-    expect(service.createAddress).toHaveBeenCalledTimes(1)
+    expect(service.createAddress).toHaveBeenCalledOnce()
   })
 
   it("allows partial update payloads for shared checkout customer adapters", async () => {

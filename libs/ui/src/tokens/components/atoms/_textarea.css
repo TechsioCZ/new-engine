@@ -44,7 +44,7 @@
   );
 
   /* Placeholder-on-danger (not in Figma) */
-  /* stylelint-disable scss/operator-no-newline-after -- biome wraps long lines */
+  /* stylelint-disable scss/operator-no-newline-after -- the formatter wraps long lines */
   --color-textarea-placeholder-danger: --alpha(
     var(--color-textarea-border-danger-base) / var(--opacity-placeholder)
   );

@@ -14,7 +14,7 @@ const ITEM_CLASS = /<span\b[^>]*class="([^"]*rating-item-fluid[^"]*)"/g
 function declarations(file: string, selector: string) {
   const values = new Map<string, string>()
   postcss
-    .parse(readFileSync(new URL(file, import.meta.url), "utf8"))
+    .parse(readFileSync(new URL(file, import.meta.url), "utf-8"))
     .walkRules((rule) => {
       if (rule.selector === selector) {
         rule.walkDecls((decl) => {
@@ -28,7 +28,7 @@ function declarations(file: string, selector: string) {
 function atRuleDeclarations(file: string, name: string, params: string) {
   const values = new Map<string, string>()
   postcss
-    .parse(readFileSync(new URL(file, import.meta.url), "utf8"))
+    .parse(readFileSync(new URL(file, import.meta.url), "utf-8"))
     .walkAtRules(name, (rule) => {
       if (rule.params === params) {
         rule.walkDecls((decl) => {

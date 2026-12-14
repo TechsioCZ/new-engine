@@ -45,7 +45,7 @@ const createSdkMock = () => {
   }
 }
 
-describe("createMedusaProductReviewService", () => {
+describe(createMedusaProductReviewService, () => {
   it("forwards the public author and Turnstile token in the review payload", async () => {
     const { fetch, sdk } = createSdkMock()
     fetch.mockResolvedValueOnce({
@@ -89,7 +89,7 @@ describe("createMedusaProductReviewService", () => {
       offset: 0,
     })
 
-    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch).toHaveBeenCalledOnce()
     expect(result.summary).toEqual({
       average_rating: 4.7,
       count: 9,

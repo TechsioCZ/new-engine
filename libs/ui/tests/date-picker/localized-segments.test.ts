@@ -1,12 +1,13 @@
 import { CalendarDate } from "@internationalized/date"
-import { type ComponentType, createElement, Fragment } from "react"
+import { createElement, Fragment } from "react"
+import type { ComponentType } from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import {
-  DatePicker,
-  type DatePickerDayRootProps,
-  type DatePickerTranslations,
+import { DatePicker } from "../../src/molecules/date-picker"
+import type {
+  DatePickerDayRootProps,
+  DatePickerTranslations,
 } from "../../src/molecules/date-picker"
 
 const Picker = DatePicker as ComponentType<DatePickerDayRootProps>
@@ -39,7 +40,7 @@ function renderField(
       name: "delivery",
       defaultValue: new CalendarDate(2026, 10, 2),
       ...props,
-      // biome-ignore lint/correctness/noChildrenProp: React createElement requires mandatory children in the typed props argument.
+      // React createElement requires mandatory children in the typed props argument.
       children: createElement(Fragment, null, ...children),
     })
   )

@@ -7,21 +7,21 @@ const patchBlockedLocalStorage = () => {
   const originalSetItem = Storage.prototype.setItem
   const originalRemoveItem = Storage.prototype.removeItem
 
-  Storage.prototype.getItem = function (key: string) {
+  Storage.prototype.getItem = function getItem(key: string) {
     if (this === window.localStorage) {
       throw new Error(`blocked getItem:${key}`)
     }
     return originalGetItem.call(this, key)
   }
 
-  Storage.prototype.setItem = function (key: string, value: string) {
+  Storage.prototype.setItem = function setItem(key: string, value: string) {
     if (this === window.localStorage) {
       throw new Error(`blocked setItem:${key}`)
     }
     return originalSetItem.call(this, key, value)
   }
 
-  Storage.prototype.removeItem = function (key: string) {
+  Storage.prototype.removeItem = function removeItem(key: string) {
     if (this === window.localStorage) {
       throw new Error(`blocked removeItem:${key}`)
     }

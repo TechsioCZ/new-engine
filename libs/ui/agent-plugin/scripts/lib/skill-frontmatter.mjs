@@ -81,7 +81,7 @@ export function toPortableResource(source, resourcePath) {
     return source
   }
   return source
-    .replace(COMPONENT_SOURCE_RE, "@techsio/ui-kit/$1/$2")
+    .replaceAll(COMPONENT_SOURCE_RE, "@techsio/ui-kit/$1/$2")
     .replaceAll(
       "`libs/ui/src`",
       "the installed package's exported subpaths/types"
@@ -134,7 +134,7 @@ const unquote = (raw) => {
   }
   const single = SINGLE_QUOTED.exec(value)
   if (single) {
-    return single[1].replace(/''/g, "'")
+    return single[1].replaceAll("''", "'")
   }
   return value.replace(PLAIN_COMMENT, "")
 }
@@ -144,7 +144,7 @@ const unquote = (raw) => {
  *   { key, kind: "scalar" | "block" | "list" | "map", raw: string[], value }
  * `raw` keeps the original lines so spec keys can be re-emitted untouched.
  */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a single-pass line parser; splitting it would scatter the grammar
+// a single-pass line parser; splitting it would scatter the grammar
 export function parseFrontmatter(lines) {
   const entries = []
   let current = null
@@ -181,7 +181,7 @@ export function parseFrontmatter(lines) {
       current.value = [...(current.value ?? []), unquote(item[1])]
     } else if (pair && (current.kind === "pending" || current.kind === "map")) {
       current.kind = "map"
-      current.value = { ...(current.value ?? {}), [pair[1]]: unquote(pair[2]) }
+      current.value = { ...current.value, [pair[1]]: unquote(pair[2]) }
     } else {
       throw new Error(
         `unsupported frontmatter construct under "${current.key}": ${JSON.stringify(line)}`
@@ -194,7 +194,7 @@ export function parseFrontmatter(lines) {
       entry.value = ""
     }
     if (entry.kind === "block") {
-      entry.value = entry.value.replace(/\s+/g, " ").trim()
+      entry.value = entry.value.replaceAll(/\s+/g, " ").trim()
     }
   }
   return entries
@@ -206,7 +206,7 @@ const quote = (value) => JSON.stringify(String(value))
  * Convert an authoring-format SKILL.md into a strictly Agent Skills–conformant one.
  * Idempotent: a file that is already portable comes back unchanged.
  */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one linear conversion pass, kept together for readability
+// one linear conversion pass, kept together for readability
 export function toPortableSkill(source) {
   const { lines, body } = splitSkill(source)
   const entries = parseFrontmatter(lines)
@@ -372,7 +372,7 @@ export function validateSkillPrerequisites(source, name, exists) {
 }
 
 /** Validate a SKILL.md against the Agent Skills spec. Returns a list of problems. */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a flat list of independent spec checks
+// a flat list of independent spec checks
 export function validatePortableSkill(source, dirName) {
   const problems = []
   let entries

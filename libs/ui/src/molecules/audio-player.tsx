@@ -13,12 +13,8 @@ import type { CSSProperties } from "react"
 
 import { Image } from "../atoms/image"
 import { tv } from "../utils"
-import {
-  Player,
-  type PlayerPresetSlots,
-  type PlayerProps,
-  type PlayerTextTrack,
-} from "./player"
+import { Player } from "./player"
+import type { PlayerPresetSlots, PlayerProps, PlayerTextTrack } from "./player"
 
 const audioPlayerStyles = tv({
   slots: {

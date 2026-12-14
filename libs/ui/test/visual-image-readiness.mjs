@@ -20,7 +20,7 @@ export async function assertDecodedVisualImages(storyId) {
   function isRenderedAccessibleReplacement(replacement) {
     if (!(
       replacement?.getAttribute("aria-label")?.trim() &&
-      Array.from(replacement.getClientRects()).some(
+      [...replacement.getClientRects()].some(
         (box) => box.width > 0 && box.height > 0
       )
     )) {

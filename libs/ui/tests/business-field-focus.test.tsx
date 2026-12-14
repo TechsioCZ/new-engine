@@ -18,9 +18,9 @@ import { Textarea } from "../src/atoms/textarea"
 
 const tokensDir = path.resolve(process.cwd(), "src/tokens")
 const businessAtomsPath = path.join(tokensDir, "_business-atoms.css")
-const businessAtoms = readFileSync(businessAtomsPath, "utf8")
+const businessAtoms = readFileSync(businessAtomsPath, "utf-8")
 const readTokens = (file: string) =>
-  readFileSync(path.join(tokensDir, file), "utf8")
+  readFileSync(path.join(tokensDir, file), "utf-8")
 
 /** The base theme every brand starts from, plus the generated brand blocks. */
 const baseTheme = readTokens("figma/variables.css")
@@ -58,7 +58,7 @@ function resolveAlias(
   if (depth > 12) {
     throw new Error(`Alias chain did not terminate: ${value}`)
   }
-  const replaced = value.replace(VAR_REFERENCE, (match, name: string) =>
+  const replaced = value.replaceAll(VAR_REFERENCE, (match, name: string) =>
     tokens.has(name)
       ? resolveAlias(tokens.get(name) ?? "", tokens, depth + 1)
       : match

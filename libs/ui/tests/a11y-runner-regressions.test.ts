@@ -28,7 +28,7 @@ function functionSource(source: string, name: string) {
 const require = createRequire(import.meta.url)
 const addonSource = readFileSync(
   join(dirname(require.resolve("@techsio/storybook-better-a11y")), "699.js"),
-  "utf8"
+  "utf-8"
 )
 const selectorSource = functionSource(addonSource, "getSelector")
 
@@ -88,7 +88,7 @@ describe("patched accessibility addon selectors", () => {
 })
 
 const stepsSource = functionSource(
-  readFileSync(new URL("../src/molecules/steps.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("../src/molecules/steps.tsx", import.meta.url), "utf-8"),
   "useNavigationFocus"
 )
 

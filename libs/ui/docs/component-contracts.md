@@ -262,7 +262,7 @@ explained explicitly.
 
 ## Validation and handoff
 
-Run scoped Biome and ESLint, TypeScript, token validation when CSS changes,
+Run scoped Ultracite (oxlint + oxfmt) and ESLint, TypeScript, token validation when CSS changes,
 and available component behavior checks. Inspect `playwright.config.mts`:
 this repository's Playwright suites require Docker; never launch a local browser
 or another Storybook build/server during the shared overhaul. Shared-browser

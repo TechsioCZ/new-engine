@@ -22,13 +22,14 @@ import {
   RestrictToHorizontalAxis,
   RestrictToVerticalAxis,
 } from "@dnd-kit/abstract/modifiers"
-import { type CollisionDetector, closestCenter } from "@dnd-kit/collision"
+import { closestCenter } from "@dnd-kit/collision"
+import type { CollisionDetector } from "@dnd-kit/collision"
 import {
   Accessibility,
-  type DragDropManagerInput,
   PointerActivationConstraints,
   PointerSensor,
 } from "@dnd-kit/dom"
+import type { DragDropManagerInput } from "@dnd-kit/dom"
 import { OptimisticSortingPlugin } from "@dnd-kit/dom/sortable"
 import {
   getFirstScrollableAncestor,
@@ -37,36 +38,27 @@ import {
   scrollIntoViewIfNeeded,
 } from "@dnd-kit/dom/utilities"
 import { arrayMove } from "@dnd-kit/helpers"
-import {
-  type DragDropEventHandlers,
-  DragDropProvider,
-  useDragOperation,
-} from "@dnd-kit/react"
-import { type UseSortableInput, useSortable } from "@dnd-kit/react/sortable"
-import {
-  type ColumnFiltersState,
-  type ColumnPinningState,
-  type ColumnSizingState,
-  type ColumnVisibilityState,
-  type ExpandedState,
-  flexRender,
-  type OnChangeFn,
-  type PaginationState,
-  type RowData,
-  type RowSelectionState,
-  type SortingState,
-  useTable,
+import { DragDropProvider, useDragOperation } from "@dnd-kit/react"
+import type { DragDropEventHandlers } from "@dnd-kit/react"
+import { useSortable } from "@dnd-kit/react/sortable"
+import type { UseSortableInput } from "@dnd-kit/react/sortable"
+import { flexRender, useTable } from "@tanstack/react-table"
+import type {
+  ColumnFiltersState,
+  ColumnPinningState,
+  ColumnSizingState,
+  ColumnVisibilityState,
+  ExpandedState,
+  OnChangeFn,
+  PaginationState,
+  RowData,
+  RowSelectionState,
+  SortingState,
 } from "@tanstack/react-table"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import {
-  type CSSProperties,
   createContext,
-  type FocusEvent,
   Fragment,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-  type UIEvent,
   useContext,
   useEffect,
   useId,
@@ -75,52 +67,68 @@ import {
   useRef,
   useState,
 } from "react"
+import type {
+  CSSProperties,
+  FocusEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+  UIEvent,
+} from "react"
 
 import { ActionIcon } from "../atoms/action-icon"
-import { Button, type ButtonProps } from "../atoms/button"
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import { Checkbox } from "../atoms/checkbox"
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { Skeleton } from "../atoms/skeleton"
 import { StatusText } from "../atoms/status-text"
 import type { DataTableMessages } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
-import { Menu, type MenuItem } from "../molecules/menu"
-import { Pagination, type PaginationProps } from "../molecules/pagination"
+import { Menu } from "../molecules/menu"
+import type { MenuItem } from "../molecules/menu"
+import { Pagination } from "../molecules/pagination"
+import type { PaginationProps } from "../molecules/pagination"
 import { SearchForm } from "../molecules/search-form"
 import type { SelectItem } from "../molecules/select"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 import {
   columnLabel,
-  type DataTableColumnType,
-  type DataTableControlSize,
-  type DataTableEditorContext,
-  type DataTableEditorRenderer,
-  type DataTableFilterContext,
-  type DataTableFilterRenderer,
-  type DataTableFilterValue,
   DEFAULT_EDITOR_RENDERERS,
   DEFAULT_FILTER_RENDERERS,
   FieldSelect,
   FieldTableLayoutContext,
   isBlank,
 } from "./data-table.fields"
+import type {
+  DataTableColumnType,
+  DataTableControlSize,
+  DataTableEditorContext,
+  DataTableEditorRenderer,
+  DataTableFilterContext,
+  DataTableFilterRenderer,
+  DataTableFilterValue,
+} from "./data-table.fields"
 import {
   applyColumnDefaults,
-  type Cell,
-  type Column,
-  type ColumnDef,
   DATA_TABLE_Z,
-  type DataTableGetCellSpan,
   dataTableFeatures,
   getColumnSizeStyles,
   getPinningStyles,
-  type Header,
   isFirstEndPinned,
   isLastStartPinned,
-  type Row,
   resolveColumnType,
-  type TanstackTable,
+} from "./data-table.helpers"
+import type {
+  Cell,
+  Column,
+  ColumnDef,
+  DataTableGetCellSpan,
+  Header,
+  Row,
+  TanstackTable,
 } from "./data-table.helpers"
 import { Table } from "./table"
 
@@ -152,7 +160,7 @@ export type {
   Row,
   TanstackTable,
 } from "./data-table.helpers"
-// biome-ignore lint/performance/noBarrelFile: DataTable's public API intentionally re-exports the conditional-filter helpers it is designed to be used with
+// DataTable's public API intentionally re-exports the conditional-filter helpers it is designed to be used with
 export { conditionalFilterFn } from "./data-table.helpers"
 
 /**
@@ -1782,7 +1790,7 @@ function composeRowRef(
 
 /* ── Component ───────────────────────────────────────────────────────────── */
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a feature-complete data-grid controller wiring ~20 optional features into one instance
+// a feature-complete data-grid controller wiring ~20 optional features into one instance
 export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   const {
     data,
@@ -2059,7 +2067,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // ids `Object.keys` yields ascending numeric order, not recency). A
   // caller that needs a specific survivor set should control `rowSelection`
   // and trim it themselves alongside lowering the cap.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only re-checks when the cap or the selection itself changes; setRowSelectionState/onSelectionLimitReached are stable
+  // only re-checks when the cap or the selection itself changes; setRowSelectionState/onSelectionLimitReached are stable
   useEffect(() => {
     if (maxSelectedRows == null) {
       return
@@ -2329,7 +2337,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // `constructTable` instance (created once via `useState`) never does.
   // Firing on mount only, rather than keying off `table`, is what "ready"
   // actually means here.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentionally mount-only — see comment above
+  // intentionally mount-only — see comment above
   useEffect(() => {
     onReady?.(table)
   }, [])
@@ -2354,7 +2362,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
       const candidates = row?.querySelectorAll<HTMLElement>(
         "[data-editor-control] input, [data-editor-control] select, [data-editor-control] textarea, [data-editor-control] button"
       )
-      const first = Array.from(candidates ?? []).find(
+      const first = [...(candidates ?? [])].find(
         (node) => !(node as HTMLButtonElement).disabled
       )
       first?.focus()
@@ -2379,7 +2387,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // committed `{}` over the row's real values, the second showed row A's
   // values under row B and wrote A's data to B's id. Seed from the row the
   // id actually names.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: seeds on id changes only; `table` is rebuilt every render by design
+  // seeds on id changes only; `table` is rebuilt every render by design
   useEffect(() => {
     if (!editingRowId) {
       draftRowIdRef.current = null
@@ -2397,7 +2405,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     }
   }, [editingRowId])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: watches the edited row's existence, not the cancel identity
+  // watches the edited row's existence, not the cancel identity
   useEffect(() => {
     if (editingRowId && !table.getCoreRowModel().rowsById[editingRowId]) {
       cancelEdit()
@@ -2655,7 +2663,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // columns/order/grouping/pinning/visibility, and the fallback below reads
   // the same underlying state, so keying on it alone is both stable and
   // correct.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above — `table`'s identity churns every render by design
+  // see above — `table`'s identity churns every render by design
   const leafColumns = useMemo(
     () =>
       headerGroups.at(-1)?.headers.map((h) => h.column as Column<T, unknown>) ??
@@ -2806,7 +2814,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
 
   // Without `maxHeight` the table does not scroll itself, so infinite scroll has
   // to observe the page instead of the container.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `fireReachEnd` is rebuilt every render but only closes over refs plus `onReachEnd`, which is already a dep — listing it would re-subscribe the window listener on every render
+  // `fireReachEnd` is rebuilt every render but only closes over refs plus `onReachEnd`, which is already a dep — listing it would re-subscribe the window listener on every render
   useEffect(() => {
     if (!onReachEnd || maxHeight) {
       return
@@ -2839,7 +2847,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // threshold. Measures the *document*: `scrollRef`'s element is unbounded
   // in this mode and always reads as at the bottom, which is exactly why the
   // effect below excludes the no-`maxHeight` case rather than sharing it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-checks whenever the row count changes
+  // re-checks whenever the row count changes
   useEffect(() => {
     if (!onReachEnd || loadingMore || maxHeight) {
       return
@@ -2869,7 +2877,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   // "already reported" latch the instant new rows landed — a user mid
   // continuous-scroll (no incidental upward wobble to reset it first) would
   // have the next real reach-end silently swallowed.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-checks whenever the row count changes
+  // re-checks whenever the row count changes
   useEffect(() => {
     if (!onReachEnd || loadingMore || !maxHeight) {
       return
@@ -4264,7 +4272,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
           onScroll={handleScroll}
           ref={scrollRef}
           style={maxHeight ? { maxHeight } : undefined}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: Scroll regions need keyboard focus to reveal offscreen records.
+          // Scroll regions need keyboard focus to reveal offscreen records.
           tabIndex={0}
         >
           {scrollBody}

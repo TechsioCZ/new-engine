@@ -74,11 +74,11 @@ function toSlug(name: string) {
   const trimmed = name.trim()
   const words = trimmed.includes(" ")
     ? trimmed
-    : trimmed.replace(CAMEL_BOUNDARY_RE, "$1-$2")
+    : trimmed.replaceAll(CAMEL_BOUNDARY_RE, "$1-$2")
   return words
     .toLowerCase()
-    .replace(NON_ALPHANUMERIC_RE, "-")
-    .replace(EDGE_DASHES_RE, "")
+    .replaceAll(NON_ALPHANUMERIC_RE, "-")
+    .replaceAll(EDGE_DASHES_RE, "")
 }
 
 function run(
@@ -100,7 +100,7 @@ function run(
 }
 
 function output(command: string, args: string[]) {
-  return execFileSync(command, args, { cwd: ROOT, encoding: "utf8" }).trim()
+  return execFileSync(command, args, { cwd: ROOT, encoding: "utf-8" }).trim()
 }
 
 function npmView(spec: string, field: string) {
@@ -249,7 +249,7 @@ function readDevPort(appDir: string) {
     const overlay = JSON.parse(
       readFileSync(
         join(appDir, "topology/local-overlays/development.json"),
-        "utf8"
+        "utf-8"
       )
     ) as { ports?: Record<string, number> }
     return overlay.ports?.[SHELL_APP]
@@ -261,7 +261,7 @@ function readDevPort(appDir: string) {
 function installedUiKit(appDir: string) {
   try {
     const manifest = JSON.parse(
-      readFileSync(join(appDir, "apps", SHELL_APP, "package.json"), "utf8")
+      readFileSync(join(appDir, "apps", SHELL_APP, "package.json"), "utf-8")
     ) as { dependencies?: Record<string, string> }
     return manifest.dependencies?.["@techsio/ui-kit"] ?? "not added"
   } catch {

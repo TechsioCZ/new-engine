@@ -1,6 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
@@ -28,7 +27,7 @@ const INLINE_CODE = /(?<!`)`(?!`)[^`]+?`(?!`)/g
 const STORY_TITLE =
   /^\s*title:\s*["']((?:Atoms|Molecules|Organisms|Templates)\/[^"']+)["']/m
 
-const uiRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const uiRoot = resolve(import.meta.dirname, "..")
 const skillsDir = join(uiRoot, "skills")
 const storiesDir = join(uiRoot, "stories")
 const guidelinesDir = join(skillsDir, "ux-guidelines", "references")
@@ -54,7 +53,7 @@ const topicPages = readdirSync(guidelinesDir)
 
 const mdxPages = listFiles(storiesDir).filter((file) => file.endsWith(".mdx"))
 const mdxImporting = (fragment: string) =>
-  mdxPages.filter((file) => readFileSync(file, "utf8").includes(fragment))
+  mdxPages.filter((file) => readFileSync(file, "utf-8").includes(fragment))
 
 const uxFiles = [
   ...componentPages.map((name) =>
@@ -67,12 +66,12 @@ describe("UX guidelines pages", () => {
   it.each(componentPages)("%s has one attached Storybook page", (name) => {
     const pages = mdxImporting(`skills/${name}-usage/references/ux.md?raw`)
     expect(pages).toHaveLength(1)
-    const page = readFileSync(pages[0] as string, "utf8")
+    const page = readFileSync(pages[0] as string, "utf-8")
     expect(page).toMatch(ATTACHED_META)
     const storiesImport = page.match(STORIES_IMPORT)?.[1]
     const stories = readFileSync(
       join(dirname(pages[0] as string), `${storiesImport}.stories.tsx`),
-      "utf8"
+      "utf-8"
     )
     expect(stories.match(STORY_TITLE)?.[1]).toBe(UX_COMPONENT_TITLES[name])
   })
@@ -87,7 +86,7 @@ describe("UX guidelines pages", () => {
     expect(UX_TOPIC_TITLES[name]).toBeDefined()
     const pages = mdxImporting(`skills/ux-guidelines/references/${name}.md?raw`)
     expect(pages).toHaveLength(1)
-    expect(readFileSync(pages[0] as string, "utf8")).toContain(
+    expect(readFileSync(pages[0] as string, "utf-8")).toContain(
       `<Meta title="${UX_TOPIC_TITLES[name]}" />`
     )
   })
@@ -95,7 +94,7 @@ describe("UX guidelines pages", () => {
   it.each(uxFiles.map((file) => [file.slice(uiRoot.length + 1), file]))(
     "%s records its source and links to existing files",
     (_label, file) => {
-      const source = readFileSync(file, "utf8")
+      const source = readFileSync(file, "utf-8")
       expect(source.startsWith("<!-- Source: ")).toBe(true)
       for (const [, href] of source.matchAll(RELATIVE_LINK)) {
         const [path = ""] = String(href).split("#")
@@ -111,7 +110,7 @@ describe("UX markdown", () => {
     "%s has no inline code span that wraps across lines",
     (_label, file) => {
       // A wrapped span renders as a block with a Copy button in Storybook.
-      const prose = readFileSync(file, "utf8").replace(FENCED_BLOCK, "")
+      const prose = readFileSync(file, "utf-8").replaceAll(FENCED_BLOCK, "")
       const wrapped = prose
         .split(PARAGRAPH_BREAK)
         .flatMap((paragraph) => paragraph.match(INLINE_CODE) ?? [])

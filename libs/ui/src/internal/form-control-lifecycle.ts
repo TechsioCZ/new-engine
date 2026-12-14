@@ -16,7 +16,7 @@ export function isEffectivelyDisabled(
     if (ancestor.tagName !== "FIELDSET" || !ancestor.hasAttribute("disabled")) {
       continue
     }
-    const firstLegend = Array.from(ancestor.children).find(
+    const firstLegend = [...ancestor.children].find(
       (child) => child.tagName === "LEGEND"
     )
     if (!firstLegend?.contains(element)) {
@@ -39,7 +39,7 @@ export function subscribeEffectiveDisabled(
   const doc = element?.ownerDocument
   const Observer = doc?.defaultView?.MutationObserver
   if (!(doc && Observer)) {
-    return () => undefined
+    return () => {}
   }
   let store = disabledObservers.get(doc)
   if (!store) {
@@ -83,7 +83,7 @@ const ownerObservers = new WeakMap<
 function subscribeFormOwnership(control: HTMLElement, update: () => void) {
   const doc = control.ownerDocument
   if (!doc) {
-    return () => undefined
+    return () => {}
   }
   let store = ownerObservers.get(doc)
   if (!store) {

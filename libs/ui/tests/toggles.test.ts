@@ -1,8 +1,10 @@
-import { type ChangeEvent, createElement as h } from "react"
+import { createElement as h } from "react"
+import type { ChangeEvent } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, test, vi } from "vitest"
 
-import { Checkbox, type CheckboxProps } from "../src/atoms/checkbox"
+import { Checkbox } from "../src/atoms/checkbox"
+import type { CheckboxProps } from "../src/atoms/checkbox"
 import { Rating } from "../src/atoms/rating"
 import { getControlledChoiceInputProps } from "../src/internal/choice-control"
 import { FormCheckbox } from "../src/molecules/form-checkbox"
@@ -12,7 +14,7 @@ import { Switch } from "../src/molecules/switch"
 const INPUT_TAG = /<input\b[^>]*>/
 const GROUP_TAG = /<div\b[^>]*role="radiogroup"[^>]*>/
 
-it("removes Zag's mutable native default while retaining handlers and refs", () => {
+test("removes Zag's mutable native default while retaining handlers and refs", () => {
   const onClick = vi.fn()
   const onChange = vi.fn()
   const ref = vi.fn()
@@ -42,7 +44,7 @@ describe.each(["sm", "md", "lg"] as const)("Checkbox %s", (size) => {
   })
 })
 
-it("defaults to md and rejects native numeric sizing", () => {
+test("defaults to md and rejects native numeric sizing", () => {
   expect(renderToStaticMarkup(h(Checkbox))).toContain(
     "size-form-checkbox-control-md"
   )
@@ -53,7 +55,7 @@ it("defaults to md and rejects native numeric sizing", () => {
   expect(invalid.size).toBe(24)
 })
 
-it("keeps the cross-component documentation recommendation compile checked", () => {
+test("keeps the cross-component documentation recommendation compile checked", () => {
   const html = renderToStaticMarkup(
     h(FormCheckbox, {
       name: "newsletter",
@@ -69,7 +71,7 @@ it("keeps the cross-component documentation recommendation compile checked", () 
   }
 })
 
-it.each([
+test.each([
   [{ labelText: "Delivery score" }, 'aria-labelledby="'],
   [{ "aria-label": "Packing score" }, 'aria-label="Packing score"'],
   [{ "aria-labelledby": "external-score" }, 'aria-labelledby="external-score"'],
@@ -82,7 +84,7 @@ it.each([
   }
 )
 
-it.each([
+test.each([
   [{ count: 3, value: 5, allowHalf: false }, "3 / 3", 'value="3"'],
   [{ count: 5, value: 4.5, allowHalf: false }, "5 / 5", 'value="5"'],
   [
@@ -100,7 +102,7 @@ it.each([
   }
 )
 
-it.each(["checkbox", "switch"])(
+test.each(["checkbox", "switch"])(
   "routes explicit native names and omits unmounted label references for %s",
   (component) => {
     const props = {
@@ -120,7 +122,7 @@ it.each(["checkbox", "switch"])(
   }
 )
 
-it.each([false, true])(
+test.each([false, true])(
   "exposes disabled=%s on the whole Rating, including its score text",
   (disabled) => {
     const html = renderToStaticMarkup(h(Rating, { disabled, value: 3 }))
@@ -136,7 +138,7 @@ it.each([false, true])(
   }
 )
 
-it("separates aggregate display from focusable read-only form ratings", () => {
+test("separates aggregate display from focusable read-only form ratings", () => {
   const aggregate = renderToStaticMarkup(
     h(Rating, { displayOnly: true, value: 4.6, labelText: "Average" })
   )
@@ -152,7 +154,7 @@ it("separates aggregate display from focusable read-only form ratings", () => {
   expect(formValue).toContain('name="saved"')
 })
 
-it("ProductCard accepts an aggregate rating without creating a form control", () => {
+test("ProductCard accepts an aggregate rating without creating a form control", () => {
   const html = renderToStaticMarkup(
     h(ProductCard.Rating, {
       rating: {

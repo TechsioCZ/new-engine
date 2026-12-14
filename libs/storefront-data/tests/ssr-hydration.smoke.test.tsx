@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query"
 import { renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { afterEach, describe, expect, it } from "vitest"
 
 import { StorefrontDataProvider } from "../src/client/provider"
 import { createProductHooks } from "../src/products/hooks"

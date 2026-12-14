@@ -45,9 +45,11 @@ if (!(inputPath && outputPath)) {
 function loadNdjson(filePath, label) {
   let raw
   try {
-    raw = fs.readFileSync(filePath, "utf8")
-  } catch (err) {
-    throw new Error(`Failed to read ${label} file: ${filePath}`, { cause: err })
+    raw = fs.readFileSync(filePath, "utf-8")
+  } catch (error) {
+    throw new Error(`Failed to read ${label} file: ${filePath}`, {
+      cause: error,
+    })
   }
 
   const lines = raw
@@ -56,11 +58,11 @@ function loadNdjson(filePath, label) {
   return lines.map((line, index) => {
     try {
       return JSON.parse(line)
-    } catch (err) {
+    } catch (error) {
       throw new Error(
         `Failed to parse NDJSON line ${index + 1} from ${label} file: ${filePath}`,
         {
-          cause: err,
+          cause: error,
         }
       )
     }
@@ -74,15 +76,17 @@ function loadReport(filePath, label) {
 
   let raw
   try {
-    raw = fs.readFileSync(filePath, "utf8")
-  } catch (err) {
-    throw new Error(`Failed to read ${label} file: ${filePath}`, { cause: err })
+    raw = fs.readFileSync(filePath, "utf-8")
+  } catch (error) {
+    throw new Error(`Failed to read ${label} file: ${filePath}`, {
+      cause: error,
+    })
   }
 
   let data
   try {
     data = JSON.parse(raw)
-  } catch (err) {
+  } catch (error) {
     const ndjsonPath = filePath.replace(JSON_EXTENSION_REGEX, ".ndjson")
     if (ndjsonPath !== filePath && fs.existsSync(ndjsonPath)) {
       console.warn(
@@ -91,7 +95,7 @@ function loadReport(filePath, label) {
       return loadNdjson(ndjsonPath, label)
     }
     throw new Error(`Failed to parse JSON from ${label} file: ${filePath}`, {
-      cause: err,
+      cause: error,
     })
   }
 
@@ -112,8 +116,8 @@ function loadReport(filePath, label) {
 let data
 try {
   data = loadReport(inputPath, "input")
-} catch (err) {
-  console.error(err instanceof Error ? err.message : String(err))
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error))
   process.exit(1)
 }
 
@@ -122,8 +126,8 @@ let baselineError = null
 if (baselinePath) {
   try {
     baselineData = loadReport(baselinePath, `baseline (${baselineLabel})`)
-  } catch (err) {
-    baselineError = err instanceof Error ? err.message : String(err)
+  } catch (error) {
+    baselineError = error instanceof Error ? error.message : String(error)
     baselineData = null
   }
 }
@@ -148,13 +152,13 @@ function isApcaViolation(violation) {
  */
 function escapePipes(value) {
   return String(value)
-    .replace(/\r?\n/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/\|/g, "\\|")
+    .replaceAll(/\r?\n/g, " ")
+    .replaceAll(/\s+/g, " ")
+    .replaceAll("|", "\\|")
     .trim()
 }
 
-const KEY_SEPARATOR = "\x00"
+const KEY_SEPARATOR = "\u0000"
 
 /**
  * Summarize a report for full output.
@@ -271,8 +275,8 @@ function buildFullSummaryLines(reportSummary, summaryNotice) {
   lines.push("| Group | Stories | Stories w/ violations | Violations | APCA |")
   lines.push("| --- | --- | --- | --- | --- |")
 
-  const sortedGroups = Array.from(reportSummary.groupStats.entries()).sort(
-    (a, b) => a[0].localeCompare(b[0])
+  const sortedGroups = [...reportSummary.groupStats.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0])
   )
   for (const [groupName, stats] of sortedGroups) {
     lines.push(
@@ -382,7 +386,7 @@ function buildDeltaLines(currentReport, baselineReport, label) {
       }
       map.set(entry.story, stats)
     }
-    return Array.from(map.values()).sort((a, b) => {
+    return [...map.values()].sort((a, b) => {
       if (b.violations !== a.violations) {
         return b.violations - a.violations
       }
@@ -418,7 +422,7 @@ function buildDeltaLines(currentReport, baselineReport, label) {
   lines.push("| Group | New | New APCA | Resolved | Resolved APCA |")
   lines.push("| --- | --- | --- | --- | --- |")
 
-  const sortedGroups = Array.from(groupStats.entries()).sort((a, b) =>
+  const sortedGroups = [...groupStats.entries()].sort((a, b) =>
     a[0].localeCompare(b[0])
   )
   for (const [groupName, stats] of sortedGroups) {
@@ -478,4 +482,4 @@ const lines = baselineData
   : buildFullSummaryLines(summary, notice)
 
 fs.mkdirSync(path.dirname(outputPath), { recursive: true })
-fs.writeFileSync(outputPath, `${lines.join("\n")}\n`, "utf8")
+fs.writeFileSync(outputPath, `${lines.join("\n")}\n`, "utf-8")

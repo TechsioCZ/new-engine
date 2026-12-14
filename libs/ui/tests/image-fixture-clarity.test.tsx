@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("Image fixture clarity", () => {
   it("varies only object fit between equally framed landscape slots", () => {
-    const images = Array.from(markup(AspectAndFit).querySelectorAll("img"))
+    const images = [...markup(AspectAndFit).querySelectorAll("img")]
     expect(images).toHaveLength(2)
     const commonClasses = images.map((image, index) => {
       expect(
@@ -49,7 +49,7 @@ describe("Image fixture clarity", () => {
         expect(image.classList.contains(token)).toBe(true)
       }
       expect(image.alt).toBe("Sunlit mountain peaks beneath a blue sky")
-      return Array.from(image.classList).filter(
+      return [...image.classList].filter(
         (token) => token !== "object-cover" && token !== "object-contain"
       )
     })
@@ -58,7 +58,7 @@ describe("Image fixture clarity", () => {
   })
 
   it("uses readable size captions without changing thumbnail sizing or alignment", () => {
-    const figures = Array.from(markup(Sizes).querySelectorAll("figure"))
+    const figures = [...markup(Sizes).querySelectorAll("figure")]
     expect(figures).toHaveLength(3)
     for (const [index, size] of ["sm", "md", "lg"].entries()) {
       const figure = figures[index]
@@ -97,7 +97,7 @@ describe("Image fixture clarity", () => {
       expect(click.defaultPrevented).toBe(true)
       expect(canvas.querySelector("button")?.textContent).toBe("Adapter button")
       expect(canvas.querySelector("span")?.textContent).toBe("Ready")
-      const images = Array.from(canvas.querySelectorAll("img"))
+      const images = [...canvas.querySelectorAll("img")]
       expect(images.map((image) => image.alt)).toEqual([
         "Ref target",
         "Fallback ref target",

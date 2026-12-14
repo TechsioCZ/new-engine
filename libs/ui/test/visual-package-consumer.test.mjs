@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
+/** Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { rmSync } from "node:fs"
@@ -22,12 +22,12 @@ import ts from "typescript"
 
 const uiRoot = path.resolve(import.meta.dirname, "..")
 const commands = (command, args, cwd) => {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8" })
+  const result = spawnSync(command, args, { cwd, encoding: "utf-8" })
   assert.equal(result.status, 0, result.stderr || result.stdout)
   return result.stdout
 }
 
-// biome-ignore lint/style/noDoneCallback: Node test supplies a TestContext, not a done callback.
+// Node test supplies a TestContext, not a done callback.
 test("packed CSS exports generate utilities and preserve public callback contracts", async (context) => {
   const root = await mkdtemp(
     path.join(process.env.OWNED_TEMP_DIR ?? os.tmpdir(), "ui-consumer-")
@@ -77,7 +77,7 @@ test("packed CSS exports generate utilities and preserve public callback contrac
   // Resolve build plugins from the real toolchain, while the package and all
   // candidate discovery live outside the workspace and under node_modules.
   const installed = JSON.parse(
-    await readFile(path.join(packageDir, "package.json"), "utf8")
+    await readFile(path.join(packageDir, "package.json"), "utf-8")
   )
   for (const name of new Set([
     ...Object.keys(installed.dependencies),
@@ -150,7 +150,7 @@ test("packed CSS exports generate utilities and preserve public callback contrac
   // The precompiled stylesheet ships in the tarball behind ./styles.css.
   const styles = await readFile(
     path.join(packageDir, installed.exports["./styles.css"].style),
-    "utf8"
+    "utf-8"
   )
   assert.match(styles, /\.token-icon-button-spinner\{/)
   // Compile consumers against installed declarations, not monorepo source paths.
@@ -211,13 +211,13 @@ test("packed CSS exports generate utilities and preserve public callback contrac
     contractPath,
     `${contracts}\n// @ts-expect-error negative compiler control\nconst valid = 1;\ntype Broken = Expect<Equal<string, number>>;`
   )
-  const negative = compile().map((diagnostic) => diagnostic.code)
+  const negative = new Set(compile().map((diagnostic) => diagnostic.code))
   assert.ok(
-    negative.includes(2578),
+    negative.has(2578),
     "Unused @ts-expect-error must fail the consumer compiler"
   )
   assert.ok(
-    negative.includes(2344),
+    negative.has(2344),
     "A false callback type assertion must fail the consumer compiler"
   )
 })

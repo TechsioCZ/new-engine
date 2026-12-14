@@ -173,7 +173,7 @@ Source: ../../references/consumer_app_usage_rules.md
 
 ```sh
 pnpm --dir libs/ui validate:tokens
-bunx biome check --write apps/<app>/src/tokens
+bunx ultracite fix apps/<app>/src/tokens
 ```
 
 For app work, also inspect JSX for token-first usage with `app-ui-kit-audit`.

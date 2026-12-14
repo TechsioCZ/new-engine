@@ -9,14 +9,8 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the textarea-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type Ref,
-  type TextareaHTMLAttributes,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react"
+import { useId, useLayoutEffect, useMemo, useRef } from "react"
+import type { Ref, TextareaHTMLAttributes } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import {

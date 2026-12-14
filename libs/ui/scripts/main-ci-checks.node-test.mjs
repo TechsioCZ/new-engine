@@ -51,7 +51,7 @@ exit 0
   )
   const result = spawnSync("bash", [script], {
     cwd: root,
-    encoding: "utf8",
+    encoding: "utf-8",
     env: {
       ...process.env,
       PATH: `${root}/bin:${process.env.PATH}`,
@@ -75,12 +75,12 @@ test("the installed runner completes both workspace and accessibility checks", (
   // bundle 2 scans n1-light 1/1 and akros-light 2/2 (ci-ui-plan.mjs).
   assert.deepEqual(
     fs
-      .readFileSync(path.join(root, "a11y-finished"), "utf8")
+      .readFileSync(path.join(root, "a11y-finished"), "utf-8")
       .trim()
       .split("\n"),
     ["business-light@1/1", "akros-light@1/2"]
   )
-  const commands = fs.readFileSync(path.join(root, "commands"), "utf8")
+  const commands = fs.readFileSync(path.join(root, "commands"), "utf-8")
   for (const command of [
     "node24|lint:nx",
     "node26|--dir libs/ui typecheck",
@@ -110,7 +110,7 @@ test("the checks yield the CPU to the accessibility scans", (t) => {
   assert.equal(result.status, 0, result.stderr)
   const priority = Object.fromEntries(
     fs
-      .readFileSync(path.join(root, "priorities"), "utf8")
+      .readFileSync(path.join(root, "priorities"), "utf-8")
       .trim()
       .split("\n")
       .map((line) => line.split("|").reverse())
@@ -127,7 +127,7 @@ test("an unaffected UI package skips the Node 24 consumer import", (t) => {
   assert.equal(result.status, 0, result.stderr)
   assert.ok(
     !fs
-      .readFileSync(path.join(root, "commands"), "utf8")
+      .readFileSync(path.join(root, "commands"), "utf-8")
       .includes("check:consumer")
   )
 })
@@ -147,7 +147,7 @@ test("a failed theme scan still runs the next theme's scan", (t) => {
   assert.equal(result.status, 1)
   assert.deepEqual(
     fs
-      .readFileSync(path.join(root, "a11y-finished"), "utf8")
+      .readFileSync(path.join(root, "a11y-finished"), "utf-8")
       .trim()
       .split("\n"),
     ["business-light@1/1", "akros-light@1/2"]

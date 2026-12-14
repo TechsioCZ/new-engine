@@ -1,22 +1,20 @@
 import {
-  type QueryClient,
   useMutation,
   useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
 
-import { type CacheConfig, createCacheConfig } from "../shared/cache-config"
+import { createCacheConfig } from "../shared/cache-config"
+import type { CacheConfig } from "../shared/cache-config"
 import { toErrorMessage } from "../shared/error-utils"
 import type {
   MutationOptions,
   SuspenseQueryOptions,
 } from "../shared/hook-types"
-import {
-  createQueryKey,
-  type QueryKey,
-  type QueryNamespace,
-} from "../shared/query-keys"
+import { createQueryKey } from "../shared/query-keys"
+import type { QueryKey, QueryNamespace } from "../shared/query-keys"
 import { createAuthQueryKeys } from "./query-keys"
 import type {
   AuthQueryInput,
@@ -149,7 +147,7 @@ export function createAuthHooks<
       enabled: options?.enabled ?? true,
       retry: false,
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isLoading, isFetching, isSuccess, error } = query
 
@@ -175,7 +173,7 @@ export function createAuthHooks<
       queryKey: resolvedQueryKeys.customer(),
       queryFn: ({ signal }) => service.getCustomer(signal),
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isFetching } = query
     const customer = data ?? null

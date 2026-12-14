@@ -14,7 +14,8 @@
  * A provider value the component does not support (e.g. `appearance="ghost"`
  * on a component that has no ghost look) is skipped, so the component falls
  * back to the next level and finally to its own default. */
-import { createContext, type PropsWithChildren, useContext } from "react"
+import { createContext, useContext } from "react"
+import type { PropsWithChildren } from "react"
 
 /** Canonical fill styles shared by every component that has an `appearance`. */
 export type UIAppearance = "solid" | "subtle" | "outline" | "ghost" | "plain"

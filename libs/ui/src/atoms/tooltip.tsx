@@ -10,24 +10,20 @@
  * the tooltip-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  connect,
-  machine,
-  type PositioningOptions,
-  splitProps,
-  type Props as TooltipMachineProps,
+import { connect, machine, splitProps } from "@zag-js/tooltip"
+import type {
+  PositioningOptions,
+  Props as TooltipMachineProps,
 } from "@zag-js/tooltip"
 import {
   Children,
   cloneElement,
   Fragment,
-  type HTMLAttributes,
   isValidElement,
-  type ReactNode,
-  type Ref,
   useEffect,
   useId,
 } from "react"
+import type { HTMLAttributes, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { joinDescribedBy } from "../internal/described-by"

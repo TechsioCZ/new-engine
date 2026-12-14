@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url"
 
 import { getInterpretedFile } from "storybook/internal/common-original"
 
-// biome-ignore lint/performance/noBarrelFile: Jest's replacement must preserve Storybook's complete common-module API.
+// Jest's replacement must preserve Storybook's complete common-module API.
 export * from "storybook/internal/common-original"
 
 // This module is mapped only by Jest. Its own import/transform pipeline must

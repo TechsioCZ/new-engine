@@ -175,12 +175,14 @@ export function mergeStorefrontCsp(options = {}) {
     merged[directiveKey] = uniquePolicySources([...baseValues, ...extendValues])
   }
 
-  merged.upgradeInsecureRequests =
-    typeof replace.upgradeInsecureRequests === "boolean"
-      ? replace.upgradeInsecureRequests
-      : typeof extend.upgradeInsecureRequests === "boolean"
-        ? extend.upgradeInsecureRequests
-        : Boolean(base.upgradeInsecureRequests)
+  let upgradeInsecureRequests = Boolean(base.upgradeInsecureRequests)
+  if (typeof extend.upgradeInsecureRequests === "boolean") {
+    upgradeInsecureRequests = extend.upgradeInsecureRequests
+  }
+  if (typeof replace.upgradeInsecureRequests === "boolean") {
+    upgradeInsecureRequests = replace.upgradeInsecureRequests
+  }
+  merged.upgradeInsecureRequests = upgradeInsecureRequests
 
   return merged
 }

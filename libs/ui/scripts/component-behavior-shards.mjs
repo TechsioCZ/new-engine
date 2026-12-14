@@ -14,7 +14,7 @@ export function behaviorTestFiles(testRoot) {
     .readdirSync(testRoot, { recursive: true })
     .filter(
       (file) =>
-        (/\.spec\.ts$/.test(file) ||
+        (file.endsWith(".spec.ts") ||
           /(^|\/)visual-[^/]+\.spec\.mjs$/.test(file)) &&
         path.basename(file) !== "visual.spec.ts"
     )

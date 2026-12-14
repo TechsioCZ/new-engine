@@ -1,4 +1,5 @@
-import { type ReactNode, useId, useState } from "react"
+import { useId, useState } from "react"
+import type { ReactNode } from "react"
 import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "../../src/atoms/button"
@@ -150,7 +151,7 @@ export async function checkChoiceContract(canvasElement: HTMLElement) {
   const form = canvas.getByRole("form", {
     name: "Controlled choice",
   }) as HTMLFormElement
-  const inputs = Array.from(form.querySelectorAll<HTMLInputElement>("input"))
+  const inputs = [...form.querySelectorAll<HTMLInputElement>("input")]
   const radio = inputs[0]?.type === "radio"
   const target = inputs[radio ? 1 : 0]
   if (!target) {
@@ -192,7 +193,7 @@ export async function checkChoiceContract(canvasElement: HTMLElement) {
   const resetForm = canvas.getByRole("form", {
     name: "Reset choice",
   }) as HTMLFormElement
-  const resetInputs = Array.from(resetForm.elements).filter(
+  const resetInputs = [...resetForm.elements].filter(
     (el): el is HTMLInputElement => el instanceof HTMLInputElement
   )
   const changeResetValues = async () => {

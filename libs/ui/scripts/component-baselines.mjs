@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 
 import { parseReleaseShard, visualStories } from "../test/visual-completion.mjs"
 import {
@@ -22,7 +21,7 @@ const directory = "libs/ui/test/visual.spec.ts-snapshots/"
 export function trackedBaselines(repoRoot) {
   return execFileSync("git", ["ls-files", "-z", "--", directory], {
     cwd: repoRoot,
-    encoding: "utf8",
+    encoding: "utf-8",
     maxBuffer: 8 * 1024 * 1024,
   })
     .split("\0")
@@ -51,11 +50,13 @@ export function baselinePathsForShard({ files, stories, projects, shard }) {
 function main() {
   const repoRoot = path.resolve(import.meta.dirname, "../../..")
   const shard = parseReleaseShard(process.env.SHARD, "SHARD")
-  if (!shard) throw new Error("SHARD is required")
+  if (!shard) {
+    throw new Error("SHARD is required")
+  }
   const index = JSON.parse(
     fs.readFileSync(
       path.join(repoRoot, "libs/ui/storybook-static/index.json"),
-      "utf8"
+      "utf-8"
     )
   )
   let stories = visualStories(index.entries)
@@ -79,14 +80,15 @@ function main() {
     shard,
   })
   if (!files.length) {
-    if (process.env.SCOPE === "full")
+    if (process.env.SCOPE === "full") {
       throw new Error("No tracked baselines for this component shard")
+    }
     console.log("This changed shard has no screenshot baselines to fetch")
     return
   }
   execFileSync("git", ["sparse-checkout", "add", "--stdin"], {
     cwd: repoRoot,
-    input: files.map((file) => `/${file}`).join("\n") + "\n",
+    input: `${files.map((file) => `/${file}`).join("\n")}\n`,
     stdio: ["pipe", "inherit", "inherit"],
   })
   console.log(
@@ -94,9 +96,6 @@ function main() {
   )
 }
 
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   main()
 }

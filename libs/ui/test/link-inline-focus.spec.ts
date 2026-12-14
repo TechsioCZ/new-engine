@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 const themes = [
   ["n1", "light"],
@@ -27,7 +28,7 @@ async function openStory(
       )
     )
     .toBe("finished")
-  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.evaluate(() => document.fonts.ready.then(() => {}))
   await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${mode}\\b`))
   await expect(page.locator("html")).toHaveAttribute("data-theme", brand)
 }

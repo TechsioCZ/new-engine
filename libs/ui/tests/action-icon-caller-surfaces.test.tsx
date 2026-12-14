@@ -9,7 +9,7 @@ import { ActionIcon } from "../src/atoms/action-icon"
 const css = postcss.parse(
   readFileSync(
     new URL("../src/tokens/components/atoms/_action-icon.css", import.meta.url),
-    "utf8"
+    "utf-8"
   )
 )
 

@@ -9,16 +9,8 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the side-panel-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react"
 
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"

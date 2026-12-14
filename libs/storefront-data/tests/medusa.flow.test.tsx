@@ -2,6 +2,7 @@ import type Medusa from "@medusajs/js-sdk"
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import type { CartQueryKeys } from "../src/cart/types"
 import { StorefrontDataProvider } from "../src/client/provider"
@@ -175,7 +176,7 @@ describe("Medusa flow helpers", () => {
     let returnedCart:
       | {
           id: string
-          items?: Array<{ id?: string; quantity?: number }>
+          items?: { id?: string; quantity?: number }[]
         }
       | undefined
 
@@ -408,7 +409,7 @@ describe("Medusa flow helpers", () => {
       })
     })
 
-    expect(clearCartId).toHaveBeenCalledTimes(1)
+    expect(clearCartId).toHaveBeenCalledOnce()
     expect(
       queryClient.getQueryData(storefront.queryKeys.cart.detail("cart_1"))
     ).toBeUndefined()
@@ -594,7 +595,7 @@ describe("Medusa flow helpers", () => {
       resolveComplete = resolve
     })
 
-    complete.mockImplementation(() => completeDeferred)
+    complete.mockReturnValue(completeDeferred)
 
     const cartStorage = {
       get: () => storedCartId,
@@ -647,7 +648,7 @@ describe("Medusa flow helpers", () => {
     })
 
     await waitFor(() => {
-      expect(complete).toHaveBeenCalledTimes(1)
+      expect(complete).toHaveBeenCalledOnce()
     })
 
     storedCartId = "cart_2"
@@ -706,7 +707,7 @@ describe("Medusa flow helpers", () => {
     )
 
     await waitFor(() => {
-      expect(result.current.shippingOptions.length).toBe(1)
+      expect(result.current.shippingOptions).toHaveLength(1)
     })
 
     act(() => {
@@ -739,7 +740,7 @@ describe("Medusa flow helpers", () => {
     )
 
     await waitFor(() => {
-      expect(result.current.shippingOptions.length).toBe(1)
+      expect(result.current.shippingOptions).toHaveLength(1)
     })
 
     act(() => {
@@ -803,7 +804,7 @@ describe("Medusa flow helpers", () => {
     )
 
     await waitFor(() => {
-      expect(result.current.shippingOptions.length).toBe(1)
+      expect(result.current.shippingOptions).toHaveLength(1)
       expect(result.current.selectedShippingMethodId).toBe("ship_1")
     })
 

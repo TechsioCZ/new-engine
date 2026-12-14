@@ -135,7 +135,7 @@ describe("components that render Label themselves expose requiredLabel", () => {
     const markup = renderToStaticMarkup(
       <QuantityField
         label="Množství"
-        onValueChange={() => undefined}
+        onValueChange={() => {}}
         required
         requiredLabel="(povinné)"
         unitLabel="ks"
@@ -151,7 +151,7 @@ describe("components that render Label themselves expose requiredLabel", () => {
       renderToStaticMarkup(
         <QuantityField
           label="Množství"
-          onValueChange={() => undefined}
+          onValueChange={() => {}}
           required
           requiredLabel={requiredLabel}
           unitLabel="ks"

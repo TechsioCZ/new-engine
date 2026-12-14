@@ -33,9 +33,9 @@ test("dependency execution is not counted as runner queue", () => {
     "quality-gate",
   ])
   assert.equal(result.jobs[2].queue, 4000)
-  assert.equal(result.elapsed, 36000)
-  assert.equal(result.execution, 25000)
-  assert.equal(result.waiting, 11000)
+  assert.equal(result.elapsed, 36_000)
+  assert.equal(result.execution, 25_000)
+  assert.equal(result.waiting, 11_000)
   assert.throws(
     () => measure({ status: "queued" }, []),
     /no completed measurement/
@@ -58,7 +58,7 @@ test("the pre-change component fan-in retains the heavy work on the baseline pat
     job("ui-quality / components-complete", 30, 31, 32),
     job("quality-gate", 32, 35, 36),
   ])
-  assert.equal(result.execution, 26000)
-  assert.equal(result.waiting, 10000)
+  assert.equal(result.execution, 26_000)
+  assert.equal(result.waiting, 10_000)
   assert.equal(result.critical.length, 4)
 })

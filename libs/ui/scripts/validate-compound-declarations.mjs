@@ -54,7 +54,7 @@ function collectComponentMembers(source) {
  * @param {ts.Program} program
  */
 function isRequiredPublicProperty(property, program) {
-  // biome-ignore lint/suspicious/noBitwiseOperators: TypeScript symbol flags are a bitmask.
+  // TypeScript symbol flags are a bitmask.
   if (property.flags & ts.SymbolFlags.Optional) {
     return false
   }
@@ -73,7 +73,7 @@ function isRequiredPublicProperty(property, program) {
       ts.ModifierFlags.Private,
       ts.ModifierFlags.Protected,
     ]) {
-      // biome-ignore lint/suspicious/noBitwiseOperators: TypeScript modifier flags are a bitmask.
+      // TypeScript modifier flags are a bitmask.
       if (flags & modifier) {
         return false
       }
@@ -279,7 +279,7 @@ export async function validateCompoundDeclarations(
 
     const source = ts.createSourceFile(
       file,
-      await readFile(resolve(packageRoot, file), "utf8"),
+      await readFile(resolve(packageRoot, file), "utf-8"),
       ts.ScriptTarget.Latest
     )
     for (const [name, members] of collectComponentMembers(source)) {

@@ -40,7 +40,7 @@ const dockerfilePath = path.join(
   repoRoot,
   "docker/development/playwright/Dockerfile"
 )
-const dockerfile = fs.readFileSync(dockerfilePath, "utf8")
+const dockerfile = fs.readFileSync(dockerfilePath, "utf-8")
 const dockerfileHash = crypto
   .createHash("sha256")
   .update(dockerfile)
@@ -211,7 +211,7 @@ function verifyCompletion(reports) {
     return
   }
   const stories = visualStories(
-    JSON.parse(fs.readFileSync(path.join(storybookDir, "index.json"), "utf8"))
+    JSON.parse(fs.readFileSync(path.join(storybookDir, "index.json"), "utf-8"))
       .entries
   )
   // A group run covers part of the project list, so completeness belongs to
@@ -235,7 +235,7 @@ function verifyCompletion(reports) {
 
 function verifyReviewedBaselines() {
   const entries = visualStories(
-    JSON.parse(fs.readFileSync(path.join(storybookDir, "index.json"), "utf8"))
+    JSON.parse(fs.readFileSync(path.join(storybookDir, "index.json"), "utf-8"))
       .entries
   )
   assertPrimaryBaselines(
@@ -415,7 +415,7 @@ function shardArgs() {
     return behaviorPlan.testFiles.length
       ? behaviorPlan.testFiles.map(
           (file) =>
-            `/^/app/test/${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$/`
+            `/^/app/test/${file.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}$/`
         )
       : ["$^", "--pass-with-no-tests"]
   }

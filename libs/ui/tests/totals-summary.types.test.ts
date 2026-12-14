@@ -13,6 +13,7 @@ describe("TotalsSummary presentation contract", () => {
     expectTypeOf<TotalsSummaryProps["totalValue"]>().toEqualTypeOf<string>()
     expectTypeOf<TotalsSummaryRow["value"]>().toEqualTypeOf<string>()
   })
+
   it("requires localized text while pending", () => {
     const ready: TotalsSummaryProps = {
       rows: [],

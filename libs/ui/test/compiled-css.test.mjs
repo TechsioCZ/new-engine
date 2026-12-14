@@ -14,7 +14,7 @@ import {
 
 // Reads the build output; run after `pnpm build` (check:package does).
 const uiRoot = path.resolve(import.meta.dirname, "..")
-const css = await readFile(compiledCssPath, "utf8")
+const css = await readFile(compiledCssPath, "utf-8")
 
 const classes = new Set()
 postcss.parse(css).walkRules((rule) => {
@@ -22,7 +22,7 @@ postcss.parse(css).walkRules((rule) => {
     /\.((?:\\[\da-f]{1,6} ?|\\.|[\w-])+)/gi
   )) {
     classes.add(
-      escaped.replace(/\\(?:([\da-f]{1,6}) ?|(.))/gi, (_, hex, char) =>
+      escaped.replaceAll(/\\(?:([\da-f]{1,6}) ?|(.))/gi, (_, hex, char) =>
         hex ? String.fromCodePoint(Number.parseInt(hex, 16)) : char
       )
     )
@@ -33,7 +33,7 @@ postcss.parse(css).walkRules((rule) => {
 async function tvClasses(file) {
   const source = ts.createSourceFile(
     file,
-    await readFile(path.join(uiRoot, "dist", file), "utf8"),
+    await readFile(path.join(uiRoot, "dist", file), "utf-8"),
     ts.ScriptTarget.Latest
   )
   const found = new Set()

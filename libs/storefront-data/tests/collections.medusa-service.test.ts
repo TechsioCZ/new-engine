@@ -1,9 +1,10 @@
 import type { HttpTypes } from "@medusajs/types"
+import { vi, describe, expect, it } from "vitest"
 
-import {
-  createMedusaCollectionService,
-  type MedusaCollectionDetailInput,
-  type MedusaCollectionListInput,
+import { createMedusaCollectionService } from "../src/collections/medusa-service"
+import type {
+  MedusaCollectionDetailInput,
+  MedusaCollectionListInput,
 } from "../src/collections/medusa-service"
 
 type SdkLike = {
@@ -35,7 +36,7 @@ function createSdkMock(
   }
 }
 
-describe("createMedusaCollectionService", () => {
+describe(createMedusaCollectionService, () => {
   it("applies default list fields and forwards signal", async () => {
     const sdk = createSdkMock({
       collections: [createCollection("pcol_1", "Spring 2026", "spring-2026")],

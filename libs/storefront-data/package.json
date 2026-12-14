@@ -363,7 +363,7 @@
   "scripts": {
     "build": "rslib build",
     "dev": "rslib build --watch",
-    "lint": "pnpm -w exec biome lint libs/storefront-data/src --diagnostic-level=error",
+    "lint": "pnpm -w exec oxlint libs/storefront-data/src",
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.type-tests.json",
     "validate:package": "node scripts/validate-package.mjs",

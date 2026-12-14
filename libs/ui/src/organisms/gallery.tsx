@@ -10,31 +10,30 @@
  * the gallery-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import {
-  type ComponentPropsWithoutRef,
-  type ComponentPropsWithRef,
-  type CSSProperties,
   createContext,
-  type ElementType,
   Fragment,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  ComponentPropsWithRef,
+  CSSProperties,
+  ElementType,
+  MouseEvent,
+  ReactNode,
+  Ref,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { Button } from "../atoms/button"
 import { Image, ImageWithFallback } from "../atoms/image"
 import { useUiMessages } from "../messages/ui-messages-provider"
-import {
-  Carousel,
-  type CarouselRootProps,
-  type CarouselSlide,
-} from "../molecules/carousel"
+import { Carousel } from "../molecules/carousel"
+import type { CarouselRootProps, CarouselSlide } from "../molecules/carousel"
 import { tv } from "../utils"
 
 type GalleryImageComponent<T extends ElementType = typeof Image> =
@@ -304,7 +303,7 @@ Gallery.Thumbnails = function GalleryThumbnails({
     },
     [callerScrollAreaRef]
   )
-  // biome-ignore lint/correctness/useExhaustiveDependencies: selected state changes DOM aria-current before this visibility check.
+  // selected state changes DOM aria-current before this visibility check.
   useEffect(() => {
     const rail = scrollAreaRef.current
     const active = rail?.querySelector<HTMLElement>('[aria-current="true"]')
@@ -344,33 +343,33 @@ Gallery.Thumbnails = function GalleryThumbnails({
     return null
   }
 
-  const thumbnails = children
-    ? children
-    : items.map((item, index) => {
-        const defaultThumbnail = (
-          <Gallery.Thumbnail
-            className={thumbnailClassName}
-            index={index}
-            key={item.id}
-          />
-        )
+  const thumbnails =
+    children ||
+    items.map((item, index) => {
+      const defaultThumbnail = (
+        <Gallery.Thumbnail
+          className={thumbnailClassName}
+          index={index}
+          key={item.id}
+        />
+      )
 
-        if (!renderThumbnail) {
-          return defaultThumbnail
-        }
+      if (!renderThumbnail) {
+        return defaultThumbnail
+      }
 
-        return (
-          <Fragment key={item.id}>
-            {renderThumbnail({
-              item,
-              index,
-              isActive: page === index,
-              setActive: setPage,
-              defaultThumbnail,
-            })}
-          </Fragment>
-        )
-      })
+      return (
+        <Fragment key={item.id}>
+          {renderThumbnail({
+            item,
+            index,
+            isActive: page === index,
+            setActive: setPage,
+            defaultThumbnail,
+          })}
+        </Fragment>
+      )
+    })
 
   return (
     <div className={styles.thumbnails({ className })} {...props}>

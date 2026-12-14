@@ -12,12 +12,12 @@
 import type { CSSProperties } from "react"
 
 import { tv } from "../utils"
-import {
-  Player,
-  type PlayerPresetSlots,
-  type PlayerProps,
-  type PlayerTextTrack,
-  type PlayerTimeSliderProps,
+import { Player } from "./player"
+import type {
+  PlayerPresetSlots,
+  PlayerProps,
+  PlayerTextTrack,
+  PlayerTimeSliderProps,
 } from "./player"
 
 const videoPlayerStyles = tv({

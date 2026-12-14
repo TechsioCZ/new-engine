@@ -12,11 +12,11 @@
 import type { ReactNode, Ref } from "react"
 
 import { PopoverTemplateContent } from "../internal/popover-template-content"
-import {
-  Popover,
-  type PopoverContentProps,
-  type PopoverRootProps,
-  type PopoverTriggerProps,
+import { Popover } from "../molecules/popover"
+import type {
+  PopoverContentProps,
+  PopoverRootProps,
+  PopoverTriggerProps,
 } from "../molecules/popover"
 
 export type PopoverTemplateProps = Omit<PopoverRootProps, "children"> & {

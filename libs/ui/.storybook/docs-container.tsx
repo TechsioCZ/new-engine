@@ -1,5 +1,6 @@
 import { DocsContainer } from "@storybook/addon-docs/blocks"
-import { type ComponentProps, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
+import type { ComponentProps } from "react"
 import { themes } from "storybook/theming"
 
 import { AccessibleDocsContent } from "./docs-accessibility"

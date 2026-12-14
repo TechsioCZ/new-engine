@@ -39,4 +39,4 @@ copies in `com.anthropic/agents/` and `com.github.copilot/agents/`.
 - React 19: `ref` prop, no `forwardRef`; `type` not `interface`; named exports; no barrels.
 - Styling only via `tv()` + component token classes; two-layer tokens in `@theme static`.
 - State via data attributes; interactive components via Zag.js compound pattern.
-- Every component change ends with the `ui-validate` gate; never lint with `biome check .`.
+- Every component change ends with the `ui-validate` gate; never lint with `ultracite fix .`.

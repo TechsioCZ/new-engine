@@ -147,7 +147,7 @@ function FormFieldsTechnicalExample() {
         <summary>Try rich-text editing too</summary>
         <div className="mt-150 flex flex-col gap-150">
           <p>Rich-text shortcuts are separately disabled in this example.</p>
-          {/* biome-ignore lint/a11y/useSemanticElements: Exercises native contenteditable behavior, not a form control. */}
+          {/* Exercises native contenteditable behavior, not a form control. */}
           <div
             contentEditable
             suppressContentEditableWarning
@@ -159,7 +159,7 @@ function FormFieldsTechnicalExample() {
           >
             <span data-testid="inherited-editor">Editable text</span>
           </div>
-          {/* biome-ignore lint/a11y/useSemanticElements: Exercises plaintext-only contenteditable behavior, not a textarea. */}
+          {/* Exercises plaintext-only contenteditable behavior, not a textarea. */}
           <div
             contentEditable="plaintext-only"
             suppressContentEditableWarning

@@ -1,3 +1,5 @@
+import { vi, describe, expect, it } from "vitest"
+
 import {
   getLocalStorageItem,
   removeLocalStorageItem,
@@ -19,14 +21,14 @@ const createMemoryStorage = (): Storage => {
     clear: () => {
       store.clear()
     },
-    key: (index) => Array.from(store.keys())[index] ?? null,
+    key: (index) => [...store.keys()][index] ?? null,
     get length() {
       return store.size
     },
   } as Storage
 }
 
-describe("createLocalStorageValueStore", () => {
+describe(createLocalStorageValueStore, () => {
   const key = "test_cart_storage_key"
 
   it("exposes safe localStorage helpers", () => {
@@ -53,7 +55,7 @@ describe("createLocalStorageValueStore", () => {
 
     storage.set("cart_1")
     expect(storage.get()).toBe("cart_1")
-    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener).toHaveBeenCalledOnce()
 
     backingStorage.setItem(key, "cart_2")
     const storageEvent = new Event("storage")

@@ -489,7 +489,7 @@ export function FacetFilterPanel({
       aria-label={ariaLabel}
       aria-labelledby={ariaLabel ? undefined : inlineTitleId}
       className={styles.root({ className })}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: Disabled controls still leave readable scrollable filter content.
+      // Disabled controls still leave readable scrollable filter content.
       tabIndex={0}
     >
       <FacetFilterPanelContent {...props} showTitle titleId={inlineTitleId} />
@@ -519,7 +519,7 @@ FacetFilterPanel.ActiveFilters = function FacetFilterActiveFilters({
     index: number
   } | null>(null)
   const itemKey = JSON.stringify(items.map((item) => item.id))
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reconcile only after the controlled item identities change.
+  // reconcile only after the controlled item identities change.
   useLayoutEffect(() => {
     const pending = pendingFocus.current
     const section = sectionRef.current
@@ -537,11 +537,11 @@ FacetFilterPanel.ActiveFilters = function FacetFilterActiveFilters({
     if (pending.action.isConnected) {
       return
     }
-    const buttons = Array.from(
-      section.querySelectorAll<HTMLButtonElement>(
+    const buttons = [
+      ...section.querySelectorAll<HTMLButtonElement>(
         "[data-filter-id]:not(:disabled)"
-      )
-    )
+      ),
+    ]
     const nextIds = [
       ...pending.ids.slice(pending.index + 1),
       ...pending.ids.slice(0, pending.index).reverse(),
@@ -570,7 +570,7 @@ FacetFilterPanel.ActiveFilters = function FacetFilterActiveFilters({
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: Applied-filter summaries are a named group, not a separate page landmark or form fieldset.
+    // Applied-filter summaries are a named group, not a separate page landmark or form fieldset.
     <div
       aria-label={
         typeof resolvedLabel === "string"

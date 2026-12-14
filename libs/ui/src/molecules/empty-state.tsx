@@ -11,7 +11,8 @@
  */
 import type { HTMLAttributes, ReactNode, Ref } from "react"
 
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { hasContent } from "../internal/has-content"
 import { tv } from "../utils"
 

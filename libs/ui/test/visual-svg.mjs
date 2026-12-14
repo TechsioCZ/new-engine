@@ -20,7 +20,7 @@ export function decodeSvgDataUrl(url) {
     return null
   }
   const comma = url.indexOf(",")
-  if (comma < 0) {
+  if (comma === -1) {
     throw new Error("SVG data URL is missing its payload")
   }
   const metadata = url.slice(0, comma).toLowerCase()
@@ -31,8 +31,10 @@ export function decodeSvgDataUrl(url) {
   if (!metadata.endsWith(";base64")) {
     try {
       return decodeURIComponent(payload)
-    } catch (cause) {
-      throw new Error("SVG data URL has invalid percent encoding", { cause })
+    } catch (error) {
+      throw new Error("SVG data URL has invalid percent encoding", {
+        cause: error,
+      })
     }
   }
   const bytes = Buffer.from(payload, "base64")
@@ -45,8 +47,8 @@ export function decodeSvgDataUrl(url) {
   }
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes)
-  } catch (cause) {
-    throw new Error("SVG data URL is not valid UTF-8", { cause })
+  } catch (error) {
+    throw new Error("SVG data URL is not valid UTF-8", { cause: error })
   }
 }
 
@@ -148,18 +150,18 @@ export async function freezeVisualSvgImages(page, options = {}) {
         const animationSelector =
           "animate, animateTransform, animateMotion, animateColor, set"
         // These constants must stay inside the serialized browser callback.
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const declaration = /<!DOCTYPE|<!ENTITY/i
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const eventAttribute = /^on/i
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const activeValue = /(?:animation|@(?:-webkit-)?keyframes)/i
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const hrefAttribute = /^(?:href|xlink:href)$/i
         const imageUrlPattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/g
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const clockValue = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:ms|s)?$/
-        // biome-ignore lint/performance/useTopLevelRegex: Browser context has no module closure.
+        // Browser context has no module closure.
         const strokeValue = /^[\d\s.,+eEpx%-]+$/
         function parseSource() {
           if (declaration.test(svgSource)) {
@@ -266,7 +268,7 @@ export async function freezeVisualSvgImages(page, options = {}) {
             return await Promise.race([
               operation,
               /** @type {Promise<never>} */ (
-                new Promise((_, reject) => {
+                new Promise((_resolve, reject) => {
                   timer = setTimeout(
                     () => reject(new Error(`SVG frame timed out: ${label}`)),
                     10_000
@@ -327,7 +329,7 @@ export async function freezeVisualSvgImages(page, options = {}) {
             const timelineTime = svg.getCurrentTime()
             if (
               !svg.animationsPaused() ||
-              Math.abs(timelineTime - time) > 0.000_001
+              Math.abs(timelineTime - time) > 0.000001
             ) {
               throw new Error(
                 `SVG timeline did not freeze at ${time}s, got ${timelineTime}s`
@@ -488,7 +490,7 @@ export async function freezeVisualSvgImages(page, options = {}) {
                 before[index].length !== after[index].length ||
                 before[index].some(
                   (value, component) =>
-                    Math.abs(value - after[index][component]) > 0.000_001
+                    Math.abs(value - after[index][component]) > 0.000001
                 )
               ) {
                 throw new Error(
@@ -542,7 +544,7 @@ export async function freezeVisualSvgImages(page, options = {}) {
             return await Promise.race([
               operation,
               /** @type {Promise<never>} */ (
-                new Promise((_, reject) => {
+                new Promise((_resolve, reject) => {
                   timer = setTimeout(
                     () => reject(new Error(`Frozen SVG timed out: ${label}`)),
                     10_000
@@ -623,7 +625,7 @@ export async function freezeVisualSvgImages(page, options = {}) {
           for (const property of imageProperties) {
             const value = style.getPropertyValue(property)
             let matches = 0
-            const frozen = value.replace(
+            const frozen = value.replaceAll(
               urlPattern,
               (whole, quoted, singleQuoted, unquoted) => {
                 if ((quoted ?? singleQuoted ?? unquoted).trim() !== original) {

@@ -13,7 +13,7 @@
 }
 
 @theme static {
-  /* stylelint-disable scss/operator-no-newline-after -- biome wraps long lines */
+  /* stylelint-disable scss/operator-no-newline-after -- the formatter wraps long lines */
   --color-pagination-border-hover: --alpha(
     var(--color-pagination-border-active) / var(--opacity-pagination-hover)
   );

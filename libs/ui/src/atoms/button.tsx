@@ -9,19 +9,14 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the button-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ButtonHTMLAttributes,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-} from "react"
+import { useEffect, useImperativeHandle, useRef } from "react"
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
-import { Icon, type IconType } from "./icon"
+import { Icon } from "./icon"
+import type { IconType } from "./icon"
 
 const STYLED_DISABLED =
   "button-disabled disabled:cursor-not-allowed disabled:text-button-fg-disabled"
@@ -379,7 +374,7 @@ export function Button({
 
   // Click guards cover pointer, Enter/Space and implicit Enter submission.
   // Also guard requestSubmit() paths that do not dispatch a click.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Rebind when the native form association changes.
+  // Rebind when the native form association changes.
   useEffect(() => {
     const button = buttonRef.current
     const form = button?.form

@@ -11,13 +11,15 @@ import type {
   StorefrontCustomerUpdateAddressContext,
 } from "../shared/address"
 import { assertStorefrontAddressValidation } from "../shared/address"
-import { type CacheConfig, createCacheConfig } from "../shared/cache-config"
+import { createCacheConfig } from "../shared/cache-config"
+import type { CacheConfig } from "../shared/cache-config"
 import { toErrorMessage } from "../shared/error-utils"
 import type {
   ReadQueryOptions,
   SuspenseQueryOptions,
 } from "../shared/hook-types"
-import { createQueryKey, type QueryNamespace } from "../shared/query-keys"
+import { createQueryKey } from "../shared/query-keys"
+import type { QueryNamespace } from "../shared/query-keys"
 import { createCustomerQueryKeys } from "./query-keys"
 import type {
   CustomerAddressAdapter,
@@ -161,7 +163,7 @@ export function createCustomerHooks<
       queryFn: ({ signal }) => service.getAddresses(listParams, signal),
       enabled,
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isLoading, isFetching, isSuccess, error } = query
 
@@ -189,7 +191,7 @@ export function createCustomerHooks<
       queryKey: resolvedQueryKeys.addresses(listParams),
       queryFn: ({ signal }) => service.getAddresses(listParams, signal),
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isFetching } = query
 

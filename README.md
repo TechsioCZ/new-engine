@@ -49,7 +49,7 @@ workspace `check`, commits the scaffold and runs the production `build`. The
 newest generator and UI-kit releases are tried first, with a fallback to the
 last known-good versions. pnpm provisions the Node.js version the generator
 needs, and the generated workspace is linted and formatted by its own oxlint
-and oxfmt, so root Biome excludes `apps/` and the overlay's app files.
+and oxfmt, so the root oxlint and oxfmt configs exclude `apps/` and the overlay's app files.
 
 ## Releases
 

@@ -14,7 +14,7 @@ function fixture() {
 }
 
 function slots(canvas: HTMLElement) {
-  return Array.from(canvas.querySelectorAll<HTMLElement>("[data-image-state]"))
+  return [...canvas.querySelectorAll<HTMLElement>("[data-image-state]")]
 }
 
 function geometry(canvas: HTMLElement) {
@@ -69,8 +69,7 @@ describe("Image failed-and-recovery story", () => {
         canvas.querySelector('[data-testid="image-loads"]')?.textContent
       )
       const decorative = slots(canvas)[2]
-      const images = () =>
-        Array.from(canvas.querySelectorAll("img")).slice(0, 2)
+      const images = () => [...canvas.querySelectorAll("img")].slice(0, 2)
       expect(images()[1]?.dataset.frameworkImage).toBe("true")
       await act(() => {
         for (const image of images()) {

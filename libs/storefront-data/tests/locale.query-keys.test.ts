@@ -1,3 +1,5 @@
+import { expect, describe, it } from "vitest"
+
 import { createCatalogQueryKeys } from "../src/catalog/query-keys"
 import { createCategoryQueryKeys } from "../src/categories/query-keys"
 import { createProductQueryKeys } from "../src/products/query-keys"

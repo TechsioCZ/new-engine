@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { resolve } from "node:path"
 
-import { act, type ReactElement } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactElement } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it } from "vitest"
 
@@ -169,17 +170,14 @@ describe("Hotkeys clarity", () => {
   it("raises the Business small and medium captions while retaining the shared scale", () => {
     const tokens = readFileSync(
       resolve(
-        dirname(fileURLToPath(import.meta.url)),
+        import.meta.dirname,
         "../src/tokens/components/atoms/_hotkeys.css"
       ),
-      "utf8"
+      "utf-8"
     )
     const business = readFileSync(
-      resolve(
-        dirname(fileURLToPath(import.meta.url)),
-        "../src/tokens/_business-atoms.css"
-      ),
-      "utf8"
+      resolve(import.meta.dirname, "../src/tokens/_business-atoms.css"),
+      "utf-8"
     )
     expect(tokens).toContain("--text-hotkeys-sm: var(--text-xs);")
     expect(business).toContain(

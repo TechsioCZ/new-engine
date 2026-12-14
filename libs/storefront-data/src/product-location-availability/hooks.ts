@@ -6,10 +6,8 @@ import { toErrorMessage } from "../shared/error-utils"
 import type { ReadQueryOptions } from "../shared/hook-types"
 import type { QueryNamespace } from "../shared/query-keys"
 import { createProductLocationAvailabilityQueryKeys } from "./query-keys"
-import {
-  createProductLocationAvailabilityQueryOptionsFactory,
-  type ProductLocationAvailabilityQueryOptionsFactory,
-} from "./query-options"
+import { createProductLocationAvailabilityQueryOptionsFactory } from "./query-options"
+import type { ProductLocationAvailabilityQueryOptionsFactory } from "./query-options"
 import type {
   ProductLocationAvailabilityInputBase,
   ProductLocationAvailabilityQueryKeys,

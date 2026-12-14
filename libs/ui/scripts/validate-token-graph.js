@@ -76,7 +76,7 @@ function functionBounds(value, start) {
 
 export function variableCalls(value, includeStrings = false) {
   const calls = []
-  const expression = value.replace(COMMENTS, "")
+  const expression = value.replaceAll(COMMENTS, "")
   for (let index = 0; index < expression.length; index += 1) {
     const char = expression[index]
     if (char === "\\") {
@@ -149,8 +149,8 @@ function selectorBranches(selector) {
 }
 
 function boundarySelector(selector) {
-  const positive = selector.replace(NEGATION, "")
-  return positive.length > 0 && positive.replace(BOUNDARY, "").trim() === ""
+  const positive = selector.replaceAll(NEGATION, "")
+  return positive.length > 0 && positive.replaceAll(BOUNDARY, "").trim() === ""
 }
 
 function conditionOf(node) {
@@ -162,7 +162,7 @@ function conditionOf(node) {
   ) {
     return null
   }
-  const params = node.params.trim().replace(/\s+/g, " ")
+  const params = node.params.trim().replaceAll(/\s+/g, " ")
   // An OS-appearance query is independent of the app's explicitly selected
   // color scheme, just like print/hover/viewport conditions.
   if (node.name === "media" && SCREEN_MEDIA.test(params)) {
@@ -196,7 +196,7 @@ function selectorScopes(ancestors) {
 }
 
 function selectorMode(selector) {
-  const positive = selector.replace(NEGATION, "")
+  const positive = selector.replaceAll(NEGATION, "")
   const dark = DARK.test(positive)
   const light = LIGHT.test(positive)
   if (dark === light) {
@@ -225,7 +225,7 @@ function scopesOf(node, inheritedConditions = []) {
     ]),
   ]
   return selectorScopes(ancestors).map((selector) => {
-    const positive = selector.replace(NEGATION, "")
+    const positive = selector.replaceAll(NEGATION, "")
     // Only a boundary target can supply inherited aliases. A descendant, sibling
     // or arbitrary attribute/class is local even if a brand occurs earlier.
     const target = positive.split(TARGET_SPLIT).at(-1)
@@ -359,7 +359,7 @@ export function loadRuntimeInventory() {
     if (files.has(file)) {
       return
     }
-    const raw = readFileSync(path.join(ROOT, file), "utf8")
+    const raw = readFileSync(path.join(ROOT, file), "utf-8")
     files.set(file, raw)
     postcss.parse(raw).walkAtRules("import", (node) => {
       const relative = node.params.match(IMPORT)?.[1]

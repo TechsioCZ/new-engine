@@ -51,7 +51,7 @@ async function resolveFile(url) {
   if (file !== root && !file.startsWith(`${root}${path.sep}`)) {
     return
   }
-  const info = await stat(file).catch(() => undefined)
+  const info = await stat(file).catch(() => {})
   if (info?.isDirectory()) {
     return resolveFile(`${pathname.replace(trailingSlash, "/")}index.html`)
   }
@@ -93,7 +93,7 @@ function byteRange(header, size) {
 }
 
 const server = createServer(async (request, response) => {
-  const resolved = await resolveFile(request.url ?? "/").catch(() => undefined)
+  const resolved = await resolveFile(request.url ?? "/").catch(() => {})
   if (!resolved) {
     response.writeHead(404).end()
     return

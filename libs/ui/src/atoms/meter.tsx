@@ -125,7 +125,7 @@ export function Meter({
   const stacked = segments !== undefined
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a native <meter> cannot stack segments or take token-styled fills.
+    // a native <meter> cannot stack segments or take token-styled fills.
     <div
       aria-valuemax={max}
       aria-valuemin={0}
@@ -139,7 +139,7 @@ export function Meter({
         <div
           className={meterVariants({ severity: part.severity, stacked }).fill()}
           data-part="fill"
-          // biome-ignore lint/suspicious/noArrayIndexKey: Segments are positional parts of one bar.
+          // Segments are positional parts of one bar.
           key={index}
           style={fillStyle(widths[index] ?? 0)}
         />

@@ -23,7 +23,7 @@ This is an Nx monorepo that holds only the shared libraries of an e-commerce pla
 - **Component Library**: Zag.js for React UI components using Tailwind
 - **Build Tools**: RSLib for library builds
 - **Testing**: Vitest
-- **Code Quality**: Biome for linting and formatting
+- **Code Quality**: Oxlint (lint) and oxfmt (format), both configured through Ultracite
 
 ## MCP Servers for Enhanced Development
 
@@ -106,9 +106,9 @@ pnpm --dir libs/ui typecheck                 # Typecheck the UI library
 ```
 
 ### Code Quality
-Run Biome only on the files or paths you changed:
+Run Ultracite (oxlint + oxfmt) only on the files or paths you changed:
 ```bash
-bunx biome check --write path/to/file.tsx     # Lint and format a specific file or path
+bunx ultracite fix path/to/file.tsx     # Lint and format a specific file or path
 ```
 
 ### Nx Utilities
@@ -137,6 +137,6 @@ Use `@libs/ui/...` only in projects that define and verify that alias explicitly
 ## Configuration Files
 
 - **nx.json**: Nx workspace configuration
-- **biome.json**: Linter and formatter settings (extends ultracite)
+- **oxlint.config.mts / oxfmt.config.mts**: Linter and formatter settings (extend Ultracite)
 - **tsconfig.base.json**: Shared TypeScript configuration
 - **pnpm-workspace.yaml**: Workspace package definitions

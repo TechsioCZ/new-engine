@@ -1,13 +1,7 @@
 "use client"
 
-import {
-  type ComponentPropsWithRef,
-  type KeyboardEvent,
-  type Ref,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react"
+import { useLayoutEffect, useMemo, useRef } from "react"
+import type { ComponentPropsWithRef, KeyboardEvent, Ref } from "react"
 
 import {
   isEffectivelyDisabled,
@@ -16,7 +10,10 @@ import {
   syncReactFormControl,
 } from "./form-control-lifecycle"
 
-/** @internal Keep React responsible for native restoration after rejected proposals. */
+/**
+ * Keep React responsible for native restoration after rejected proposals.
+ * @internal
+ */
 export function getControlledChoiceInputProps(
   props: ComponentPropsWithRef<"input">,
   checked: boolean,
@@ -36,10 +33,13 @@ export function getControlledChoiceInputProps(
   }
 }
 
-/** @internal Zag's `send` waits a microtask, by which time React has already
+/**
+ * Zag's `send` waits a microtask, by which time React has already
  * restored the controlled input to its previous value. Commit the toggle inside
  * the click instead, so a same-tick read (a test, a script, a form submit) sees
- * the new state and a rejected proposal is still restored by React. */
+ * the new state and a rejected proposal is still restored by React.
+ * @internal
+ */
 export function commitChoiceClick(
   machine: ComponentPropsWithRef<"input">,
   readOnly: boolean,
@@ -57,8 +57,11 @@ export function commitChoiceClick(
   }
 }
 
-/** @internal The same commit for a radio item. A radio click only ever selects,
- * so the group's value is committed when the clicked input ends up checked. */
+/**
+ * The same commit for a radio item. A radio click only ever selects,
+ * so the group's value is committed when the clicked input ends up checked.
+ * @internal
+ */
 export function commitRadioClick(
   machine: ComponentPropsWithRef<"input">,
   readOnly: boolean,
@@ -168,11 +171,11 @@ export function handleChoiceArrowKey(event: KeyboardEvent<HTMLInputElement>) {
   if (!direction) {
     return
   }
-  const inputs = Array.from(
-    root.querySelectorAll<HTMLInputElement>('input[type="radio"]')
-  ).filter((node) => !isEffectivelyDisabled(node))
+  const inputs = [
+    ...root.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+  ].filter((node) => !isEffectivelyDisabled(node))
   const index = inputs.indexOf(input)
-  if (index < 0 || !inputs.length) {
+  if (index === -1 || !inputs.length) {
     return
   }
   event.preventDefault()
@@ -210,7 +213,7 @@ export function trackChoiceFormControl(
     return
   }
   let input: HTMLInputElement | null = null
-  let stopReset: () => void = () => undefined
+  let stopReset: () => void = () => {}
   const update = () => {
     onDisabled(isEffectivelyDisabled(root))
     const next = root.querySelector<HTMLInputElement>("input")
@@ -231,7 +234,7 @@ export function trackChoiceFormControl(
               )
             }
           })
-        : () => undefined
+        : () => {}
     }
   }
   update()
@@ -242,7 +245,10 @@ export function trackChoiceFormControl(
   }
 }
 
-/** @internal Recover focus, not selection, when a focused choice is invalidated. */
+/**
+ * Recover focus, not selection, when a focused choice is invalidated.
+ * @internal
+ */
 export function useChoiceFocusRecovery(selector = 'input[type="radio"]') {
   const rootRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -253,8 +259,7 @@ export function useChoiceFocusRecovery(selector = 'input[type="radio"]') {
     const doc = root.ownerDocument
     let focused: HTMLElement | null = null
     let previous: HTMLElement[] = []
-    const inputs = () =>
-      Array.from(root.querySelectorAll<HTMLElement>(selector))
+    const inputs = () => [...root.querySelectorAll<HTMLElement>(selector)]
     const isEnabled = (input: HTMLElement) =>
       !input.matches(
         ":disabled, [aria-disabled=true], [data-disabled]:not([data-disabled=false])"

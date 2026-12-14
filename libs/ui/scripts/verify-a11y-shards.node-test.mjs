@@ -11,7 +11,7 @@ import {
   calibrationIds,
 } from "../.storybook/a11y-policy.mjs"
 
-const script = new URL("./verify-a11y-shards.mjs", import.meta.url).pathname
+const script = new URL("verify-a11y-shards.mjs", import.meta.url).pathname
 
 function fixture(t, { locked = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "a11y-shards-"))
@@ -44,7 +44,7 @@ function fixture(t, { locked = false } = {}) {
   fs.writeFileSync(index, JSON.stringify({ entries }))
   function run(args) {
     const result = spawnSync(process.execPath, [script, ...args], {
-      encoding: "utf8",
+      encoding: "utf-8",
     })
     return { status: result.status, output: result.stdout + result.stderr }
   }
@@ -230,8 +230,9 @@ test("theme-locked stories run only in their actual brand; other themes retain c
   const akros = f.plan("1/1", "akros-light").planned.storyIds
   assert.ok(!business.includes("pages-akros--locked"))
   assert.ok(akros.includes("pages-akros--locked"))
-  for (const id of calibrationIds)
+  for (const id of calibrationIds) {
     assert.ok(business.includes(id) && akros.includes(id))
+  }
 })
 
 test("Jest passing without an actual accessibility result cannot satisfy coverage", (t) => {

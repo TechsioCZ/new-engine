@@ -23,7 +23,7 @@ const TRAILING_COMMENT_RE = /^#.*/
 const CRLF_RE = /\r\n/g
 
 function decodeEscapes(raw, where) {
-  return raw.replace(ESCAPE_RE, (_, esc) => {
+  return raw.replaceAll(ESCAPE_RE, (_, esc) => {
     if (esc[0] === "u" || esc[0] === "U") {
       return String.fromCodePoint(Number.parseInt(esc.slice(1), 16))
     }
@@ -103,7 +103,7 @@ function parseInlineValue(key, value, where) {
 /** Parse a Codex agent TOML source into a plain object. */
 export function parseCodexAgentToml(source, file = "agent.toml") {
   const result = {}
-  const lines = source.replace(CRLF_RE, "\n").split("\n")
+  const lines = source.replaceAll(CRLF_RE, "\n").split("\n")
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim()
     if (!line || line.startsWith("#")) {

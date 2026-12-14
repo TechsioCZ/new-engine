@@ -1,18 +1,15 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
-import {
-  type Dispatch,
-  createElement as h,
-  type Ref,
-  type SetStateAction,
-} from "react"
+import { createElement as h } from "react"
+import type { Dispatch, Ref, SetStateAction } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
 import { describe, expect, expectTypeOf, it } from "vitest"
 
 import { ColorSelect } from "../src/molecules/color-select"
-import { Combobox, type ComboboxProps } from "../src/molecules/combobox"
+import { Combobox } from "../src/molecules/combobox"
+import type { ComboboxProps } from "../src/molecules/combobox"
 import { Select } from "../src/molecules/select"
 import type { SliderProps, SliderThumbProps } from "../src/molecules/slider"
 import type { SearchSuggestionsProps } from "../src/templates/search-suggestions"
@@ -34,7 +31,7 @@ describe("choice public contracts", () => {
     const storyPath = `${root}stories/molecules/select.stories.tsx`
     const story = ts.createSourceFile(
       storyPath,
-      readFileSync(storyPath, "utf8"),
+      readFileSync(storyPath, "utf-8"),
       ts.ScriptTarget.Latest,
       true,
       ts.ScriptKind.TSX
@@ -107,7 +104,7 @@ describe("choice public contracts", () => {
       const html = renderToStaticMarkup(
         h(
           Select,
-          // biome-ignore lint/correctness/noChildrenProp: required root children prop is supplied by createElement arguments.
+          // required root children prop is supplied by createElement arguments.
           { items, children: null },
           h(Select.Label, { key: "label" }, "Generated label"),
           h(
@@ -137,7 +134,7 @@ describe("choice public contracts", () => {
     expectTypeOf<SearchSuggestionsProps["ref"]>().toEqualTypeOf<
       Ref<HTMLInputElement> | undefined
     >()
-    const setValues: Dispatch<SetStateAction<string[]>> = () => undefined
+    const setValues: Dispatch<SetStateAction<string[]>> = () => {}
     const single: ComboboxProps = { items, value: [], onChange: setValues }
     const multiple: ComboboxProps = {
       items,
@@ -161,7 +158,7 @@ describe("choice public contracts", () => {
           "aria-label": "Category",
           "aria-describedby": "native-hint",
           autoComplete: "off",
-          onBlur: () => undefined,
+          onBlur: () => {},
         },
       })
     )

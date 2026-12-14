@@ -50,6 +50,14 @@ const KEY_SEPARATOR = "\u0000"
  * @param {string[]} values
  * @returns {string}
  */
+/** Code-unit order, independent of the runtime locale. */
+function compareCodeUnits(a, b) {
+  if (a < b) {
+    return -1
+  }
+  return a > b ? 1 : 0
+}
+
 function examples(values) {
   const shown = values.slice(0, EXAMPLE_COUNT).join(", ")
   return values.length > EXAMPLE_COUNT ? `${shown}, ...` : shown
@@ -91,7 +99,7 @@ function requireArg(argv, name) {
 
 /** @param {string} file */
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"))
+  return JSON.parse(fs.readFileSync(file, "utf-8"))
 }
 
 /**
@@ -259,7 +267,7 @@ function partitionSuites(selected, suites, total) {
     if (bySize !== 0) {
       return bySize
     }
-    return a < b ? -1 : a > b ? 1 : 0
+    return compareCodeUnits(a, b)
   })
   for (const name of ordered) {
     let target = buckets[0]
@@ -271,9 +279,7 @@ function partitionSuites(selected, suites, total) {
     target.names.push(name)
     target.stories += sizeOf(name)
   }
-  return buckets.map((bucket) =>
-    bucket.names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-  )
+  return buckets.map((bucket) => bucket.names.sort(compareCodeUnits))
 }
 
 /** A full scan must still cover every story the screenshot matrix owns.
@@ -384,7 +390,7 @@ function parseJsonLine(line) {
  */
 function readJestResults(file) {
   const lines = fs
-    .readFileSync(file, "utf8")
+    .readFileSync(file, "utf-8")
     .split(NEWLINE)
     .filter((line) => line.trim().length > 0)
   for (const line of [...lines].reverse()) {
@@ -482,7 +488,7 @@ function assertScanEvidence(directory, planned) {
   const expected = new Set(planned.filter((id) => !calibrationIds.includes(id)))
   const seen = new Set()
   const lines = fs.existsSync(file)
-    ? fs.readFileSync(file, "utf8").split("\n")
+    ? fs.readFileSync(file, "utf-8").split("\n")
     : []
   for (const line of lines.filter(Boolean)) {
     const entry = JSON.parse(line)
@@ -601,7 +607,7 @@ function calibrationEntries(dir) {
     return []
   }
   return fs
-    .readFileSync(file, "utf8")
+    .readFileSync(file, "utf-8")
     .split(NEWLINE)
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line))
@@ -684,7 +690,7 @@ function assertShardsRanTheirPlan(expected, byIndex) {
       )
     }
     const plannedIds = new Set(planned)
-    const scanned = new Set(shard.scanned.storyIds ?? [])
+    const scanned = new Set(shard.scanned.storyIds)
     const missing = planned.filter((id) => !scanned.has(id))
     if (missing.length > 0) {
       throw new Error(

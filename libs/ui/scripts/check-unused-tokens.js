@@ -58,8 +58,8 @@ function sourceRoots(inventory, sources, publicTokens) {
 }
 
 function activeDependencies(inventory) {
-  const tokens = new Map(),
-    dependencies = new Map()
+  const tokens = new Map()
+  const dependencies = new Map()
   for (const scope of supportedScopes) {
     for (const [name, entry] of effectiveDefinitions(inventory, scope)) {
       tokens.set(name, entry)
@@ -132,7 +132,7 @@ function main() {
   const sources = globSync("{src,stories}/**/*.{ts,tsx,js,jsx}", {
     cwd: ROOT,
     exclude: ["**/*.test.*", "**/*.spec.*"],
-  }).map((file) => [file, readFileSync(path.join(ROOT, file), "utf8")])
+  }).map((file) => [file, readFileSync(path.join(ROOT, file), "utf-8")])
   const result = analyzeUnusedTokens(inventory, sources)
   const requested = process.argv
     .find((arg) => arg.startsWith("--token="))

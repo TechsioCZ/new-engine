@@ -14,14 +14,10 @@ import {
   machine as dialogMachine,
 } from "@zag-js/dialog"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type CSSProperties,
-  type ReactNode,
-  type Ref,
-  useId,
-  useState,
-} from "react"
-import { tv, type VariantProps } from "tailwind-variants"
+import { useId, useState } from "react"
+import type { CSSProperties, ReactNode, Ref } from "react"
+import { tv } from "tailwind-variants"
+import type { VariantProps } from "tailwind-variants"
 
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"

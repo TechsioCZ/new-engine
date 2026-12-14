@@ -14,17 +14,16 @@ import {
   connect as connectTree,
   collection as createTreeCollection,
   splitProps as splitTreeProps,
-  type Api as TreeApi,
-  type NodeProps as TreeNodeProps,
-  type NodeState as TreeNodeState,
-  type Props as TreeProps,
   machine as treeMachine,
 } from "@zag-js/tree-view"
+import type {
+  Api as TreeApi,
+  NodeProps as TreeNodeProps,
+  NodeState as TreeNodeState,
+  Props as TreeProps,
+} from "@zag-js/tree-view"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type MouseEvent,
-  type ReactNode,
   useContext,
   useEffect,
   useId,
@@ -32,9 +31,11 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react"
 import type { VariantProps } from "tailwind-variants"
 
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { definedEntries } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"

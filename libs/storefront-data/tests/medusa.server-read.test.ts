@@ -73,7 +73,7 @@ const createSdkMock = () => {
   }
 }
 
-describe("createMedusaStorefrontServerReadPreset", () => {
+describe(createMedusaStorefrontServerReadPreset, () => {
   it("builds namespaced reusable read query options for SSR prefetch", async () => {
     const { sdk, spies } = createSdkMock()
     const productQueryKeys = createProductQueryKeys<

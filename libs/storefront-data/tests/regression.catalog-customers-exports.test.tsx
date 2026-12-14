@@ -3,6 +3,7 @@ import { join } from "node:path"
 
 import type { HttpTypes } from "@medusajs/types"
 import { QueryClient } from "@tanstack/react-query"
+import { vi, describe, expect, it } from "vitest"
 
 import { createCatalogHooks } from "../src/catalog/hooks"
 import { createMedusaCatalogService } from "../src/catalog/medusa-service"
@@ -275,7 +276,7 @@ describe("phase 1 regressions", () => {
 
   it("defines explicit package exports and blocks root get-query-client alias", () => {
     const packageJson = JSON.parse(
-      readFileSync(join(process.cwd(), "package.json"), "utf8")
+      readFileSync(join(process.cwd(), "package.json"), "utf-8")
     ) as {
       exports?: Record<string, unknown>
     }

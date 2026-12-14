@@ -15,11 +15,14 @@ const minutes = (duration) => (duration / 60_000).toFixed(2)
 /** Running intervals are half open: a runner ending at T frees its slot at T. */
 export function peakConcurrency(jobs) {
   const events = jobs
-    .filter((job) => job.conclusion !== "skipped")
-    .flatMap((job) => [
-      [milliseconds(job.started_at), 1],
-      [milliseconds(job.completed_at), -1],
-    ])
+    .flatMap((job) =>
+      job.conclusion === "skipped"
+        ? []
+        : [
+            [milliseconds(job.started_at), 1],
+            [milliseconds(job.completed_at), -1],
+          ]
+    )
     .sort((a, b) => a[0] - b[0] || a[1] - b[1])
   let running = 0
   let peak = 0
@@ -128,7 +131,7 @@ function main([repository, ...ids]) {
   const api = (endpoint, args = []) =>
     JSON.parse(
       execFileSync("gh", ["api", endpoint, ...args], {
-        encoding: "utf8",
+        encoding: "utf-8",
         maxBuffer: 16 * 1024 * 1024,
       })
     )
@@ -156,8 +159,9 @@ function main([repository, ...ids]) {
       `Trigger → last check: ${minutes(result.elapsed)}m = ${minutes(result.waiting)}m waiting + ${minutes(result.execution)}m executing; peak ${result.peak} runners`
     )
   }
-  if (ids.length > 1)
+  if (ids.length > 1) {
     console.log(`Combined peak: ${peakConcurrency(allJobs)} runners`)
+  }
 }
 
 if (

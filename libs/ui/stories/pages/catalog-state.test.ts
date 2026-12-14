@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest"
 
 import {
   initialListing,
-  type ListingState,
   listingUrl,
   PRICE_MAX,
   pageFromUrl,
 } from "./catalog-state"
+import type { ListingState } from "./catalog-state"
 import { sortOptions } from "./data"
 
 describe("Catalog URL restoration", () => {

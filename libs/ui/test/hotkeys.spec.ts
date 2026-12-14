@@ -339,7 +339,7 @@ test("development StrictMode replays owner effects without losing registrations 
   const mode = await page
     .getByTestId("hotkeys-strict-mode-host")
     .getAttribute("data-react-mode")
-  // biome-ignore lint/suspicious/noSkippedTests: React production intentionally has no StrictMode effect replay.
+  // React production intentionally has no StrictMode effect replay.
   test.skip(
     mode === "production",
     "StrictMode effect replay is development-only"

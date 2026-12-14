@@ -9,25 +9,18 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the breadcrumb-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type ElementType,
-  type Ref,
-  useContext,
-} from "react"
+import { createContext, useContext } from "react"
+import type { ComponentPropsWithoutRef, ElementType, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
 
-import {
-  Icon as IconComponent,
-  type IconProps,
-  type IconType,
-} from "../atoms/icon"
-import { Link, type LinkProps } from "../atoms/link"
+import { Icon as IconComponent } from "../atoms/icon"
+import type { IconProps, IconType } from "../atoms/icon"
+import { Link } from "../atoms/link"
+import type { LinkProps } from "../atoms/link"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
-const BreadcrumbVariants = tv({
+const breadcrumbVariants = tv({
   slots: {
     root: [
       "inline-flex min-w-0 max-w-full flex-wrap items-center",
@@ -123,15 +116,15 @@ const BreadcrumbVariants = tv({
 })
 
 export type BreadcrumbSize = NonNullable<
-  VariantProps<typeof BreadcrumbVariants>["size"]
+  VariantProps<typeof breadcrumbVariants>["size"]
 >
 
 export type BreadcrumbVariant = NonNullable<
-  VariantProps<typeof BreadcrumbVariants>["appearance"]
+  VariantProps<typeof breadcrumbVariants>["appearance"]
 >
 
 type BreadcrumbContextValue = {
-  styles: ReturnType<typeof BreadcrumbVariants>
+  styles: ReturnType<typeof breadcrumbVariants>
 }
 
 const BreadcrumbContext = createContext<BreadcrumbContextValue | null>(null)
@@ -163,7 +156,7 @@ function getContextualIconClassName({
 }
 
 export type BreadcrumbRootProps = ComponentPropsWithoutRef<"nav"> &
-  VariantProps<typeof BreadcrumbVariants> & {
+  VariantProps<typeof breadcrumbVariants> & {
     ref?: Ref<HTMLElement>
   }
 
@@ -179,9 +172,9 @@ export function Breadcrumb({
   const { size, appearance } = useUIDefaults(
     "Breadcrumb",
     { size: sizeProp, appearance: appearanceProp },
-    BreadcrumbVariants
+    breadcrumbVariants
   )
-  const styles = BreadcrumbVariants({ size, appearance })
+  const styles = breadcrumbVariants({ size, appearance })
 
   return (
     <BreadcrumbContext.Provider value={{ styles }}>

@@ -32,21 +32,16 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs"
-import { dirname, isAbsolute, join, relative, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { isAbsolute, join, relative, resolve } from "node:path"
 
 import { isUiKitSourceRepo } from "./lib/is-ui-kit-source-repo.mjs"
 
 const MARKER = "git pre-push hook — the REAL ui-kit quality gate"
-const source = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "git-hooks",
-  "pre-push"
-)
+const source = join(import.meta.dirname, "git-hooks", "pre-push")
 
 const git = (...args) =>
   execFileSync("git", args, {
-    encoding: "utf8",
+    encoding: "utf-8",
     stdio: ["ignore", "pipe", "ignore"],
   }).trim()
 const note = (msg) => process.stderr.write(`ui-kit: ${msg}\n`)
@@ -61,7 +56,7 @@ function sessionCwd() {
     return process.cwd() // run by hand, no payload
   }
   try {
-    const payload = JSON.parse(readFileSync(0, "utf8") || "{}")
+    const payload = JSON.parse(readFileSync(0, "utf-8") || "{}")
     if (typeof payload?.cwd === "string" && payload.cwd) {
       return payload.cwd
     }
@@ -223,9 +218,9 @@ function installRedirect() {
         `"${shimDir}", which forwards every hook to "${configuredHooksPath}" (originals run ` +
         "first) and adds the pre-push gate."
     )
-  } catch (err) {
+  } catch (error) {
     note(
-      `could not set up the hooks shim (${err.message}) — gate NOT installed.`
+      `could not set up the hooks shim (${error.message}) — gate NOT installed.`
     )
   }
   process.exit(0)
@@ -235,7 +230,10 @@ function installRedirect() {
 function removeRedirect() {
   let original = ""
   try {
-    original = readFileSync(join(shimDir, "original-hooks-path"), "utf8").trim()
+    original = readFileSync(
+      join(shimDir, "original-hooks-path"),
+      "utf-8"
+    ).trim()
   } catch {
     // shim without the marker file — just unset
   }
@@ -247,13 +245,13 @@ function removeRedirect() {
         stdio: "ignore",
       })
     }
-  } catch (err) {
+  } catch (error) {
     // If the restore fails we must NOT delete the shim: core.hooksPath may still point at it, and
     // removing it would silently stop EVERY hook type (including the repo's own tracked hooks the
     // shim forwards to) from firing — the exact outcome the shim exists to prevent. Leave it all in
     // place; the next session start retries.
     note(
-      `could not restore core.hooksPath (${err.message}) — leaving the shim in place.`
+      `could not restore core.hooksPath (${error.message}) — leaving the shim in place.`
     )
     return
   }
@@ -275,7 +273,7 @@ if (!isUiKitSourceRepo(topLevel)) {
     removeRedirect()
     process.exit(0)
   }
-  if (existsSync(target) && readFileSync(target, "utf8").includes(MARKER)) {
+  if (existsSync(target) && readFileSync(target, "utf-8").includes(MARKER)) {
     const { existing } = backupSlots()
     try {
       if (existing.length) {
@@ -288,19 +286,19 @@ if (!isUiKitSourceRepo(topLevel)) {
         rmSync(target)
         note("removed the ui-kit pre-push hook from this non-ui-kit repo.")
       }
-    } catch (err) {
-      note(`could not remove stale pre-push hook: ${err.message}`)
+    } catch (error) {
+      note(`could not remove stale pre-push hook: ${error.message}`)
     }
   }
   process.exit(0)
 }
 
 if (existsSync(target)) {
-  const current = readFileSync(target, "utf8")
+  const current = readFileSync(target, "utf-8")
 
   if (current.includes(MARKER)) {
     // Ours already — refresh it if the plugin shipped a newer version.
-    if (current === readFileSync(source, "utf8")) {
+    if (current === readFileSync(source, "utf-8")) {
       process.exit(0)
     }
   } else if (isTrackedInRepo(target)) {
@@ -317,9 +315,9 @@ if (existsSync(target)) {
       note(
         `existing pre-push hook preserved as "${next}" and chained — it runs first.`
       )
-    } catch (err) {
+    } catch (error) {
       note(
-        `could not preserve the existing pre-push hook (${err.message}) — leaving it ` +
+        `could not preserve the existing pre-push hook (${error.message}) — leaving it ` +
           "untouched, gate NOT installed."
       )
       process.exit(0) // never destroy a hook we cannot back up
@@ -331,8 +329,8 @@ try {
   mkdirSync(hooksDir, { recursive: true })
   copyFileSync(source, target)
   chmodSync(target, 0o755)
-} catch (err) {
-  note(`could not install pre-push hook: ${err.message}`)
+} catch (error) {
+  note(`could not install pre-push hook: ${error.message}`)
 }
 
 process.exit(0)

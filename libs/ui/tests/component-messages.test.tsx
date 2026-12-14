@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
-import { act, type ReactNode } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, beforeAll, describe, expect, it } from "vitest"
 
 import { Rating } from "../src/atoms/rating"
@@ -15,7 +17,7 @@ import { createToaster, Toaster } from "../src/molecules/toast"
 beforeAll(() => {
   // happy-dom does not implement the Popover API used for the toast portal host.
   if (!HTMLElement.prototype.showPopover) {
-    HTMLElement.prototype.showPopover = () => undefined
+    HTMLElement.prototype.showPopover = () => {}
   }
 })
 
@@ -67,7 +69,7 @@ describe("component messages", () => {
   it("Dialog reads its close label from the provider", () => {
     render(
       <UiMessagesProvider messages={csCatalog}>
-        <Dialog onOpenChange={() => undefined} open title="Titulek">
+        <Dialog onOpenChange={() => {}} open title="Titulek">
           Obsah
         </Dialog>
       </UiMessagesProvider>
@@ -79,7 +81,7 @@ describe("component messages", () => {
 
   it("Dialog keeps the English close label without a provider", () => {
     render(
-      <Dialog onOpenChange={() => undefined} open title="Title">
+      <Dialog onOpenChange={() => {}} open title="Title">
         Body
       </Dialog>
     )
@@ -91,7 +93,7 @@ describe("component messages", () => {
       <UiMessagesProvider messages={csCatalog}>
         <Dialog
           closeLabel="Explicit close"
-          onOpenChange={() => undefined}
+          onOpenChange={() => {}}
           open
           title="Titulek"
         >

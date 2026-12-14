@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { describe, expect, it } from "vitest"
 
 import { createCartHooks } from "../src/cart/hooks"
 import { StorefrontDataProvider } from "../src/client/provider"

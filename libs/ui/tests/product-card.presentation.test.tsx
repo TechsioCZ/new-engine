@@ -1,10 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
-import {
-  ProductCard,
-  type ProductCardProps,
-} from "../src/molecules/product-card"
+import { ProductCard } from "../src/molecules/product-card"
+import type { ProductCardProps } from "../src/molecules/product-card"
 
 function card(props: Partial<ProductCardProps> = {}) {
   return renderToStaticMarkup(

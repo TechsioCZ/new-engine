@@ -15,7 +15,7 @@ const classOf = (html: string) =>
 const css = (name: string) =>
   readFileSync(
     new URL(`../src/tokens/components/atoms/_${name}.css`, import.meta.url),
-    "utf8"
+    "utf-8"
   )
 
 type ReadOnlyFieldProps = {

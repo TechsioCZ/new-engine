@@ -100,6 +100,9 @@ export default defineConfig({
         "vitest/prefer-called-with": "off",
         // Flags implementations that read call state on every call.
         "vitest/prefer-mock-return-shorthand": "off",
+        // `vi.mock(import("x"))` retypes `importOriginal` and breaks the
+        // explicit generic the tests pass.
+        "vitest/prefer-import-in-mock": "off",
         "vitest/no-conditional-expect": "warn",
         // `expect(value, message)` is Vitest's custom-message form.
         "vitest/valid-expect": ["error", { maxArgs: 2 }],

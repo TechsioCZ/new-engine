@@ -26,7 +26,7 @@ function markup(story: typeof NativeResetTracker) {
 }
 
 function visibleLabel(canvas: HTMLElement, input: HTMLInputElement) {
-  return Array.from(canvas.querySelectorAll("label"))
+  return [...canvas.querySelectorAll("label")]
     .find((candidate) => candidate.htmlFor === input.id)
     ?.textContent?.trim()
 }
@@ -58,7 +58,7 @@ describe("NumericInput technical fixture clarity", () => {
 
   it("labels all six reset authority cases without adding inputs or changing form owners", () => {
     const canvas = markup(NativeResetTracker)
-    const forms = Array.from(canvas.querySelectorAll("form"))
+    const forms = [...canvas.querySelectorAll("form")]
     expect(forms).toHaveLength(6)
     expect(canvas.querySelectorAll("input")).toHaveLength(6)
     for (const [index, form] of forms.entries()) {
@@ -93,7 +93,7 @@ describe("NumericInput technical fixture clarity", () => {
 
   it("labels observed and canceled blur while preserving their names and input order", () => {
     const canvas = markup(NativeEventComposition)
-    const inputs = Array.from(canvas.querySelectorAll("input"))
+    const inputs = [...canvas.querySelectorAll("input")]
     expect(inputs).toHaveLength(2)
     expect(inputs.map((input) => input.getAttribute("aria-label"))).toEqual([
       "Observed blur",
@@ -136,7 +136,7 @@ describe("NumericInput technical fixture clarity", () => {
 
   it("labels both selective parents and keeps accepted-value selectors numeric-only", () => {
     const canvas = markup(ControlledRefusal)
-    const forms = Array.from(canvas.querySelectorAll("form"))
+    const forms = [...canvas.querySelectorAll("form")]
     expect(forms).toHaveLength(2)
     expect(canvas.querySelectorAll("input")).toHaveLength(2)
     for (const form of forms) {

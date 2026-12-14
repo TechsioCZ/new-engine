@@ -6,10 +6,12 @@
  * @skill quantity-field-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
-import { type ReactNode, type Ref, useId } from "react"
+import { useId } from "react"
+import type { ReactNode, Ref } from "react"
 
 import { Label } from "../atoms/label"
-import { NumericInput, type NumericInputProps } from "../atoms/numeric-input"
+import { NumericInput } from "../atoms/numeric-input"
+import type { NumericInputProps } from "../atoms/numeric-input"
 import { StatusText } from "../atoms/status-text"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"

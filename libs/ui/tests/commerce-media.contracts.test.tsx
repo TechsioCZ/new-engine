@@ -1,4 +1,5 @@
-import { type ComponentPropsWithRef, createRef } from "react"
+import { createRef } from "react"
+import type { ComponentPropsWithRef } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, expectTypeOf, it, vi } from "vitest"
 
@@ -10,7 +11,7 @@ import { GalleryTemplate } from "../src/templates/gallery"
 
 function Adapter(props: ComponentPropsWithRef<"img"> & { assetId?: string }) {
   return (
-    // biome-ignore lint/performance/noImgElement: native adapter fixture verifies the actual image target.
+    // native adapter fixture verifies the actual image target.
     <img
       {...props}
       alt={props.alt ?? ""}
@@ -47,6 +48,7 @@ describe("commerce integration contracts", () => {
   it("exposes the native gallery div and button ref targets", () => {
     expectTypeOf(galleryRefTypes).toBeFunction()
   })
+
   it.each([undefined, false, true, "false", "true"] as const)(
     "preserves explicit aria-disabled=%s unless disabled is authoritative",
     (ariaDisabled) => {
@@ -77,6 +79,7 @@ describe("commerce integration contracts", () => {
       expect(disabled).toContain('tabindex="-1"')
     }
   )
+
   it("keeps explicit disabled authoritative for native and adapter activation", () => {
     // LinkButton reads UIProvider context, so call it during a render.
     const callLinkButton = (props: Parameters<typeof LinkButton>[0]) => {
@@ -116,6 +119,7 @@ describe("commerce integration contracts", () => {
       expect(onClick).toHaveBeenCalledOnce()
     }
   })
+
   it.each([undefined, Adapter] as const)(
     "composes product-card native/adapter missing media through the shared fallback",
     (as) => {
@@ -141,6 +145,7 @@ describe("commerce integration contracts", () => {
       }
     }
   )
+
   it("composes carousel adapters and native media even when the source is missing", () => {
     for (const imageAs of [undefined, Adapter]) {
       const html = renderToStaticMarkup(
@@ -166,6 +171,7 @@ describe("commerce integration contracts", () => {
       expect(html).toContain('data-extra="preserved"')
     }
   })
+
   it("retains carousel per-image source and alternative overrides", () => {
     const html = renderToStaticMarkup(
       <Carousel slideCount={1}>
@@ -190,6 +196,7 @@ describe("commerce integration contracts", () => {
     expect(html).toContain('aria-label="Localized shoe detail"')
     expect(html).not.toContain('src="default.jpg"')
   })
+
   it("keeps missing thumbnail media and fallbacks decorative with descriptive buttons", () => {
     const html = renderToStaticMarkup(
       <Gallery
@@ -216,6 +223,7 @@ describe("commerce integration contracts", () => {
     expect(html).not.toContain("Must not override")
     expect(html).toContain('aria-hidden="true"')
   })
+
   it("forwards a gallery template name to its carousel landmark", () => {
     const html = renderToStaticMarkup(
       <GalleryTemplate
@@ -228,6 +236,7 @@ describe("commerce integration contracts", () => {
     expect(region).toContain('aria-label="Small product images"')
     expect(html).not.toContain('aria-label="Product images"')
   })
+
   it("offers an autoplay toggle independently of all navigation flags", () => {
     const html = renderToStaticMarkup(
       <GalleryTemplate

@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
+import { vi, describe, expect, it } from "vitest"
 
 import { createCatalogQueryOptionsFactory } from "../src/catalog/query-options"
 import type { CatalogFacets } from "../src/catalog/types"
@@ -40,7 +41,7 @@ const createQueryClient = () =>
 
 const createCatalogRegionTestContext = (queryKeyNamespace: string) => {
   const service = {
-    getCatalogProducts: vi.fn(async (params: ListParams) => ({
+    getCatalogProducts: vi.fn(async (_params: ListParams) => ({
       products: [{ id: "prod_1" } as Product],
       count: 1,
       page: 1,

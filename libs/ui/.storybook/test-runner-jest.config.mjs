@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url)
 export default {
   ...config,
   testEnvironment: fileURLToPath(
-    new URL("./test-runner-environment.mjs", import.meta.url)
+    new URL("test-runner-environment.mjs", import.meta.url)
   ),
   testTimeout: 60_000,
   // Recycle workers between suites before accumulated transforms exhaust V8.
@@ -22,9 +22,9 @@ export default {
   // Storybook eagerly registers a Node TypeScript loader for configuration,
   // which Jest's sandbox rejects. Load our executable hook inside Jest instead.
   moduleNameMapper: {
-    ...(config.moduleNameMapper ?? {}),
+    ...config.moduleNameMapper,
     "^storybook/internal/common$": fileURLToPath(
-      new URL("./test-runner-common.mjs", import.meta.url)
+      new URL("test-runner-common.mjs", import.meta.url)
     ),
     "^storybook/internal/common-original$":
       require.resolve("storybook/internal/common"),

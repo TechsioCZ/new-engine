@@ -10,11 +10,7 @@
  * the search-form-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
-  type SubmitEvent,
   useContext,
   useEffect,
   useId,
@@ -22,21 +18,32 @@ import {
   useRef,
   useState,
 } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  ReactNode,
+  Ref,
+  SubmitEvent,
+} from "react"
 import { createPortal } from "react-dom"
 import type { VariantProps } from "tailwind-variants"
 
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
-import { Button as ButtonComponent, type ButtonProps } from "../atoms/button"
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
+import { Button as ButtonComponent } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import type { IconType } from "../atoms/icon"
-import { Input as InputComponent, type InputProps } from "../atoms/input"
-import { Label, type LabelProps } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
+import { Input as InputComponent } from "../atoms/input"
+import type { InputProps } from "../atoms/input"
+import { Label } from "../atoms/label"
+import type { LabelProps } from "../atoms/label"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import { useEffectiveDisabled } from "../internal/use-effective-disabled"
 import { useUiMessages } from "../messages/ui-messages-provider"
@@ -218,7 +225,7 @@ export function SearchForm({
   const isControlled = value !== undefined
   const inputValue = isControlled ? value : internalValue
 
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     if (!isControlled) {
       setInternalValue(initialValue.current)
@@ -298,7 +305,7 @@ export function SearchForm({
   )
 }
 
-type SearchFormLabelProps = Omit<LabelProps, "htmlFor" | "size"> & {}
+type SearchFormLabelProps = Omit<LabelProps, "htmlFor" | "size">
 
 SearchForm.Label = function SearchFormLabel({
   children,
@@ -341,7 +348,7 @@ SearchForm.Control = function SearchFormControl({
 type SearchFormInputProps = Omit<
   InputProps,
   "size" | "value" | "onChange" | "withButtonInside"
-> & {}
+>
 
 SearchForm.Input = function SearchFormInput({
   className,

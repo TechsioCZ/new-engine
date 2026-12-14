@@ -48,12 +48,8 @@ test("commented definitions do not hide missing tokens", () => {
 test("definition validator scans package tokens from an unrelated cwd", () => {
   const result = spawnSync(
     process.execPath,
-    [
-      fileURLToPath(
-        new URL("./validate-token-definitions.js", import.meta.url)
-      ),
-    ],
-    { cwd: "/", encoding: "utf8" }
+    [fileURLToPath(new URL("validate-token-definitions.js", import.meta.url))],
+    { cwd: "/", encoding: "utf-8" }
   )
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, NONZERO_TOKEN_COUNT)
@@ -63,7 +59,7 @@ test("brand-local corrections resolve inside nested scheme scopes without replac
   const css = postcss.parse(
     readFileSync(
       new URL("../src/tokens/_scheme-scopes.css", import.meta.url),
-      "utf8"
+      "utf-8"
     )
   )
   const foregrounds = new Map()

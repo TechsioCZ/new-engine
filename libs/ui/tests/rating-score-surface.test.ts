@@ -18,7 +18,7 @@ const SCORE =
 const ratingCss = postcss.parse(
   readFileSync(
     new URL("../src/tokens/components/atoms/_rating.css", import.meta.url),
-    "utf8"
+    "utf-8"
   )
 )
 

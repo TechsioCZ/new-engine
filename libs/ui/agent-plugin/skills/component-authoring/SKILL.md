@@ -263,7 +263,7 @@ Source: libs/ui/skills/_artifacts/domain_map.yaml
 ## Validation Commands
 
 ```sh
-bunx biome check --write libs/ui/src/atoms/action.tsx libs/ui/stories/atoms/action.stories.tsx
+bunx ultracite fix libs/ui/src/atoms/action.tsx libs/ui/stories/atoms/action.stories.tsx
 pnpm --dir libs/ui validate:tokens
 pnpm --dir libs/ui build
 ```

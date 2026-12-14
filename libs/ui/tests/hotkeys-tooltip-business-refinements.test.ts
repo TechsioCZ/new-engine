@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest"
 //     therefore every other floating layer) alone.
 
 const read = (file: string) =>
-  readFileSync(new URL(file, import.meta.url), "utf8")
+  readFileSync(new URL(file, import.meta.url), "utf-8")
 
 const remLiteral = /^([\d.]+)rem$/
 
@@ -141,7 +141,7 @@ const twShadowDeclaration = /--tw-shadow: ([^;}]+)/
  * a single declaration, so the first match is the one the cascade uses.
  */
 function emittedShadow(css: string, selector: string) {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const escaped = selector.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")
   const rule = css.match(new RegExp(`${escaped} \\{[^}]*\\}`))?.[0] ?? ""
   return rule.match(twShadowDeclaration)?.[1]?.trim()
 }
@@ -174,7 +174,7 @@ async function compileTooltipElevation(classes: string) {
   const result = await postcss([tailwind()]).process(source, {
     from: tooltipCss,
   })
-  return result.css.replace(/\s+/g, " ")
+  return result.css.replaceAll(/\s+/g, " ")
 }
 
 const emittedCss = new Map<string, Promise<string>>()

@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import { HttpResponse, http } from "msw"
 import type { ReactNode } from "react"
+import { it, afterEach, expect, describe, beforeEach } from "vitest"
 
 import { createCartHooks } from "../src/cart/hooks"
 import { createCartQueryKeys } from "../src/cart/query-keys"
@@ -370,11 +371,12 @@ describe("storefront-data hook smoke tests", () => {
       })
 
       await waitFor(() => {
-        expect(result.current.products.length).toBe(4)
+        expect(result.current.products).toHaveLength(4)
       })
 
       expect(offsets).toEqual([0, 2])
     })
+
     it("advances page index when initial limit differs", async () => {
       const offsets: number[] = []
 
@@ -441,7 +443,7 @@ describe("storefront-data hook smoke tests", () => {
       )
 
       await waitFor(() => {
-        expect(result.current.products.length).toBe(2)
+        expect(result.current.products).toHaveLength(2)
       })
 
       await act(async () => {
@@ -449,7 +451,7 @@ describe("storefront-data hook smoke tests", () => {
       })
 
       await waitFor(() => {
-        expect(result.current.products.length).toBe(6)
+        expect(result.current.products).toHaveLength(6)
       })
 
       expect(offsets).toEqual([0, 4])

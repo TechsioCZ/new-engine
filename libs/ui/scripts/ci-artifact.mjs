@@ -1,6 +1,5 @@
 import path from "node:path"
 import { setTimeout } from "node:timers/promises"
-import { fileURLToPath } from "node:url"
 
 /**
  * An artifact is a step-level dependency, not a dependency on all later tests
@@ -11,7 +10,9 @@ export function readyArtifact({ artifacts, jobs, name, producer }) {
   const artifact = artifacts.find(
     (item) => item.name === name && !item.expired && item.size_in_bytes > 0
   )
-  if (artifact) return artifact.id
+  if (artifact) {
+    return artifact.id
+  }
   const job = jobs.find((item) => item.name === producer)
   if (job?.status === "completed") {
     throw new Error(
@@ -32,29 +33,33 @@ export function readyArtifact({ artifacts, jobs, name, producer }) {
  */
 export function pollPlan(elapsed, poll) {
   const fast = elapsed < 120_000
-  return { readJobs: !fast || poll % 3 === 0, interval: fast ? 5_000 : 15_000 }
+  return { readJobs: !fast || poll % 3 === 0, interval: fast ? 5000 : 15_000 }
 }
 
 /** Respect GitHub's primary and secondary rate-limit responses, not permission errors.
  * @param {{status: number, headers: Headers, message?: string, now: number}} response
  */
 export function rateLimitDelay({ status, headers, message = "", now }) {
-  if (status !== 403 && status !== 429) return
+  if (status !== 403 && status !== 429) {
+    return
+  }
   const retry = headers.get("retry-after")
   if (retry !== null) {
     const seconds = Number(retry)
     const delay = Number.isFinite(seconds)
       ? seconds * 1000
       : Date.parse(retry) - now
-    if (!Number.isFinite(delay))
+    if (!Number.isFinite(delay)) {
       throw new Error("Invalid GitHub Retry-After header")
+    }
     return Math.max(1000, delay)
   }
   const reset = headers.get("x-ratelimit-reset")
   if (headers.get("x-ratelimit-remaining") === "0" && reset !== null) {
     const timestamp = Number(reset)
-    if (!Number.isFinite(timestamp))
+    if (!Number.isFinite(timestamp)) {
       throw new Error("Invalid GitHub rate-limit reset")
+    }
     return Math.max(1000, timestamp * 1000 - now)
   }
   if (
@@ -66,8 +71,9 @@ export function rateLimitDelay({ status, headers, message = "", now }) {
 }
 
 async function read(endpoint, deadline) {
-  if (!process.env.GH_TOKEN)
+  if (!process.env.GH_TOKEN) {
     throw new Error("GH_TOKEN is required for CI artifacts")
+  }
   while (Date.now() < deadline) {
     const response = await fetch(`https://api.github.com/${endpoint}`, {
       headers: {
@@ -78,15 +84,18 @@ async function read(endpoint, deadline) {
       signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
     })
     const body = await response.json()
-    if (response.ok) return body
+    if (response.ok) {
+      return body
+    }
     const delay = rateLimitDelay({
       status: response.status,
       headers: response.headers,
       message: body.message,
       now: Date.now(),
     })
-    if (delay === undefined)
+    if (delay === undefined) {
       throw new Error(`GitHub artifact API: HTTP ${response.status}`)
+    }
     if (Date.now() + delay >= deadline) {
       throw new Error(
         "GitHub API rate limit exceeds the remaining artifact wait budget"
@@ -134,15 +143,13 @@ async function main() {
       )
       return
     }
-    if (Date.now() + interval >= deadline)
+    if (Date.now() + interval >= deadline) {
       throw new Error(`Timed out waiting for ${producer} artifact ${name}`)
+    }
     await setTimeout(interval)
   }
 }
 
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   await main()
 }

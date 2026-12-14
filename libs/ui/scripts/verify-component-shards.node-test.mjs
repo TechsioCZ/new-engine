@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: assertThrowsText is a helper called from test callbacks. */
+/** assertThrowsText is a helper called from test callbacks. */
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import os from "node:os"
@@ -541,6 +541,14 @@ describe("verifyShards", () => {
   })
 })
 
+/** The report a sibling shard writes: a `none` marker, a clean visual run or a behavior run. */
+function siblingReport(sibling, none) {
+  if (none) {
+    return { mode: "none" }
+  }
+  return sibling === "visual" ? cleanReport() : behaviorReport(sibling, 1, 1)
+}
+
 function behaviorReport(group, index, total) {
   return {
     ...cleanReport(),
@@ -692,13 +700,7 @@ describe("bundle artifact evidence", () => {
           const none = sibling === group ? !visualNone : visualNone
           files[
             `${shardFolder(sibling, 1)}/${none ? "changed-none.json" : "all.json"}`
-          ] = JSON.stringify(
-            none
-              ? { mode: "none" }
-              : sibling === "visual"
-                ? cleanReport()
-                : behaviorReport(sibling, 1, 1)
-          )
+          ] = JSON.stringify(siblingReport(sibling, none))
         }
         withShardTree(files, (root) =>
           assertThrowsText(
@@ -750,8 +752,9 @@ describe("bundle artifact evidence", () => {
         if (
           group === "mobile" &&
           behaviorShardPlan(group, { index, total: 6 }).emptyAllocation
-        )
+        ) {
           emptyIndex = index
+        }
       }
     }
     assert.ok(emptyIndex)

@@ -162,7 +162,7 @@ describe("actions wave 3 contracts", () => {
     for (const name of ["action-icon", "button", "badge"]) {
       const source = readFileSync(
         new URL(`../stories/atoms/${name}.stories.tsx`, import.meta.url),
-        "utf8"
+        "utf-8"
       )
       const stories = source.split(STORY_SPLIT).slice(1)
       for (const story of stories) {

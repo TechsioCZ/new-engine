@@ -13,21 +13,14 @@ import {
   machine as comboboxMachine,
   connect as connectCombobox,
   collection as createComboboxCollection,
-  type Api as ZagComboboxApi,
-  type Props as ZagComboboxProps,
 } from "@zag-js/combobox"
+import type {
+  Api as ZagComboboxApi,
+  Props as ZagComboboxProps,
+} from "@zag-js/combobox"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import type { PropTypes } from "@zag-js/react"
 import {
-  mergeProps,
-  normalizeProps,
-  type PropTypes,
-  useMachine,
-} from "@zag-js/react"
-import {
-  type ChangeEvent,
-  type ComponentPropsWithoutRef,
-  type FocusEvent,
-  type ReactNode,
-  type Ref,
   useEffect,
   useId,
   useLayoutEffect,
@@ -35,11 +28,19 @@ import {
   useRef,
   useState,
 } from "react"
+import type {
+  ChangeEvent,
+  ComponentPropsWithoutRef,
+  FocusEvent,
+  ReactNode,
+  Ref,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
-import { Icon, type IconProps, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconProps, IconType } from "../atoms/icon"
 import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
 import { StatusText } from "../atoms/status-text"
@@ -363,7 +364,7 @@ function ComboboxOption<T>({
   }
 
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Zag supplies role="option"; focus stays on the input via aria-activedescendant.
+    // Zag supplies role="option"; focus stays on the input via aria-activedescendant.
     <div {...itemProps} aria-label={item.label} className={itemSlot()}>
       {itemContent}
       <span
@@ -402,7 +403,7 @@ function ComboboxOptions<T>({
     }
     const groupProps = api.getItemGroupProps({ id: group.id })
     return (
-      // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Zag supplies the listbox option group role.
+      // Zag supplies the listbox option group role.
       <div
         {...groupProps}
         aria-labelledby={
@@ -558,7 +559,7 @@ function ComboboxStatus({
   return null
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The root coordinates the Zag selection, navigation and field contracts.
+// The root coordinates the Zag selection, navigation and field contracts.
 export function Combobox<T = unknown>({
   id,
   name,
@@ -906,7 +907,7 @@ export function Combobox<T = unknown>({
     const selected = service.context.get("value")
     // Remote results may temporarily omit selected items. Keep their cached
     // labels instead of replacing the query with a partial or empty projection.
-    if (selected.some((item) => !fullCollection.find(item))) {
+    if (selected.some((item) => !fullCollection.has(item))) {
       return
     }
     const previousText = previous.stringifyMany(selected)
@@ -929,7 +930,7 @@ export function Combobox<T = unknown>({
     service.send({ type: "SELECTED_ITEMS.SYNC" })
   }, [fullCollection, inputValue, navigation, selectionBehavior, service])
   const initialQuery = useRef(service.context.initial("inputValue"))
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     // A controlled selection remains authoritative. Its current label, not
     // the label at mount, is the reset projection for a replacement query.

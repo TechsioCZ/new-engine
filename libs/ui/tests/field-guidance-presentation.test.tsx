@@ -11,7 +11,7 @@ import { ReadOnly as CheckboxReadOnly } from "../stories/atoms/checkbox.stories"
 import { Variants as InputVariants } from "../stories/atoms/input.stories"
 
 function source(file: string) {
-  return readFileSync(new URL(file, import.meta.url), "utf8")
+  return readFileSync(new URL(file, import.meta.url), "utf-8")
 }
 
 function aliases(file: string) {
@@ -80,7 +80,7 @@ describe("field guidance presentation", () => {
       expect(
         business
           .get(`--padding-status-text-neutral-${size}`)
-          ?.replace(/\s+/g, "")
+          ?.replaceAll(/\s+/g, "")
       ).toBe(`calc(1em+var(--spacing-status-text-${size}))`)
     }
   })

@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
+import { vi, describe, expect, it } from "vitest"
 
 import { StorefrontDataProvider } from "../src/client/provider"
 import { createCustomerHooks } from "../src/customers/hooks"
@@ -94,8 +95,8 @@ describe("phase 3 regressions", () => {
     renderHook(() => useOrder({ id: "order_1", enabled: true }), { wrapper })
 
     await waitFor(() => {
-      expect(service.getOrders).toHaveBeenCalledTimes(1)
-      expect(service.getOrder).toHaveBeenCalledTimes(1)
+      expect(service.getOrders).toHaveBeenCalledOnce()
+      expect(service.getOrder).toHaveBeenCalledOnce()
     })
 
     expect(seenListParams[0]).toEqual({ page: 2, limit: 5 })

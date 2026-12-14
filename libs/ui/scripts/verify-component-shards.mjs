@@ -48,7 +48,7 @@ function find(directory, name) {
 
 /** @param {string} file */
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"))
+  return JSON.parse(fs.readFileSync(file, "utf-8"))
 }
 
 /**
@@ -154,20 +154,21 @@ function forEachTest(suites, visit) {
 export function summarizeChangedShards(shards) {
   const stories = new Set()
   let tests = 0
+  const count = (test) => {
+    if (!test.results?.length) {
+      return
+    }
+    tests += 1
+    const id = test.annotations?.find(
+      (item) => item.type === "visual-story-id"
+    )?.description
+    if (id) {
+      stories.add(id)
+    }
+  }
   for (const shard of shards) {
     for (const report of shard.reports) {
-      forEachTest(report.suites, (test) => {
-        if (!test.results?.length) {
-          return
-        }
-        tests += 1
-        const id = test.annotations?.find(
-          (item) => item.type === "visual-story-id"
-        )?.description
-        if (id) {
-          stories.add(id)
-        }
-      })
+      forEachTest(report.suites, count)
     }
   }
   return {
@@ -215,7 +216,7 @@ function verifyFullShards(root, expectedShards) {
   if (!(reportFiles.length && indexFiles.length)) {
     throw new Error(`No shard reports or Storybook index found under ${root}`)
   }
-  const indexes = indexFiles.map((file) => fs.readFileSync(file, "utf8"))
+  const indexes = indexFiles.map((file) => fs.readFileSync(file, "utf-8"))
   if (new Set(indexes).size !== 1) {
     throw new Error("Shards were built from different Storybook indexes")
   }
@@ -236,7 +237,7 @@ function verifyFullShards(root, expectedShards) {
  * @returns {{scope: string, groups: Record<string, number>, total: number}}
  */
 export function readExpectedComponents(file) {
-  const declared = JSON.parse(fs.readFileSync(file, "utf8"))
+  const declared = JSON.parse(fs.readFileSync(file, "utf-8"))
   const scope = declared.scope
   assert(
     SHARD_SCOPES.has(scope),
@@ -347,7 +348,9 @@ export function verifyShards({ expect: expectFile, reports }) {
         `Shard ${shard.name} changed-none disagrees with its visual sibling`
       )
     }
-    if (group === "visual" || (scope === "ui" && shard.markers.length)) continue
+    if (group === "visual" || (scope === "ui" && shard.markers.length)) {
+      continue
+    }
     const plan = behaviorShardPlan(group, {
       index: Number(index),
       total: groups[group],

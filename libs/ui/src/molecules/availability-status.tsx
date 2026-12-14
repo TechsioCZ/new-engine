@@ -11,7 +11,8 @@
  */
 import type { HTMLAttributes, Ref } from "react"
 
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { Skeleton } from "../atoms/skeleton"
 import { tv } from "../utils"
 

@@ -1,8 +1,5 @@
-import {
-  type CacheConfig,
-  type CacheStrategy,
-  createCacheConfig,
-} from "./cache-config"
+import { createCacheConfig } from "./cache-config"
+import type { CacheConfig, CacheStrategy } from "./cache-config"
 import type { QueryFactoryOptions, ReadQueryOptions } from "./hook-types"
 import type { QueryKey } from "./query-keys"
 
@@ -117,7 +114,7 @@ export function createSimpleListDetailQueryOptionsFactory<
         queryFn: ({ signal }: { signal?: AbortSignal }) =>
           getList(listParams, signal),
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
     getDetailQueryOptions: (
@@ -137,7 +134,7 @@ export function createSimpleListDetailQueryOptionsFactory<
           return getDetail(detailParams, signal)
         },
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
   }

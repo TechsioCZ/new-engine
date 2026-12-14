@@ -19,10 +19,9 @@
  */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join, resolve } from "node:path"
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
+const __dirname = import.meta.dirname
 const REPO_ROOT = resolve(__dirname, "..", "..", "..", "..")
 const LIGHT_INPUT = join(
   REPO_ROOT,
@@ -231,7 +230,7 @@ function stripSelectorBlocks(css) {
 function stripLeftoverComments(css) {
   const region = findRegion(css)
   if (!region) {
-    return css.replace(BLANK_LINES_RE, "\n\n")
+    return css.replaceAll(BLANK_LINES_RE, "\n\n")
   }
   const [start, end] = region
   let inner = css.slice(start, end)
@@ -239,7 +238,7 @@ function stripLeftoverComments(css) {
     inner = inner.replace(re, "")
   }
   const out = css.slice(0, start) + inner + css.slice(end)
-  return out.replace(BLANK_LINES_RE, "\n\n")
+  return out.replaceAll(BLANK_LINES_RE, "\n\n")
 }
 
 function transformThemeBlock(css, valueLookup) {
@@ -368,14 +367,14 @@ function processComponent(component, lightDecls, darkDecls) {
     console.warn(`! skip ${component}: ${compFile} not found`)
     return
   }
-  let css = readFileSync(compFile, "utf8")
+  let css = readFileSync(compFile, "utf-8")
   css = stripSelectorBlocks(css)
   css = stripLeftoverComments(css)
   css = transformThemeBlock(
     css,
     buildValueLookup(component, lightDecls, darkDecls)
   )
-  css = css.replace(BLANK_LINES_RE, "\n\n").replace(TRAILING_WS_RE, "\n")
+  css = css.replaceAll(BLANK_LINES_RE, "\n\n").replaceAll(TRAILING_WS_RE, "\n")
   if (!css.endsWith("\n")) {
     css += "\n"
   }
@@ -389,8 +388,8 @@ function main() {
     console.error("usage: apply-light-dark.mjs <comp> [<comp> ...]")
     process.exit(1)
   }
-  const lightDecls = parseDecls(readFileSync(LIGHT_INPUT, "utf8"))
-  const darkDecls = parseDecls(readFileSync(DARK_INPUT, "utf8"))
+  const lightDecls = parseDecls(readFileSync(LIGHT_INPUT, "utf-8"))
+  const darkDecls = parseDecls(readFileSync(DARK_INPUT, "utf-8"))
   for (const c of args) {
     processComponent(c, lightDecls, darkDecls)
   }

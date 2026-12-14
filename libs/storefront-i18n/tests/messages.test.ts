@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { nestStorefrontMessages } from "../src/core/messages"
 
-describe("nestStorefrontMessages", () => {
+describe(nestStorefrontMessages, () => {
   it("converts dotted backend keys to nested messages", () => {
     expect(
       nestStorefrontMessages({
