@@ -2,7 +2,7 @@
  * CascadeSelect — @techsio/ui-kit molecule.
  *
  * @component CascadeSelect
- * @componentVersion v1.3.0
+ * @componentVersion v1.3.1
  * @skill cascade-select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -107,7 +107,9 @@ export const cascadeSelectVariants = tv({
       "text-start font-normal",
       "hover:border-cascade-select-trigger-border-hover",
       "hover:bg-cascade-select-trigger-bg-hover",
-      "focus:border-cascade-select-trigger-border-focus",
+      // Keyboard focus, and the open popup for mouse users: a click shows the
+      // focus border while choosing, not after the popup closes.
+      "focus-visible:border-cascade-select-trigger-border-focus data-[state=open]:border-cascade-select-trigger-border-focus",
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-cascade-select-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",
@@ -147,7 +149,7 @@ export const cascadeSelectVariants = tv({
     columnHeader:
       "flex items-center gap-cascade-select-header border-cascade-select-column-border border-b bg-cascade-select-header-bg p-cascade-select-header font-cascade-select-header text-cascade-select-header-fg text-cascade-select-header-size",
     columnStep:
-      "flex size-cascade-select-step shrink-0 items-center justify-center rounded-full bg-cascade-select-step-bg text-cascade-select-step-fg",
+      "flex size-cascade-select-step shrink-0 items-center justify-center rounded-full bg-cascade-select-step-bg text-cascade-select-step-fg tabular-nums",
     list: "p-cascade-select-column",
     item: [
       "popup-item-base cascade-select-item-path",

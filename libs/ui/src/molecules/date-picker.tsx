@@ -2,7 +2,7 @@
  * DatePicker — @techsio/ui-kit molecule.
  *
  * @component DatePicker
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill date-picker-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
@@ -356,8 +356,8 @@ const datePickerVariants = tv({
     segment: [
       "date-picker-segment-size inline-flex shrink-0 items-center justify-center rounded-date-picker-day px-date-picker-segment tabular-nums outline-hidden",
       "data-placeholder-shown:text-date-picker-segment-fg-placeholder",
-      "focus:bg-date-picker-segment-bg-focus",
-      "data-placeholder-shown:focus:text-date-picker-segment-fg-placeholder-focus",
+      "focus-visible:bg-date-picker-segment-bg-focus",
+      "data-placeholder-shown:focus-visible:text-date-picker-segment-fg-placeholder-focus",
       "data-[type=literal]:min-h-0 data-[type=literal]:min-w-0 data-[type=literal]:px-0 data-[type=literal]:text-date-picker-control-fg",
       "data-disabled:cursor-not-allowed data-readonly:cursor-default",
     ],

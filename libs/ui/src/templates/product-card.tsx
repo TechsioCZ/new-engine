@@ -2,7 +2,7 @@
  * ProductCard — @techsio/ui-kit template.
  *
  * @component ProductCard
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill product-card-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -151,7 +151,7 @@ export function ProductCardTemplate<T extends ElementType = "a">({
             }}
           />
           {rating.reviewCount !== undefined && (
-            <span className="text-sm">({rating.reviewCount})</span>
+            <span className="text-sm tabular-nums">({rating.reviewCount})</span>
           )}
         </div>
       )}

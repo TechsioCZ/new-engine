@@ -75,7 +75,7 @@ async function compileFieldFocusCss() {
     '@import "tailwindcss" source(none);',
     `@import "${path.join(tokensDir, "figma/variables.css")}";`,
     `@import "${businessAtomsPath}";`,
-    '@source inline("focus:bg-input-bg-focus focus:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
+    '@source inline("focus-visible:bg-input-bg-focus focus-visible:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
   ].join("\n")
   const { css } = await postcss([tailwindcss()]).process(source, {
     from: path.join(tokensDir, "business-field-focus-probe.css"),
@@ -171,14 +171,14 @@ describe("Business field focus", () => {
       renderToStaticMarkup(<Input aria-label="Name" defaultValue="Alex" />)
     )
     expect(inputClasses).toContain("bg-input-bg-base")
-    expect(inputClasses).toContain("focus:bg-input-bg-focus")
+    expect(inputClasses).toContain("focus-visible:bg-input-bg-focus")
     expect(inputClasses).toContain("disabled:hover:bg-input-bg-disabled")
 
     const textareaClasses = classAttribute(
       renderToStaticMarkup(<Textarea aria-label="Notes" defaultValue="Hi" />)
     )
     expect(textareaClasses).toContain("bg-textarea-bg")
-    expect(textareaClasses).toContain("focus:bg-textarea-bg-focus")
+    expect(textareaClasses).toContain("focus-visible:bg-textarea-bg-focus")
 
     const canvas = document.createElement("div")
     canvas.innerHTML = renderToStaticMarkup(
@@ -202,10 +202,12 @@ describe("Business field focus", () => {
       )
     ).toBe(true)
     expect(editor?.classList.contains("bg-numeric-input-input-bg")).toBe(true)
-    expect(editor?.classList.contains("focus:bg-numeric-input-input-bg")).toBe(
-      true
+    expect(
+      editor?.classList.contains("focus-visible:bg-numeric-input-input-bg")
+    ).toBe(true)
+    expect(editor?.classList.contains("focus-visible:bg-transparent")).toBe(
+      false
     )
-    expect(editor?.classList.contains("focus:bg-transparent")).toBe(false)
 
     const css = await compileFieldFocusCss()
     const root = postcss.parse(css)

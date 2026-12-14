@@ -13,6 +13,39 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Input v2.0.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### NumericInput v2.0.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### Textarea v2.0.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### Combobox v1.9.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### PhoneInput v1.3.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Text fields match it on every focus, so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### DatePicker v2.0.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.
+
+### Menu v1.5.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Items are highlighted through \`data-highlighted\`, so nothing changes visually.
+
+### Select v1.5.1
+- The trigger's focus border shows on keyboard focus (\`focus-visible\`) and while the popup is open, so a mouse click no longer leaves the border on after the popup closes.
+
+### CascadeSelect v1.3.1
+- The trigger's focus border shows on keyboard focus (\`focus-visible\`) and while the popup is open, so a mouse click no longer leaves the border on after the popup closes. The column step number uses tabular figures.
+
+### ColorSelect v1.3.1
+- The item count uses tabular figures, so its width doesn't shift as the count changes.
+
+### ProductCard v2.0.1
+- The review count uses tabular figures, so its width doesn't shift as the count changes.
+
 ### NavigationProgress v1.0.0
 - New atom: an indeterminate 2 px bar across the top of its positioned container while a navigation is pending. It appears only after 150 ms, slides a 40% segment in the primary colour (\`--color-navigation-progress\`), and stands still at full width under reduced motion. Renders \`role="progressbar"\` with \`aria-busy\`; the consumer passes the \`aria-label\`.
 

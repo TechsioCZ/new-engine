@@ -2,7 +2,7 @@
  * PhoneInput — @techsio/ui-kit molecule.
  *
  * @component PhoneInput
- * @componentVersion v1.3.0
+ * @componentVersion v1.3.1
  * @skill phone-input-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -156,7 +156,7 @@ const phoneInputVariants = tv({
       "text-phone-input-fg",
       "placeholder:text-phone-input-fg-placeholder",
       "hover:bg-phone-input-input-bg-hover",
-      "focus:bg-phone-input-input-bg-focus",
+      "focus-visible:bg-phone-input-input-bg-focus",
       "focus-visible:outline-hidden",
       "disabled:text-phone-input-fg-disabled",
     ],

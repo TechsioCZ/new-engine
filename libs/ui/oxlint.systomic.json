@@ -1,0 +1,62 @@
+{
+  // systomic design-system rules for the kit source (issue #700, Layer 1).
+  // Runs as its own Nx target (`ui-kit:lint:systomic`) with only the systomic
+  // rules, so a crash in this young plugin can't block the general oxlint run.
+  // Not named `.oxlintrc.json` on purpose: oxlint would pick that up as a
+  // nested config and replace the root rules inside libs/ui.
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": [
+    "../../node_modules/systomic/configs/recommended.json",
+    "../../node_modules/systomic/configs/suggestions.json"
+  ],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "style": "off",
+    "perf": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "settings": {
+    "systomic": {
+      "alias": { "@/": "src/" },
+      "packages": ["@techsio/*"],
+      "stylesheets": ["src/tokens/**/*.css"],
+      // Not detected by name alone (checked on 0.4.0); the kit's overlays.
+      "overlays": [
+        "Dialog",
+        "Drawer",
+        "Popover",
+        "Menu",
+        "SidePanel",
+        "Tour",
+        "UnsavedChangesDialog"
+      ],
+      "ignoreOverlays": ["Tooltip"]
+    }
+  },
+  "rules": {
+    // At 0 findings: errors, so new code stays clean.
+    "systomic/no-hardcoded-values": ["error", { "ignore": ["src/tokens/**"] }],
+    "systomic/focus-visible": "error",
+    "systomic/origin-aware-scale": "error",
+    "systomic/no-conditional-overlay": "error",
+    // The kit's motion tokens: --duration-fast/normal/slow = 150/200/300ms.
+    "systomic/animation-duration": [
+      "warn",
+      { "limits": { "default": 300, "dropdown": 200, "tooltip": 150 } }
+    ],
+    // Warn first. Rating's score is a known false positive: the <bdi> inherits
+    // tabular-nums from its span, and the rule doesn't follow inheritance.
+    "systomic/tabular-nums": "warn",
+    // Waiting on a kit cursor policy (pointer on everything clickable, or the
+    // native arrow); promote to error once decided and fixed.
+    "systomic/interactive-cursor": "warn",
+    "systomic/interactive-select-none": "warn",
+    // Date is public API of a published library, and Temporal isn't in every
+    // browser the kit supports.
+    "systomic/prefer-temporal": "off",
+    "systomic/prefer-temporal-over-libraries": "off"
+  }
+}
