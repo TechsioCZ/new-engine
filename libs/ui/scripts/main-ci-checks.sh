@@ -56,6 +56,7 @@ renice "$(( $(ps -o nice= -p $$) + 10 ))" -p $$ >/dev/null
 (
   export PATH="$NODE24_BIN:$BASE_PATH"
   pnpm lint:nx
+  pnpm test:scripts
   projects="$(AFFECTED="$AFFECTED_PROJECTS" PREPARED="@techsio/storefront-data" node -e 'const a=(process.env.AFFECTED||"").split(",");const p=new Set(process.env.PREPARED.split(","));process.stdout.write(a.filter(x=>p.has(x)).join(","))')"
   if [ -n "$projects" ]; then
     ./node_modules/.bin/nubx --node nx run-many -t typecheck --projects="$projects"

@@ -18,12 +18,11 @@ import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
 import { posix } from "node:path"
 
-import { format } from "oxfmt"
-
 import {
   AUTHORED_SKILLS,
   toPortableSkill,
 } from "../libs/ui/agent-plugin/scripts/lib/skill-frontmatter.mjs"
+import { codeChanged } from "./skill-sync-diff.mjs"
 
 const SKILLS_DIR = "libs/ui/skills"
 // The plugin bundle is generated from SKILLS_DIR by sync-skills.mjs. It is committed, so a stale
@@ -42,7 +41,6 @@ const COMPONENT_TAG_RE = /@component\s+([A-Za-z0-9]+)/
 // `component_version` lives under `metadata:` (indented); a legacy top-level key still matches.
 const SKILL_VERSION_RE =
   /^\s*component_version:\s*["']?v?(\d+\.\d+\.\d+)["']?\s*$/m
-const META_TAG_RE = /@componentVersion|@skill\b|@component\b/
 
 const git = (args) => {
   try {
@@ -98,28 +96,9 @@ const pascalFromFile = (file) =>
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
     .join("")
 
-// Drop the metadata tag lines so a pure version/skill bump is not itself seen as a code change.
-const stripMeta = (src) =>
-  src
-    .split("\n")
-    .filter((l) => !META_TAG_RE.test(l))
-    .join("\n")
-
 // Include deletions (D): removing a component's SKILL.md, its generated bundle copy, or the
 // changelog must still pull the component into the check set so the missing-artifact checks fire —
 // otherwise the commit passes while the component points at a now-missing sync artifact.
-// A formatter swap or upgrade rewrites whitespace, import order and class order without changing
-// behaviour. Normalize both sides through the repo's oxfmt config so only real edits need a bump.
-let formatOptions
-const normalizeFormat = async (file, src) => {
-  if (!formatOptions) {
-    const { default: config } = await import("../oxfmt.config.mts")
-    const { ignorePatterns: _ignored, ...options } = config
-    formatOptions = options
-  }
-  const { code, errors } = await format(file, src, formatOptions)
-  return errors.length > 0 ? src : code
-}
 
 const staged = git(["diff", "--cached", "--name-only", "--diff-filter=ACMRD"])
   .split("\n")
@@ -250,9 +229,7 @@ for (const file of toCheck) {
       baseSrc &&
       baseV &&
       baseV === version &&
-      stripMeta(baseSrc) !== stripMeta(src) &&
-      stripMeta(await normalizeFormat(file, baseSrc)) !==
-        stripMeta(await normalizeFormat(file, src))
+      (await codeChanged(file, baseSrc, src))
     ) {
       errors.push(
         `${label}: code changed but @componentVersion is still v${version} — bump it (and its skill + changelog).`
