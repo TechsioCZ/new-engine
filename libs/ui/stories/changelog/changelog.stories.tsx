@@ -31,7 +31,7 @@ const CHANGELOG = `
 ### DatePicker v2.0.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.
 - The AM/PM select in the time field shows the pointer cursor, like the other clickable controls.
-- A focused date or time segment no longer gets the kit's white focus halo. The halo covered the separators next to the segment (the \`:\` between hour and minute disappeared); the segment's own fill and the field's focus border mark focus.
+- Date and time separators paint above a focused segment's theme focus halo, so the \`:\` between hour and minute (and the \`/\` next to a focused part) no longer disappears. The halo itself is unchanged.
 
 ### Menu v1.5.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Items are highlighted through \`data-highlighted\`, so nothing changes visually.

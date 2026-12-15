@@ -359,6 +359,9 @@ const datePickerVariants = tv({
       "focus-visible:bg-date-picker-segment-bg-focus",
       "data-placeholder-shown:focus-visible:text-date-picker-segment-fg-placeholder-focus",
       "data-[type=literal]:min-h-0 data-[type=literal]:min-w-0 data-[type=literal]:px-0 data-[type=literal]:text-date-picker-control-fg",
+      // Separators paint above a focused neighbour's theme focus halo, which
+      // would otherwise cover the ":" or "/" next to it.
+      "data-[type=literal]:relative data-[type=literal]:z-1",
       "data-disabled:cursor-not-allowed data-readonly:cursor-default",
     ],
     indicatorGroup: "flex shrink-0 items-center gap-date-picker-indicator",
