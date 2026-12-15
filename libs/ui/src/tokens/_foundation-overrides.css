@@ -168,11 +168,18 @@
 }
 
 /* Two-severity focus: at least one edge contrasts with both bright fills and dark
- * surfaces. Do not replace validation outlines while the control is resting. */
+ * surfaces. Do not replace validation outlines while the control is resting.
+ * Date segments are skipped: they sit inside a field that already shows focus,
+ * mark the active segment with their own fill, and the ring would cover the
+ * separators next to them. */
 :where(button, a, input, select, textarea, [tabindex], [data-part]):is(
     :focus-visible,
     [data-focus-visible]
-  ):not(:disabled, [data-disabled]) {
+  ):not(
+    :disabled,
+    [data-disabled],
+    [data-scope="date-input"][data-part="segment"]
+  ) {
   box-shadow:
     0 0 0 calc(var(--default-ring-offset) + var(--default-ring-width) * 2)
       var(--color-focus-contrast),
