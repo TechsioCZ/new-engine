@@ -28,8 +28,9 @@ const foundationCss = readFileSync(
 const ANCHOR_CLASSES = /<a\b[^>]*class="([^"]*)"/
 const ARBITRARY_LITERAL = /\[[^\]]*\]/
 const VAR_REFERENCE = /var\(\s*(--[\w-]+)\s*\)/g
-/** The shared two-tone focus rule paints exactly these states. */
-const SHARED_FOCUS_EXCLUSION = /:not\(\s*:disabled,\s*\[data-disabled\]\s*\)/
+/** The shared two-tone focus rule skips only disabled states and date segments. */
+const SHARED_FOCUS_EXCLUSION =
+  /:not\(\s*:disabled,\s*\[data-disabled\](?:,\s*\[data-scope="date-input"\]\[data-part="segment"\])?\s*\)/
 /** Layout-affecting utilities would move glyphs or change the inline box. */
 const LAYOUT_UTILITY =
   /(?:^|\s)(?:-?(?:m[trblxyse]?|p[trblxyse]?)|w|h|size|inline-block|inline-flex|block|transform|translate-x|translate-y|scale)-/
