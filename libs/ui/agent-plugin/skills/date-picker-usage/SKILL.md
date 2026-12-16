@@ -6,7 +6,7 @@ description: >
   transactional time entry, single or range typed values, and canonical form
   serialization through one integrated field.
 metadata:
-  component_version: "2.0.0"
+  component_version: "2.0.2"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -464,6 +464,6 @@ into labeled groups instead of hiding the end behind horizontal scrolling.
 
 Keep empty segment placeholders at readable contrast on every field surface.
 
-Empty segments keep the shared placeholder color; a focused empty segment switches to the value color so it stays readable on the focus fill.
+The field shows the focus outline. The active segment uses the DatePicker focus fill and foreground tokens, including when it contains a placeholder. System high-contrast mode uses the platform highlight colors for the active segment.
 
 Read-only segments block only value edits; copy, select-all and navigation shortcuts keep working.

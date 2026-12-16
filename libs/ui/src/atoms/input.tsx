@@ -2,7 +2,7 @@
  * Input — @techsio/ui-kit atom.
  *
  * @component Input
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill input-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -32,7 +32,9 @@ const inputVariants = tv({
     "rounded-input",
     "transition duration-200 motion-reduce:transition-none",
     "hover:border-input-border-hover hover:bg-input-bg-hover",
-    "focus:border-input-border-focus focus:bg-input-bg-focus",
+    // `field-focus` (src/tokens/_reset.css) is `:focus` for fields: a clicked
+    // `type="date"` field does not match `:focus-visible`.
+    "field-focus:border-input-border-focus field-focus:bg-input-bg-focus",
     "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
     "focus-visible:outline-input-ring",
     "focus-visible:outline-offset-(length:--default-ring-offset)",
@@ -42,7 +44,7 @@ const inputVariants = tv({
     "user-invalid:border-(length:--border-width-validation)",
     "user-invalid:border-input-border-danger-base",
     "user-invalid:hover:border-input-border-danger-hover",
-    "user-invalid:focus:border-input-border-danger-focus",
+    "user-invalid:field-focus:border-input-border-danger-focus",
   ],
   variants: {
     size: {
@@ -56,19 +58,19 @@ const inputVariants = tv({
         "border-(length:--border-width-validation)",
         "border-input-border-danger-base",
         "hover:border-input-border-danger-hover",
-        "focus:border-input-border-danger-focus",
+        "field-focus:border-input-border-danger-focus",
       ],
       success: [
         "border-(length:--border-width-validation)",
         "border-input-border-success-base",
         "hover:border-input-border-success-hover",
-        "focus:border-input-border-success-focus",
+        "field-focus:border-input-border-success-focus",
       ],
       warning: [
         "border-(length:--border-width-validation)",
         "border-input-border-warning-base",
         "hover:border-input-border-warning-hover",
-        "focus:border-input-border-warning-focus",
+        "field-focus:border-input-border-warning-focus",
       ],
     },
     withButtonInside: {
@@ -97,7 +99,7 @@ const inputVariants = tv({
       readOnly: true,
       class: [
         "hover:border-input-border-readonly-hover",
-        "focus:border-input-border-readonly-focus",
+        "field-focus:border-input-border-readonly-focus",
       ],
     },
   ],

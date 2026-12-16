@@ -13,6 +13,44 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Input v2.0.1
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### NumericInput v2.0.1
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### Textarea v2.0.1
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### Combobox v1.9.1
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### PhoneInput v1.3.1
+- The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
+
+### DatePicker v2.0.2
+- The field has one focus outline. A tinted fill marks the segment being edited and keeps date and time separators visible. High-contrast mode uses the platform highlight colors.
+
+### DatePicker v2.0.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.
+- The AM/PM select in the time field shows the pointer cursor, like the other clickable controls.
+- Date and time separators paint above a focused segment's theme focus halo, so the \`:\` between hour and minute (and the \`/\` next to a focused part) no longer disappears. The halo itself is unchanged.
+
+### Menu v1.5.1
+- Focus styles use \`focus-visible\` instead of \`focus\`. Items are highlighted through \`data-highlighted\`, so nothing changes visually.
+
+### Select v1.5.1
+- The trigger's focus border shows only on keyboard focus (\`focus-visible\`), so a mouse click no longer leaves it on after the popup closes.
+
+### CascadeSelect v1.3.1
+- The trigger's focus border shows only on keyboard focus (\`focus-visible\`), so a mouse click no longer leaves it on after the popup closes. The column step number uses tabular figures.
+
+### ColorSelect v1.3.1
+- The item count uses tabular figures, so its width doesn't shift as the count changes.
+
+### ProductCard v2.0.1
+- The review count uses tabular figures, so its width doesn't shift as the count changes.
+
 ### NavigationProgress v1.0.0
 - New atom: an indeterminate 2 px bar across the top of its positioned container while a navigation is pending. It appears only after 150 ms, slides a 40% segment in the primary colour (\`--color-navigation-progress\`), and stands still at full width under reduced motion. Renders \`role="progressbar"\` with \`aria-busy\`; the consumer passes the \`aria-label\`.
 

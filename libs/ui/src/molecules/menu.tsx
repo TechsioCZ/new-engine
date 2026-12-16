@@ -2,7 +2,7 @@
  * Menu — @techsio/ui-kit molecule.
  *
  * @component Menu
- * @componentVersion v1.5.0
+ * @componentVersion v1.5.1
  * @skill menu-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -109,7 +109,7 @@ const menuVariants = tv({
     item: [
       "popup-item-base",
       "not-data-disabled:hover:bg-popup-item-bg-hover",
-      "not-data-disabled:focus:bg-popup-item-bg-hover",
+      "not-data-disabled:focus-visible:bg-popup-item-bg-hover",
       "data-[highlighted]:bg-popup-item-bg-hover",
       "data-[disabled]:cursor-not-allowed data-[disabled]:text-popup-item-fg-disabled",
       "transition-colors duration-200 motion-reduce:transition-none",

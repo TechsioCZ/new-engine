@@ -74,8 +74,9 @@ async function compileFieldFocusCss() {
   const source = [
     '@import "tailwindcss" source(none);',
     `@import "${path.join(tokensDir, "figma/variables.css")}";`,
+    `@import "${path.join(tokensDir, "_reset.css")}";`,
     `@import "${businessAtomsPath}";`,
-    '@source inline("focus:bg-input-bg-focus focus:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
+    '@source inline("field-focus:bg-input-bg-focus field-focus:bg-textarea-bg-focus has-[input:focus]:bg-numeric-input-input-bg-focus");',
   ].join("\n")
   const { css } = await postcss([tailwindcss()]).process(source, {
     from: path.join(tokensDir, "business-field-focus-probe.css"),
@@ -171,14 +172,14 @@ describe("Business field focus", () => {
       renderToStaticMarkup(<Input aria-label="Name" defaultValue="Alex" />)
     )
     expect(inputClasses).toContain("bg-input-bg-base")
-    expect(inputClasses).toContain("focus:bg-input-bg-focus")
+    expect(inputClasses).toContain("field-focus:bg-input-bg-focus")
     expect(inputClasses).toContain("disabled:hover:bg-input-bg-disabled")
 
     const textareaClasses = classAttribute(
       renderToStaticMarkup(<Textarea aria-label="Notes" defaultValue="Hi" />)
     )
     expect(textareaClasses).toContain("bg-textarea-bg")
-    expect(textareaClasses).toContain("focus:bg-textarea-bg-focus")
+    expect(textareaClasses).toContain("field-focus:bg-textarea-bg-focus")
 
     const canvas = document.createElement("div")
     canvas.innerHTML = renderToStaticMarkup(
@@ -202,10 +203,10 @@ describe("Business field focus", () => {
       )
     ).toBe(true)
     expect(editor?.classList.contains("bg-numeric-input-input-bg")).toBe(true)
-    expect(editor?.classList.contains("focus:bg-numeric-input-input-bg")).toBe(
-      true
-    )
-    expect(editor?.classList.contains("focus:bg-transparent")).toBe(false)
+    expect(
+      editor?.classList.contains("field-focus:bg-numeric-input-input-bg")
+    ).toBe(true)
+    expect(editor?.classList.contains("field-focus:bg-transparent")).toBe(false)
 
     const css = await compileFieldFocusCss()
     const root = postcss.parse(css)
@@ -253,5 +254,23 @@ describe("Business field focus", () => {
       "var(--color-numeric-input-input-bg-focus)"
     )
     expect(numeric.selector).toContain(":has(:is(input:focus))")
+  })
+
+  it("keeps field focus over hover on a hovered, focused field", async () => {
+    // Same specificity, so source order decides: field-focus must come after
+    // hover, like focus: did. focus-within: would sort before hover:.
+    const source = [
+      '@import "tailwindcss" source(none);',
+      `@import "${path.join(tokensDir, "_reset.css")}";`,
+      '@source inline("hover:bg-red-500 field-focus:bg-blue-500");',
+    ].join("\n")
+    const { css } = await postcss([tailwindcss()]).process(source, {
+      from: path.join(tokensDir, "field-focus-order-probe.css"),
+    })
+    const hoverAt = css.indexOf(".hover\\:bg-red-500")
+    const focusAt = css.indexOf(".field-focus\\:bg-blue-500")
+    expect(hoverAt).toBeGreaterThan(-1)
+    expect(focusAt).toBeGreaterThan(hoverAt)
+    expect(css).toContain(".field-focus\\:bg-blue-500:focus")
   })
 })

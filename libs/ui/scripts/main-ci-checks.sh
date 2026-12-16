@@ -61,7 +61,7 @@ renice "$(( $(ps -o nice= -p $$) + 10 ))" -p $$ >/dev/null
   if [ -n "$projects" ]; then
     ./node_modules/.bin/nubx --node nx run-many -t typecheck --projects="$projects"
   fi
-  ./node_modules/.bin/nubx --node nx affected -t lint
+  ./node_modules/.bin/nubx --node nx affected -t lint lint:systomic
   ./node_modules/.bin/nubx --node nx affected -t test --exclude=ui-kit
   if [ "$ui_affected" = true ]; then
     pnpm --dir libs/ui test:visual-assets

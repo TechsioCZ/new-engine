@@ -2,7 +2,7 @@
  * ColorSelect — @techsio/ui-kit molecule.
  *
  * @component ColorSelect
- * @componentVersion v1.3.0
+ * @componentVersion v1.3.1
  * @skill color-select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -53,7 +53,7 @@ const colorSelectVariants = tv({
       "flex size-color-select-check items-center justify-center rounded-full bg-color-select-check-bg text-color-select-check-fg",
     labelContainer: ["wrap-anywhere w-full min-w-0 max-w-full text-center"],
     labelText: ["block text-color-select-label-fg"],
-    countText: ["block text-color-select-label-fg"],
+    countText: ["block text-color-select-label-fg tabular-nums"],
   },
   variants: {
     radius: {

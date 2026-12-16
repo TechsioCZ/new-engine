@@ -238,6 +238,19 @@
   min-height: var(--size-date-picker-segment);
 }
 
+/* The field owns the focus outline. The fill identifies the editing target. */
+@utility date-picker-segment-focus {
+  --color-focus-contrast: var(--color-date-picker-transparent);
+
+  @media (forced-colors: active) {
+    &[data-scope="date-input"][data-part="segment"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
 @utility token-icon-date-picker-calendar {
   @apply icon-[mdi--calendar-blank-outline];
 }

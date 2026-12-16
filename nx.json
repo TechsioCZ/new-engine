@@ -58,6 +58,11 @@
       "inputs": ["default", "lintTooling"],
       "outputs": []
     },
+    "lint:systomic": {
+      "cache": true,
+      "inputs": ["default", "lintTooling"],
+      "outputs": []
+    },
     "test": {
       "cache": true,
       "inputs": ["default", "^production", "workspaceTooling"],

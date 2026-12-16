@@ -2,7 +2,7 @@
  * Select — @techsio/ui-kit molecule.
  *
  * @component Select
- * @componentVersion v1.5.0
+ * @componentVersion v1.5.1
  * @skill select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -118,7 +118,7 @@ const selectVariants = tv({
       "text-start",
       "hover:bg-select-trigger-bg-hover",
       "hover:border-select-trigger-border-hover",
-      "focus:border-select-trigger-border-focus",
+      "focus-visible:border-select-trigger-border-focus",
       "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
       "focus-visible:outline-select-ring",
       "focus-visible:outline-offset-(length:--default-ring-offset)",
