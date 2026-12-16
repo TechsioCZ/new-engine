@@ -28,6 +28,9 @@ const CHANGELOG = `
 ### PhoneInput v1.3.1
 - The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
+### DatePicker v2.0.2
+- The field has one focus outline. A contrasting fill marks the segment being edited, including in system high-contrast mode, and keeps date and time separators visible.
+
 ### DatePicker v2.0.1
 - Focus styles use \`focus-visible\` instead of \`focus\`. Editable segments are \`contenteditable\`, so they match it on every focus and nothing changes visually.
 - The AM/PM select in the time field shows the pointer cursor, like the other clickable controls.

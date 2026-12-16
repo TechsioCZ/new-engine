@@ -122,6 +122,13 @@
   --color-steps-ring: var(--color-ring-default);
   --color-focus-contrast: light-dark(var(--color-white), var(--color-black));
 
+  /* The active date segment must stand out from the focused field in every brand. */
+  --color-date-picker-segment-bg-focus: color-mix(
+    in srgb,
+    var(--color-date-picker-text) 65%,
+    var(--color-date-picker-fill-hover)
+  );
+
   /* Functional feedback text must pass on both base and raised surfaces. */
   --color-fg-status-success: light-dark(
     oklch(from var(--color-success-700) 0.42 c h),
