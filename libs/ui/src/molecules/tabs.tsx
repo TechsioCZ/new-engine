@@ -2,7 +2,7 @@
  * Tabs — @techsio/ui-kit molecule.
  *
  * @component Tabs
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill tabs-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -296,6 +296,12 @@ export type TabsProps = VariantProps<typeof tabsVariants> &
     ref?: Ref<HTMLDivElement>
   }
 
+/**
+ * Consumer contract, read by systomic (`@techsio/ui-kit/systomic.json`):
+ * `Tabs.List` provides the tablist semantics, so it is required, not a layout
+ * wrapper.
+ * @systomic-parts Tabs.List Tabs.Trigger Tabs.Content
+ */
 export function Tabs({
   id,
   defaultValue,

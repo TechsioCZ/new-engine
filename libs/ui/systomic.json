@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "systomic": {
+      "packages": ["@techsio/*"],
+      "overlays": [
+        "Dialog",
+        "Drawer",
+        "Popover",
+        "Menu",
+        "SidePanel",
+        "Tour",
+        "UnsavedChangesDialog"
+      ],
+      "ignoreOverlays": ["Tooltip"]
+    }
+  },
+  "rules": {
+    "systomic/component-overrides": "error",
+    "systomic/required-parts": "error",
+    "systomic/required-parent": [
+      "error",
+      {
+        "parents": {
+          "Tabs.Trigger": ["Tabs.List"],
+          "Tabs.Indicator": ["Tabs.List"],
+          "Accordion.Header": ["Accordion.Item"],
+          "Accordion.Content": ["Accordion.Item"],
+          "Accordion.Indicator": ["Accordion.Item"],
+          "Accordion.Title": ["Accordion.Item"],
+          "Accordion.Subtitle": ["Accordion.Item"]
+        }
+      }
+    ],
+    "systomic/interactive-cursor": ["warn", { "cursor": "pointer" }],
+    "systomic/animation-duration": [
+      "warn",
+      { "limits": { "default": 300, "dropdown": 200, "tooltip": 150 } }
+    ]
+  }
+}

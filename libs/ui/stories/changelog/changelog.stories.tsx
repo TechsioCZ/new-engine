@@ -13,6 +13,21 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### systomic preset
+- New \`@techsio/ui-kit/systomic.json\` oxlint preset for apps (extend it after systomic's \`recommended.json\`). It turns on \`component-overrides\`, \`required-parts\` and \`required-parent\` for kit components, the pointer cursor policy and the kit's motion limits. \`systomic\` (~0.5.0) is an optional peer dependency. See the \`systomic-contracts\` skill.
+
+### Input v2.0.2
+- Consumer contract for the systomic oxlint plugin, shipped in the \`.d.ts\` and enforced by the new \`@techsio/ui-kit/systomic.json\` preset: \`className\` takes no \`border*\`, \`bg-*\`, \`text-*\`, \`px-*\` or \`py-*\`. No runtime change.
+
+### Dialog v1.4.2
+- Consumer contract for the systomic oxlint plugin, shipped in the \`.d.ts\` and enforced by the new \`@techsio/ui-kit/systomic.json\` preset: needs \`title\` or \`aria-label\`, and \`className\` takes no sizing, padding, radius or \`bg-*\`. No runtime change.
+
+### Accordion v2.0.1
+- Consumer contract for the systomic oxlint plugin, shipped in the \`.d.ts\` and enforced by the new \`@techsio/ui-kit/systomic.json\` preset: renders \`Accordion.Item\`, \`Accordion.Header\` and \`Accordion.Content\`; \`className\` takes no \`bg-*\`, \`text-*\`, \`border*\` or padding. No runtime change.
+
+### Tabs v2.0.1
+- Consumer contract for the systomic oxlint plugin, shipped in the \`.d.ts\` and enforced by the new \`@techsio/ui-kit/systomic.json\` preset: renders \`Tabs.List\`, \`Tabs.Trigger\` and \`Tabs.Content\`. No runtime change.
+
 ### Input v2.0.1
 - The field's focus styles use the kit's new \`field-focus:\` variant instead of \`focus:\`. It is the same \`:focus\` selector (a clicked \`type="date"\` field does not match \`:focus-visible\`), so nothing changes visually; the kit now passes the systomic \`focus-visible\` rule.
 
