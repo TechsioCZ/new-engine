@@ -14,10 +14,10 @@ metadata:
   sources: ""
   contributor_sources: "libs/ui/systomic.json libs/ui/oxlint.systomic.json libs/ui/src/atoms/input.tsx libs/ui/src/molecules/dialog.tsx libs/ui/src/molecules/accordion.tsx libs/ui/src/molecules/tabs.tsx"
   resources: "../../references/component-contracts.md ../../references/consumer_app_usage_rules.md"
-  audience: "contributor"
+  audience: "consumer"
 ---
 
-> Portable scope: Source-authoring steps and monorepo commands require an explicit kit source checkout. In an installed consumer app, route to ../component-usage-ux/SKILL.md instead; do not run contributor commands or require repository artifacts. Resolve ../../references/ paths from this skill's folder, not the app working directory.
+> Portable scope: Use the installed package's exported types and bundled sibling skills. Repository source paths are optional contributor evidence, not consumer prerequisites; use the consuming app's own checks. Resolve ../../references/ paths from this skill's folder, not the app working directory.
 
 This skill builds on `component-usage-ux`. Read it first for component
 selection; this skill covers the lint that checks how kit components are used.
