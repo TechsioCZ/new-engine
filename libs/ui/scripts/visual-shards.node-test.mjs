@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import costs from "../test/visual-shard-costs.json" with { type: "json" }
+
 import {
   createVisualMatrix,
   shardVisualStories,
 } from "../test/visual-projects.mjs"
+import costs from "../test/visual-shard-costs.json" with { type: "json" }
 
 test("every screenshot shard runs every browser, without duplicate or omitted identities", () => {
   const stories = Array.from({ length: 23 }, (_, index) => `story-${index}`)
@@ -27,7 +28,7 @@ test("every screenshot shard runs every browser, without duplicate or omitted id
 
 test("a changed subset smaller than the matrix leaves only explicitly empty shards", () => {
   const shards = Array.from({ length: 6 }, (_, index) =>
-    shardVisualStories(["only-story"], { index: index + 1, total: 6 }),
+    shardVisualStories(["only-story"], { index: index + 1, total: 6 })
   )
   assert.deepEqual(shards.flat(), ["only-story"])
   assert.equal(shards.filter((shard) => shard.length).length, 1)
@@ -51,7 +52,7 @@ test("measured heavy stories are spread without dropping any identity", () => {
     },
   }
   const shards = [1, 2].map((index) =>
-    shardVisualStories(stories, { index, total: 2 }, weights),
+    shardVisualStories(stories, { index, total: 2 }, weights)
   )
   for (const shard of shards) {
     assert.equal(shard.filter((id) => id.startsWith("heavy")).length, 1)
@@ -69,7 +70,7 @@ test("visual work leaves measured room for a cohosted accessibility scan", () =>
     files: {},
   }
   const shards = [1, 2].map((index) =>
-    shardVisualStories(stories, { index, total: 2 }, weights),
+    shardVisualStories(stories, { index, total: 2 }, weights)
   )
   assert.equal(shards[0].length, 2)
   assert.equal(shards[1].length, 4)
@@ -82,7 +83,7 @@ test("measured story files stay together, cover all stories, and fit the screens
       Array.from({ length: storyCount }, (_, index) => ({
         id: `${importPath}/${index}`,
         importPath,
-      })),
+      }))
   )
   assert.equal(stories.length, costs.storyCount)
   const owners = new Map()
@@ -93,7 +94,7 @@ test("measured story files stay together, cover all stories, and fit the screens
     let cost = 0
     for (const story of selected) {
       assert.ok(
-        !owners.has(story.importPath) || owners.get(story.importPath) === index,
+        !owners.has(story.importPath) || owners.get(story.importPath) === index
       )
       owners.set(story.importPath, index)
       cost +=
@@ -103,7 +104,7 @@ test("measured story files stay together, cover all stories, and fit the screens
     assert.ok(selected.length > 0)
     assert.ok(
       cost <= costs.maxVisualCost,
-      `Bundle ${index}: ${cost / 4000}s of screenshots`,
+      `Bundle ${index}: ${cost / 4000}s of screenshots`
     )
     all.push(...selected)
   }
@@ -123,7 +124,7 @@ test("new and partially changed story files are never lost or duplicated", () =>
     files: { known: { cost: 100, storyCount: 10 } },
   }
   const selected = [1, 2].flatMap((index) =>
-    shardVisualStories(stories, { index, total: 2 }, weights),
+    shardVisualStories(stories, { index, total: 2 }, weights)
   )
   assert.deepEqual(selected.map((story) => story.id).sort(), [
     "known-one",

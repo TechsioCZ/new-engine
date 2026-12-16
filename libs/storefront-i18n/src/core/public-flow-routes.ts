@@ -181,10 +181,12 @@ export const buildPublicFlowPath = (
   const segments = getPublicFlowSegments(market)
 
   switch (target.kind) {
-    case "search":
+    case "search": {
       return `/${segments.flowRoots.search}`
-    case "cart":
+    }
+    case "cart": {
       return `/${segments.flowRoots.cart}`
+    }
     case "checkout": {
       const root = `/${segments.flowRoots.checkout}`
 
@@ -219,12 +221,14 @@ export const buildPublicFlowPath = (
         ? section
         : `${section}/${encodeOpaqueSegment(target.value, "Account value")}`
     }
-    case "review":
+    case "review": {
       return `/${segments.flowRoots.reviews}/${segments.children.reviews.product}/${encodeOpaqueSegment(target.token, "Review token")}`
-    default:
+    }
+    default: {
       throw new Error(
         `Unsupported public flow target: ${target satisfies never}`
       )
+    }
   }
 }
 

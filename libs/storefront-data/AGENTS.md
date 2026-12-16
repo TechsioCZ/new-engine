@@ -39,7 +39,7 @@ src/
 
 - `pnpm -C libs/storefront-data build`   # Build (tsc)
 - `pnpm -C libs/storefront-data dev`     # Watch mode
-- `pnpm -C libs/storefront-data lint`    # Biome lint
+- `pnpm -C libs/storefront-data lint`    # Oxlint
 
 ## Critical Rules (Do not break these)
 

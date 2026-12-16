@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { StatusText } from "../src/atoms/status-text"
 
 function source(file: string) {
-  return readFileSync(new URL(file, import.meta.url), "utf8")
+  return readFileSync(new URL(file, import.meta.url), "utf-8")
 }
 
 function glyphAliases(file: string) {

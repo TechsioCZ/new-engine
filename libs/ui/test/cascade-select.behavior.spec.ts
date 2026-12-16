@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Embed mode disables Storybook autoplay: this suite owns all user input.
 // Story play functions remain covered independently by visual.spec.ts.
@@ -398,7 +399,7 @@ test.describe("CascadeSelect browser behavior", () => {
   test("keeps the popup anchored while adding a hierarchy level", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Desktop anchoring needs a desktop viewport.
+    // Desktop anchoring needs a desktop viewport.
     test.skip(
       testInfo.project.name !== "desktop",
       "This assertion covers constrained desktop placement."
@@ -548,9 +549,9 @@ test.describe("CascadeSelect browser behavior", () => {
         const item = await desktops.boundingBox()
         return Boolean(
           viewport &&
-            item &&
-            item.x >= viewport.x &&
-            item.x + item.width <= viewport.x + viewport.width
+          item &&
+          item.x >= viewport.x &&
+          item.x + item.width <= viewport.x + viewport.width
         )
       })
       .toBe(true)

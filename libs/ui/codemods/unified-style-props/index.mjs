@@ -28,6 +28,7 @@
 // values built at runtime, Button-shaped data objects) surfaces as a type error.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
+
 import { transformSource } from "./transform.mjs"
 
 const args = process.argv.slice(2)
@@ -77,7 +78,7 @@ let changed = 0
 const allNotes = []
 for (const root of roots) {
   for (const file of files(root)) {
-    const before = readFileSync(file, "utf8")
+    const before = readFileSync(file, "utf-8")
     const { text, notes } = transformSource(file, before, { kitSources })
     allNotes.push(...notes)
     if (text !== before) {

@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
+/** Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
 import assert from "node:assert/strict"
 
 /** @param {string[]} args @param {NodeJS.ProcessEnv} env */

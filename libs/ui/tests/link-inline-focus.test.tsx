@@ -4,23 +4,25 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+
 import tailwindcss from "@tailwindcss/postcss"
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Link } from "../src/atoms/link"
 
 const tokensDir = fileURLToPath(new URL("../src/tokens/", import.meta.url))
 const linkCssPath = path.join(tokensDir, "components/atoms/_link.css")
-const linkCss = readFileSync(linkCssPath, "utf8")
-const semanticCss = readFileSync(path.join(tokensDir, "_semantic.css"), "utf8")
+const linkCss = readFileSync(linkCssPath, "utf-8")
+const semanticCss = readFileSync(path.join(tokensDir, "_semantic.css"), "utf-8")
 const figmaCss = readFileSync(
   path.join(tokensDir, "figma/variables.css"),
-  "utf8"
+  "utf-8"
 )
 const foundationCss = readFileSync(
   path.join(tokensDir, "_foundation-overrides.css"),
-  "utf8"
+  "utf-8"
 )
 
 const ANCHOR_CLASSES = /<a\b[^>]*class="([^"]*)"/
@@ -57,7 +59,7 @@ function resolveAlias(
   if (depth > 12) {
     throw new Error(`Alias chain did not terminate: ${value}`)
   }
-  const replaced = value.replace(VAR_REFERENCE, (match, name: string) =>
+  const replaced = value.replaceAll(VAR_REFERENCE, (match, name: string) =>
     tokens.has(name)
       ? resolveAlias(tokens.get(name) ?? "", tokens, depth + 1)
       : match
@@ -176,7 +178,7 @@ describe("Link inline focus", () => {
         <Link href="#delivery" size="current">
           Read delivery information
         </Link>
-        {"."}
+        .
       </p>
     )
     const classNames = classes(html)

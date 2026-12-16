@@ -11,22 +11,21 @@
  */
 import * as menu from "@zag-js/menu"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import {
-  cloneElement,
-  type FocusEvent,
-  isValidElement,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactElement,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react"
+import type {
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
 } from "react"
-import { tv, type VariantProps } from "tailwind-variants"
+import { tv } from "tailwind-variants"
+import type { VariantProps } from "tailwind-variants"
+
 import { Button } from "../atoms/button"
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { OverlayPortal as Portal } from "../internal/overlay-portal"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"

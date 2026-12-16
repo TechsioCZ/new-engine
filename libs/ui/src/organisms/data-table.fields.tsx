@@ -13,14 +13,18 @@
  * touches this file.
  */
 import type { RowData } from "@tanstack/react-table"
-import { createContext, type ReactNode, useContext } from "react"
+import { createContext, useContext } from "react"
+import type { ReactNode } from "react"
+
 import { ActionIcon } from "../atoms/action-icon"
 import { Input } from "../atoms/input"
 import { NumericInput } from "../atoms/numeric-input"
-import { type DataTableMessages, enUiMessages } from "../messages/ui-messages"
+import { enUiMessages } from "../messages/ui-messages"
+import type { DataTableMessages } from "../messages/ui-messages"
 import { Combobox } from "../molecules/combobox"
 import { Menu } from "../molecules/menu"
-import { Select, type SelectItem } from "../molecules/select"
+import { Select } from "../molecules/select"
+import type { SelectItem } from "../molecules/select"
 import { Switch } from "../molecules/switch"
 import type { Column, DataTableFilterOperator, Row } from "./data-table.helpers"
 
@@ -979,18 +983,24 @@ function matchText(cell: unknown, f: TextFilterValue) {
   const text = String(cell ?? "").toLowerCase()
   const q = String(f.value).toLowerCase()
   switch (operator) {
-    case "equals":
+    case "equals": {
       return text === q
-    case "notEquals":
+    }
+    case "notEquals": {
       return text !== q
-    case "notContains":
+    }
+    case "notContains": {
       return !text.includes(q)
-    case "startsWith":
+    }
+    case "startsWith": {
       return text.startsWith(q)
-    case "endsWith":
+    }
+    case "endsWith": {
       return text.endsWith(q)
-    default:
+    }
+    default: {
       return text.includes(q)
+    }
   }
 }
 
@@ -1070,16 +1080,21 @@ function matchNumber(cell: unknown, f: NumberFilterValue) {
     return false
   }
   switch (operator) {
-    case "gt":
+    case "gt": {
       return n > target
-    case "gte":
+    }
+    case "gte": {
       return n >= target
-    case "lt":
+    }
+    case "lt": {
       return n < target
-    case "lte":
+    }
+    case "lte": {
       return n <= target
-    default:
+    }
+    default: {
       return n === target
+    }
   }
 }
 
@@ -1307,15 +1322,18 @@ export function typedFilterMatch(
       return f.values.some((v) => arr.includes(v))
     }
     case "int":
-    case "number":
+    case "number": {
       return matchNumber(cell, filterValue as NumberFilterValue)
-    case "time":
+    }
+    case "time": {
       return matchTime(cell, filterValue as DateRangeFilterValue)
+    }
     case "date":
     case "datetime":
-    case "dateRange":
+    case "dateRange": {
       return matchDateRange(cell, filterValue as DateRangeFilterValue)
-    case "custom":
+    }
+    case "custom": {
       // A `"custom"` column supplies its own `renderFilter`, so the shape of
       // its filter value is whatever that control writes — the operator-based
       // `{ operator, value, to }` object in `CustomFilterTemplate`, or
@@ -1326,7 +1344,9 @@ export function typedFilterMatch(
       // but a `"custom"` column with a genuinely different value shape still
       // needs its own `filterFn`.
       return matchNumber(cell, filterValue as NumberFilterValue)
-    default:
+    }
+    default: {
       return matchText(cell, filterValue as TextFilterValue)
+    }
   }
 }

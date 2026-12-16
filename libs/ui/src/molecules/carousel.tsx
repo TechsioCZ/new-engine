@@ -9,22 +9,18 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the carousel-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type Props as CarouselMachineProps,
-  connect,
-  machine,
-} from "@zag-js/carousel"
+import { connect, machine } from "@zag-js/carousel"
+import type { Props as CarouselMachineProps } from "@zag-js/carousel"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  type CSSProperties,
-  createContext,
-  type ElementType,
-  type ReactNode,
-  useContext,
-  useId,
+import { createContext, useContext, useId } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  CSSProperties,
+  ElementType,
+  ReactNode,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { ActionIcon } from "../atoms/action-icon"
 import type { IconType } from "../atoms/icon"
 import { Image, ImageWithFallback } from "../atoms/image"
@@ -52,11 +48,11 @@ const carouselMachine: typeof machine = {
         let items = new Set<HTMLElement>()
         let frame = 0
         const currentItems = () =>
-          Array.from(
-            group.querySelectorAll<HTMLElement>(
+          [
+            ...group.querySelectorAll<HTMLElement>(
               '[data-scope="carousel"][data-part="item"]'
-            )
-          ).filter((item) => item.closest('[data-part="item-group"]') === group)
+            ),
+          ].filter((item) => item.closest('[data-part="item-group"]') === group)
         const updateVisibility = () => {
           const viewport = group.getBoundingClientRect()
           const configuredThreshold = prop("inViewThreshold") ?? 0.6
@@ -164,12 +160,10 @@ const carouselMachine: typeof machine = {
         const previous = horizontal ? backward : "ArrowUp"
         const onKeyDown = (event: KeyboardEvent) => {
           const target = event.target
-          if (
-            !(
-              target instanceof scope.getWin().HTMLElement &&
-              group.contains(target)
-            )
-          ) {
+          if (!(
+            target instanceof scope.getWin().HTMLElement &&
+            group.contains(target)
+          )) {
             return
           }
           if (target.closest('[data-part="item-group"]') !== group) {
@@ -577,7 +571,7 @@ export function Carousel<T extends ElementType = typeof Image>({
       value={{ api, size, objectFit, aspectRatio, orientation, dir, imageAs }}
     >
       <div className={wrapper()} style={resolvedWrapperStyle}>
-        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: Pause rotation on region hover/focus without making the region itself a control. */}
+        {/* Pause rotation on region hover/focus without making the region itself a control. */}
         <section
           {...rootProps}
           aria-label={ariaLabel}
@@ -628,7 +622,7 @@ Carousel.Slides = function CarouselSlides({
 
   const groupProps = api.getItemGroupProps()
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions lint/a11y/noStaticElementInteractions: Zag owns this focusable scroll viewport; only forward drag events outside descendant controls.
+    // Zag owns this focusable scroll viewport; only forward drag events outside descendant controls.
     <div
       {...groupProps}
       className={slideGroup({ className })}
@@ -794,7 +788,7 @@ Carousel.Indicators = function CarouselIndicators({
       {api.pageSnapPoints.map((_, index) => (
         // Page identity is its index, not its measured scroll offset. Replacing
         // buttons during initial measurement/resize loses focus and queued input.
-        // biome-ignore lint/suspicious/noArrayIndexKey: Page indexes are the public indicator identity.
+        // Page indexes are the public indicator identity.
         <Carousel.Indicator index={index} key={index} />
       ))}
     </div>

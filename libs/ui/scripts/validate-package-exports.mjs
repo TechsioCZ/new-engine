@@ -1,16 +1,16 @@
 import { statSync } from "node:fs"
 import { access, glob, readFile } from "node:fs/promises"
-import { dirname, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { resolve } from "node:path"
+
 import {
   getClientBoundaryModules,
   hasClientDirective,
 } from "../test/visual-rsc-boundaries.mjs"
 import { validateCompoundDeclarations } from "./validate-compound-declarations.mjs"
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const packageRoot = resolve(import.meta.dirname, "..")
 const packageJson = JSON.parse(
-  await readFile(resolve(packageRoot, "package.json"), "utf8")
+  await readFile(resolve(packageRoot, "package.json"), "utf-8")
 )
 
 let checkedTargets = 0
@@ -116,7 +116,7 @@ for (const [subpath, target] of publicRuntimeTargets) {
   }
   if (clientModules.has(sourcePath)) {
     if (
-      !hasClientDirective(await readFile(resolve(packageRoot, target), "utf8"))
+      !hasClientDirective(await readFile(resolve(packageRoot, target), "utf-8"))
     ) {
       throw new Error(`${subpath} is missing its emitted React client boundary`)
     }

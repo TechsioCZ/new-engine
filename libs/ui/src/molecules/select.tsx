@@ -14,13 +14,10 @@ import {
   connect as connectSelect,
   collection as createSelectCollection,
   machine as selectMachine,
-  type Props as ZagSelectProps,
 } from "@zag-js/select"
+import type { Props as ZagSelectProps } from "@zag-js/select"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
@@ -28,18 +25,21 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
-import { Icon, type IconProps } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconProps } from "../atoms/icon"
 import { Label } from "../atoms/label"
 import { StatusText as StatusTextComponent } from "../atoms/status-text"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import { OverlayPortal as Portal } from "../internal/overlay-portal"
 import { useEffectiveDisabled } from "../internal/use-effective-disabled"
@@ -400,7 +400,7 @@ export function Select({
   }, [collection, service])
   const { defaultValue: _nativeDefaultValue, ...hiddenSelectProps } =
     api.getHiddenSelectProps()
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     if (value === undefined) {
       const restoredValue = initialValue.current.filter((selected) =>
@@ -768,7 +768,7 @@ Select.Content = function SelectContent({
   const styles = selectVariants({ size })
 
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: Zag supplies role=listbox and tabIndex; the consumer handler must run before its keyboard action.
+    // Zag supplies role=listbox and tabIndex; the consumer handler must run before its keyboard action.
     <ul
       className={styles.content({ className })}
       ref={ref}

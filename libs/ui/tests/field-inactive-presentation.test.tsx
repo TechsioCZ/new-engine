@@ -1,16 +1,14 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
 import path from "node:path"
+
 import tailwindcss from "@tailwindcss/postcss"
-import postcss, {
-  type AtRule,
-  type Declaration,
-  type Node,
-  type Rule,
-} from "postcss"
+import postcss from "postcss"
+import type { AtRule, Declaration, Node, Rule } from "postcss"
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { NumericInput } from "../src/atoms/numeric-input"
 import { Textarea } from "../src/atoms/textarea"
 import { Disabled as InputDisabled } from "../stories/atoms/input.stories"
@@ -33,9 +31,9 @@ const uiRoot = process.cwd().endsWith(path.join("libs", "ui"))
   : path.join(process.cwd(), "libs", "ui")
 const tokensDir = path.join(uiRoot, "src", "tokens")
 const tokensSource = (file: string) =>
-  readFileSync(path.join(tokensDir, file), "utf8")
+  readFileSync(path.join(tokensDir, file), "utf-8")
 const atomSource = (file: string) =>
-  readFileSync(path.join(uiRoot, "src", "atoms", file), "utf8")
+  readFileSync(path.join(uiRoot, "src", "atoms", file), "utf-8")
 
 const INVALID_FILL = "--color-numeric-input-bg-invalid"
 const SHARED_INVALID_FILL = "var(--color-bg-danger-subtle)"
@@ -234,7 +232,7 @@ describe("Business NumericInput invalid fill", () => {
     const control = elementOf(markup, '[data-part="control"]')
     expect(control.hasAttribute("data-invalid")).toBe(true)
     expect(control.hasAttribute("data-disabled")).toBe(false)
-    const classes = Array.from(control.classList)
+    const classes = [...control.classList]
     expect(classes).toContain("numeric-input-validation")
     expect(classes).toContain("form-control-base")
     expect(classes.some((name) => name.includes("danger"))).toBe(false)
@@ -411,7 +409,7 @@ describe("Disabled field label and helper hierarchy", () => {
     expect(label.getAttribute("for")).toBe(input.id)
     // The caller dims the label through Label's own disabled treatment; the
     // atom never owns an external label's state.
-    expect(Array.from(label.classList)).toContain("text-label-fg-disabled")
+    expect([...label.classList]).toContain("text-label-fg-disabled")
     const control = canvas.querySelector('[data-part="control"]')
     expect(control?.hasAttribute("data-disabled")).toBe(true)
   })
@@ -427,15 +425,15 @@ describe("Disabled field label and helper hierarchy", () => {
       )
     }
     expect(field.disabled).toBe(true)
-    expect(Array.from(label.classList)).toContain("text-label-fg-disabled")
+    expect([...label.classList]).toContain("text-label-fg-disabled")
     // Only Business dims the helper, and it reaches the dim through the brand's
     // own ancestor scope instead of a bare disabled foreground.
-    expect(Array.from(helper.classList)).toContain(
+    expect([...helper.classList]).toContain(
       "in-data-[theme=business]:text-fg-disabled"
     )
-    expect(Array.from(helper.classList)).not.toContain("text-fg-disabled")
+    expect([...helper.classList]).not.toContain("text-fg-disabled")
     // Every other brand keeps the neutral StatusText foreground it had before.
-    expect(Array.from(helper.classList)).toContain("text-status-text-fg")
+    expect([...helper.classList]).toContain("text-status-text-fg")
     // The helper still explains why the field is unavailable.
     expect(helper.textContent).toContain(
       "Available after the order is confirmed."
@@ -491,11 +489,11 @@ describe("Verified field presentation consistency", () => {
     }
     expect(field.disabled).toBe(true)
     expect(field.getAttribute("aria-describedby")).toBe(helper.id)
-    expect(Array.from(helper.classList)).toContain(
+    expect([...helper.classList]).toContain(
       "in-data-[theme=business]:text-fg-disabled"
     )
-    expect(Array.from(helper.classList)).toContain("text-status-text-fg")
-    expect(Array.from(helper.classList)).not.toContain("text-fg-disabled")
+    expect([...helper.classList]).toContain("text-status-text-fg")
+    expect([...helper.classList]).not.toContain("text-fg-disabled")
   })
 
   it("aligns only the Business large radius with Input and preserves other themes", () => {

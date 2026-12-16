@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { ActionIcon } from "../src/atoms/action-icon"
 
 const css = postcss.parse(
   readFileSync(
     new URL("../src/tokens/components/atoms/_action-icon.css", import.meta.url),
-    "utf8"
+    "utf-8"
   )
 )
 

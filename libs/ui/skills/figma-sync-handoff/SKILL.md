@@ -159,7 +159,7 @@ Source: libs/ui/src/atoms/button.figma.ts
 
 ```sh
 pnpm --dir libs/ui figma:connect:parse
-bunx biome check --write libs/ui/src/atoms/button.figma.ts
+bunx ultracite fix libs/ui/src/atoms/button.figma.ts
 ```
 
 Run `figma:connect:publish` only when the maintainer explicitly asks.

@@ -10,7 +10,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { type DrawerApi, useDrawer } from "../../molecules/drawer"
+
+import { useDrawer } from "../../molecules/drawer"
+import type { DrawerApi } from "../../molecules/drawer"
 
 export type SidebarSide = "start" | "end"
 export type SidebarMode = "desktop" | "mobile"

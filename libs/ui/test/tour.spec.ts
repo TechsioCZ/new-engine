@@ -1,4 +1,6 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
 import { outsideDismissalReady } from "./outside-dismissal.mjs"
 
 // Embed mode disables Storybook autoplay: this suite owns all user input.
@@ -331,9 +333,9 @@ for (const scenario of [
               }
               observer.disconnect()
               clearTimeout(timeout)
-              const element = Array.from(
-                document.querySelectorAll("button")
-              ).find((button) => button.textContent?.trim() === target)
+              const element = [...document.querySelectorAll("button")].find(
+                (button) => button.textContent?.trim() === target
+              )
               resolve(element?.inert === true)
             })
             observer.observe(document.body, {

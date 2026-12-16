@@ -6,7 +6,7 @@ import { compileFunction } from "node:vm"
 const INVALID_SNIPPET = /undefined|\[object Object\]/
 const source = readFileSync(
   new URL("../src/molecules/cascade-select.figma.ts", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 const execute = compileFunction(
   source

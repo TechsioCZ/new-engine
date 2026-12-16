@@ -14,15 +14,17 @@ import type {
 } from "@internationalized/date"
 import {
   connect as connectDateInput,
-  type Api as DateInputApi,
   machine as dateInputMachine,
 } from "@zag-js/date-input"
+import type { Api as DateInputApi } from "@zag-js/date-input"
 import {
   connect as connectDatePicker,
-  type IntlTranslations as DatePickerIntlTranslations,
   machine as datePickerMachine,
-  type PositioningOptions,
-  type Api as ZagDatePickerApi,
+} from "@zag-js/date-picker"
+import type {
+  IntlTranslations as DatePickerIntlTranslations,
+  PositioningOptions,
+  Api as ZagDatePickerApi,
 } from "@zag-js/date-picker"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import type {
@@ -45,20 +47,25 @@ import {
   useRef,
   useState,
 } from "react"
-import { Button, type ButtonProps } from "../atoms/button"
+
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
 import {
   canConfirmDatePickerDraft,
   createDatePickerCoordinatorState,
-  type DatePickerCandidate,
-  type DatePickerCandidateIndex,
-  type DatePickerCoordinatorState,
-  type DatePickerDraftTimePart,
   datePickerCoordinatorReducer,
   getDatePickerDraftTimeParts,
   isDatePickerCandidateAllowed,
+} from "../internal/date-picker-coordinator"
+import type {
+  DatePickerCandidate,
+  DatePickerCandidateIndex,
+  DatePickerCoordinatorState,
+  DatePickerDraftTimePart,
 } from "../internal/date-picker-coordinator"
 import {
   composeDatePickerRefs,
@@ -69,11 +76,11 @@ import {
 } from "../internal/date-picker-dom"
 import { datePickerInputMachine } from "../internal/date-picker-input"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import {
   OverlayPortal as Portal,
@@ -236,8 +243,9 @@ type DatePickerLocalizedSegmentProps = {
 }
 
 /**
- * @internal Screen-reader text for one segment change: "<segment name>, <value>".
+ * Screen-reader text for one segment change: "<segment name>, <value>".
  * Names and the empty word fall back to the English catalog (zag's own names) when not given.
+ * @internal
  */
 export function formatDatePickerSegmentAnnouncement(
   segment: { type: string; text: string; isPlaceholder?: boolean },
@@ -720,12 +728,12 @@ function useDatePickerEnvironment(
   return { rootElementRef, disabledProbeRef, rootRef, disabled, dir }
 }
 
-// biome-ignore lint/style/useUnifiedTypeSignatures: overloads preserve the granularity-discriminated public contract.
+// overloads preserve the granularity-discriminated public contract.
 export function DatePicker(props: DatePickerDayRootProps): ReactElement
 export function DatePicker(props: DatePickerTimedRootProps): ReactElement
 export function DatePicker(props: DatePickerDayRangeRootProps): ReactElement
 export function DatePicker(props: DatePickerTimedRangeRootProps): ReactElement
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: coordinates the four public day/time and single/range modes while keeping their commit boundary shared.
+// coordinates the four public day/time and single/range modes while keeping their commit boundary shared.
 export function DatePicker({
   children,
   className,
@@ -877,7 +885,7 @@ export function DatePicker({
   const descriptions = useDescribedBy()
   const errorDescriptions = useDescribedBy()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the environment hook returns stable DOM refs; read current nodes only when the interaction mode changes.
+  // the environment hook returns stable DOM refs; read current nodes only when the interaction mode changes.
   useLayoutEffect(() => {
     // The trigger is omitted in read-only mode. Restore popup focus to a
     // surviving value segment, but never steal focus from an external control.
@@ -1154,13 +1162,13 @@ export function DatePicker({
   // A refused controlled proposal does not change Zag's committed-value hash.
   // Reconcile its separate editable display after the parent has accepted or
   // refused, without VALUE.SET or another public change callback.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: synchronize only on a proposal/reset checkpoint; the service is recreated each render.
+  // synchronize only on a proposal/reset checkpoint; the service is recreated each render.
   useLayoutEffect(() => {
     if (inputSyncRevision) {
       dateInputService.send({ type: "AUTHORITATIVE.SYNC" })
     }
   }, [inputSyncRevision])
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     if (value === undefined) {
       setUncontrolledValue(initialValue.current)
@@ -1195,7 +1203,7 @@ export function DatePicker({
       onOpenChange?.({ open: false })
     }
   }
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the environment returns a stable ref; the adapter follows its input owner.
+  // the environment returns a stable ref; the adapter follows its input owner.
   useEffect(() => {
     const input = disabledProbeRef.current
     return input
@@ -1246,13 +1254,11 @@ export function DatePicker({
       isDateUnavailable ? (date) => isDateUnavailable(date, locale) : undefined
     )
   const submitDraft = () => {
-    if (
-      !(
-        canConfirm &&
-        coordinator.draft &&
-        candidateAllowed(coordinator.draft.candidate)
-      )
-    ) {
+    if (!(
+      canConfirm &&
+      coordinator.draft &&
+      candidateAllowed(coordinator.draft.candidate)
+    )) {
       return
     }
 
@@ -1330,12 +1336,9 @@ export function DatePicker({
           }
         },
         sendSegmentInput: (_index, segment, input) => {
-          if (
-            !(
-              interactionBlocked ||
-              disabledProbeRef.current?.matches(":disabled")
-            )
-          ) {
+          if (!(
+            interactionBlocked || disabledProbeRef.current?.matches(":disabled")
+          )) {
             dateInputService.send({ type: "SEGMENT.INPUT", segment, input })
           }
         },
@@ -1614,7 +1617,7 @@ DatePicker.Segments = function DatePickerSegments({
           <span
             {...dateInputApi.getSegmentProps({ index, segment })}
             className={styles.segment()}
-            // biome-ignore lint/suspicious/noArrayIndexKey: repeated localized literals are stable segment positions.
+            // repeated localized literals are stable segment positions.
             key={`literal-${segmentIndex}`}
           >
             {segment.text}
@@ -1623,8 +1626,8 @@ DatePicker.Segments = function DatePickerSegments({
       }
       const hasError = Boolean(
         validationMessage ||
-          dateInputApi.invalid ||
-          errorDescriptions.describedById
+        dateInputApi.invalid ||
+        errorDescriptions.describedById
       )
       const errorIds = joinDescribedBy(
         errorDescriptions.describedById,
@@ -1646,7 +1649,7 @@ DatePicker.Segments = function DatePickerSegments({
           aria-invalid={hasError || undefined}
           aria-required={required || undefined}
           className={styles.segment()}
-          // biome-ignore lint/suspicious/noArrayIndexKey: localized literal separators can repeat; their segment positions are stable within a locale.
+          // localized literal separators can repeat; their segment positions are stable within a locale.
           key={`${segment.type}-${segmentIndex}`}
           onBeforeInput={(event) => {
             if (
@@ -2041,7 +2044,7 @@ DatePicker.Calendar = function DatePickerCalendar({
   const focusedMonthKey = `${pickerApi.focusedValue.year}-${pickerApi.focusedValue.month}`
   const visibleRangeStartKey = pickerApi.visibleRange.start.toString()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the month signature and count are the complete reset key; the Zag facade and helper are recreated on every render.
+  // the month signature and count are the complete reset key; the Zag facade and helper are recreated on every render.
   useEffect(() => {
     if (selectionMode !== "single") {
       return
@@ -2050,7 +2053,7 @@ DatePicker.Calendar = function DatePickerCalendar({
     setPanelMonths(createPanelMonths())
   }, [numOfMonths, selectionMode, visibleRangeStartKey])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the accepted value or panel count changes, not when Zag recreates its methods.
+  // reset only when the accepted value or panel count changes, not when Zag recreates its methods.
   useEffect(() => {
     if (
       previousAcceptedValue.current === acceptedValueKey &&
@@ -2066,7 +2069,7 @@ DatePicker.Calendar = function DatePickerCalendar({
     pickerApi.setView("day")
   }, [acceptedValueKey, numOfMonths])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focusedMonthKey tracks the selected month without depending on unstable DateValue methods.
+  // focusedMonthKey tracks the selected month without depending on unstable DateValue methods.
   useEffect(() => {
     const returnedToDay =
       previousView.current !== "day" && pickerApi.view === "day"
@@ -2547,10 +2550,10 @@ DatePicker.TimeControl = function DatePickerTimeControl({
     return null
   }
 
-  const visibleParts: Array<{
+  const visibleParts: {
     label: string
     part: DatePickerDraftTimePart
-  }> = [
+  }[] = [
     { label: messages.datePicker.segments.hour, part: "hour" },
     ...(granularity === "minute" || granularity === "second"
       ? [
@@ -2584,7 +2587,7 @@ DatePicker.TimeControl = function DatePickerTimeControl({
         : null
 
     return (
-      // biome-ignore lint/a11y/useSemanticElements: this labelled control group has no native fieldset layout; its children are individually labelled inputs.
+      // this labelled control group has no native fieldset layout; its children are individually labelled inputs.
       <div
         aria-label={accessibleLabel}
         className={styles.timeGroup()}
@@ -2595,7 +2598,7 @@ DatePicker.TimeControl = function DatePickerTimeControl({
           {accessibleLabel}
         </span>
         <div className={styles.timeFields()}>
-          {/* biome-ignore lint/complexity/noExcessiveCognitiveComplexity: each time part keeps bounded typing and keyboard adjustment together. */}
+          {/* each time part keeps bounded typing and keyboard adjustment together. */}
           {visibleParts.map(({ label, part }, partIndex) => {
             const hourMaximum = hourCycle === 12 ? 12 : 23
             const max = part === "hour" ? hourMaximum : 59
@@ -2651,26 +2654,31 @@ DatePicker.TimeControl = function DatePickerTimeControl({
                       const current = timeParts[part]
                       let next: number
                       switch (event.key) {
-                        case "ArrowUp":
+                        case "ArrowUp": {
                           next =
                             current == null || current >= max
                               ? min
                               : current + 1
                           break
-                        case "ArrowDown":
+                        }
+                        case "ArrowDown": {
                           next =
                             current == null || current <= min
                               ? max
                               : current - 1
                           break
-                        case "Home":
+                        }
+                        case "Home": {
                           next = min
                           break
-                        case "End":
+                        }
+                        case "End": {
                           next = max
                           break
-                        default:
+                        }
+                        default: {
                           return
+                        }
                       }
                       event.preventDefault()
                       setDraftTimePart(part, next, index)
@@ -2726,7 +2734,7 @@ DatePicker.TimeControl = function DatePickerTimeControl({
   }
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the frozen public part and ref contract use a div; children remain labelled controls.
+    // the frozen public part and ref contract use a div; children remain labelled controls.
     <div
       {...props}
       aria-label={

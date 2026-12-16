@@ -9,19 +9,13 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the rating-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import { connect, type IntlTranslations, machine } from "@zag-js/rating-group"
+import { connect, machine } from "@zag-js/rating-group"
+import type { IntlTranslations } from "@zag-js/rating-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type CSSProperties,
-  type HTMLAttributes,
-  type ReactNode,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react"
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import {
   isSilentChoiceReset,
   runSilentChoiceReset,

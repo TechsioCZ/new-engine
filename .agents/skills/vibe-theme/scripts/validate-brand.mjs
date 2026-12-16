@@ -21,7 +21,7 @@ if (!path) {
   console.error("usage: validate-brand.mjs <brand.json>")
   process.exit(1)
 }
-const result = validateBrand(JSON.parse(readFileSync(resolve(path), "utf8")))
+const result = validateBrand(JSON.parse(readFileSync(resolve(path), "utf-8")))
 for (const warning of result.warnings) {
   console.warn(`  ⚠ ${warning}`)
 }

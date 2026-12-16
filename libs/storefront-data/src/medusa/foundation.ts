@@ -55,7 +55,8 @@ import type { RegionQueryKeys } from "../regions/types"
 import type { MedusaProductReviewListInput } from "../reviews/medusa-service"
 import { createProductReviewQueryKeys } from "../reviews/query-keys"
 import type { ProductReviewQueryKeys } from "../reviews/types"
-import { type CacheConfig, createCacheConfig } from "../shared/cache-config"
+import { createCacheConfig } from "../shared/cache-config"
+import type { CacheConfig } from "../shared/cache-config"
 import type { QueryNamespace } from "../shared/query-keys"
 
 export type MedusaStorefrontQueryKeys = {

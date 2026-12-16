@@ -1,4 +1,6 @@
 import type { HttpTypes } from "@medusajs/types"
+import { vi, describe, expect, it } from "vitest"
+
 import {
   createMedusaAuthService,
   MedusaRegistrationSignInError,
@@ -32,11 +34,9 @@ function createSdkMock(overrides?: {
     client: {
       fetch:
         overrides?.fetchCustomer ??
-        vi
-          .fn()
-          .mockResolvedValue({
-            customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
-          }),
+        vi.fn().mockResolvedValue({
+          customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
+        }),
     },
     auth: {
       register: vi.fn().mockResolvedValue("token_1"),
@@ -46,25 +46,23 @@ function createSdkMock(overrides?: {
     },
     store: {
       customer: {
-        retrieve: vi
-          .fn()
-          .mockResolvedValue({ customer: { id: "cus_1" } as HttpTypes.StoreCustomer }),
+        retrieve: vi.fn().mockResolvedValue({
+          customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
+        }),
         create:
           overrides?.createCustomer ??
-          vi
-            .fn()
-            .mockResolvedValue({
-              customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
-            }),
-        update: vi
-          .fn()
-          .mockResolvedValue({ customer: { id: "cus_1" } as HttpTypes.StoreCustomer }),
+          vi.fn().mockResolvedValue({
+            customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
+          }),
+        update: vi.fn().mockResolvedValue({
+          customer: { id: "cus_1" } as HttpTypes.StoreCustomer,
+        }),
       },
     },
   }
 }
 
-describe("createMedusaAuthService", () => {
+describe(createMedusaAuthService, () => {
   it("forwards AbortSignal in getCustomer and sorts addresses by creation time", async () => {
     const sdk = createSdkMock({
       fetchCustomer: vi.fn().mockResolvedValue({
@@ -114,9 +112,9 @@ describe("createMedusaAuthService", () => {
       })
     ).resolves.toBe("session_token")
 
-    expect(sdk.auth.register).toHaveBeenCalledTimes(1)
-    expect(sdk.auth.login).toHaveBeenCalledTimes(1)
-    expect(sdk.store.customer.create).toHaveBeenCalledTimes(1)
+    expect(sdk.auth.register).toHaveBeenCalledOnce()
+    expect(sdk.auth.login).toHaveBeenCalledOnce()
+    expect(sdk.store.customer.create).toHaveBeenCalledOnce()
     expect(sdk.auth.refresh).toHaveBeenCalledWith({
       Authorization: "Bearer login_token",
     })
@@ -133,7 +131,9 @@ describe("createMedusaAuthService", () => {
 
   it("cleans up and rejects when register requires multi-step auth", async () => {
     const sdk = createSdkMock()
-    sdk.auth.register.mockResolvedValue({ location: "https://idp.example.test" })
+    sdk.auth.register.mockResolvedValue({
+      location: "https://idp.example.test",
+    })
     const service = createMedusaAuthService(sdk as never)
 
     await expect(
@@ -146,7 +146,7 @@ describe("createMedusaAuthService", () => {
     expect(sdk.auth.login).not.toHaveBeenCalled()
     expect(sdk.store.customer.create).not.toHaveBeenCalled()
     expect(sdk.auth.refresh).not.toHaveBeenCalled()
-    expect(sdk.auth.logout).toHaveBeenCalledTimes(1)
+    expect(sdk.auth.logout).toHaveBeenCalledOnce()
   })
 
   it("cleans up and rejects when register login requires multi-step auth", async () => {
@@ -163,7 +163,7 @@ describe("createMedusaAuthService", () => {
 
     expect(sdk.store.customer.create).not.toHaveBeenCalled()
     expect(sdk.auth.refresh).not.toHaveBeenCalled()
-    expect(sdk.auth.logout).toHaveBeenCalledTimes(1)
+    expect(sdk.auth.logout).toHaveBeenCalledOnce()
   })
 
   it("logs logout errors by default and rethrows logout failures", async () => {
@@ -233,7 +233,7 @@ describe("createMedusaAuthService", () => {
       cleanupLogoutError,
       "register-cleanup"
     )
-    expect(sdk.auth.logout).toHaveBeenCalledTimes(1)
+    expect(sdk.auth.logout).toHaveBeenCalledOnce()
   })
 
   it("does not report benign auth errors during register cleanup logout", async () => {
@@ -255,7 +255,7 @@ describe("createMedusaAuthService", () => {
 
     expect(onLogoutError).not.toHaveBeenCalled()
     expect(warnSpy).not.toHaveBeenCalled()
-    expect(sdk.auth.logout).toHaveBeenCalledTimes(1)
+    expect(sdk.auth.logout).toHaveBeenCalledOnce()
   })
 
   it("surfaces refresh failures after customer creation as sign-in errors", async () => {
@@ -270,9 +270,7 @@ describe("createMedusaAuthService", () => {
       password: "secret123",
     })
 
-    await expect(
-      registration
-    ).rejects.toEqual(
+    await expect(registration).rejects.toEqual(
       expect.objectContaining({
         name: "MedusaRegistrationSignInError",
         code: "registration_sign_in_failed",
@@ -284,7 +282,7 @@ describe("createMedusaAuthService", () => {
     await expect(registration).rejects.toBeInstanceOf(
       MedusaRegistrationSignInError
     )
-    expect(sdk.store.customer.create).toHaveBeenCalledTimes(1)
-    expect(sdk.auth.logout).toHaveBeenCalledTimes(1)
+    expect(sdk.store.customer.create).toHaveBeenCalledOnce()
+    expect(sdk.auth.logout).toHaveBeenCalledOnce()
   })
 })

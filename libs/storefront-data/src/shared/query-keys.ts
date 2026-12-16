@@ -87,7 +87,7 @@ export function normalizeQueryKeyParams<
     )
   }
   const visited = new WeakSet<object>()
-  const omitKeys = new Set(options?.omitKeys ?? [])
+  const omitKeys = new Set(options?.omitKeys)
   const normalized = walkValue(params, visited, {
     omitKeys,
     stripUndefined: true,

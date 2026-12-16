@@ -1,8 +1,10 @@
 import type { HttpTypes } from "@medusajs/types"
-import {
-  createMedusaProductService,
-  type MedusaProductDetailInput,
-  type MedusaProductListInput,
+import { vi, describe, expect, it } from "vitest"
+
+import { createMedusaProductService } from "../src/products/medusa-service"
+import type {
+  MedusaProductDetailInput,
+  MedusaProductListInput,
 } from "../src/products/medusa-service"
 
 type SdkLike = {
@@ -33,7 +35,7 @@ function createSdkMock(
   }
 }
 
-describe("createMedusaProductService", () => {
+describe(createMedusaProductService, () => {
   it("applies default list fields, lowercases country code, and forwards signal", async () => {
     const sdk = createSdkMock({
       products: [createProduct("prod_1")],

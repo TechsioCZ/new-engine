@@ -19,7 +19,7 @@ function header(code) {
 
 export function transformMarkdown(fileName, text) {
   const notes = []
-  const out = text.replace(FENCE, (_block, lang, code) => {
+  const out = text.replaceAll(FENCE, (_block, lang, code) => {
     const prefix = header(code)
     const { text: next, notes: blockNotes } = transformSource(
       `${fileName}.${lang === "ts" ? "ts" : "tsx"}`,

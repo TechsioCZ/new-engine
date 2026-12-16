@@ -74,7 +74,7 @@ export function createProductLocationAvailabilityQueryOptionsFactory<
           return service.getProductLocationAvailability(detailParams, signal)
         },
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
   }

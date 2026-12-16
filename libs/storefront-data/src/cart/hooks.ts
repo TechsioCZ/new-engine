@@ -5,13 +5,13 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query"
 import { useEffect, useSyncExternalStore } from "react"
+
 import { assertStorefrontAddressValidation } from "../shared/address"
 import {
-  type CacheConfig,
-  type CacheStrategy,
   createCacheConfig,
   getPrefetchCacheOptions,
 } from "../shared/cache-config"
+import type { CacheConfig, CacheStrategy } from "../shared/cache-config"
 import {
   cancelCartCaches,
   invalidateCartCaches,
@@ -24,7 +24,8 @@ import type {
   SuspenseQueryOptions,
 } from "../shared/hook-types"
 import { omitKeys } from "../shared/object-utils"
-import { type PrefetchSkipMode, shouldSkipPrefetch } from "../shared/prefetch"
+import { shouldSkipPrefetch } from "../shared/prefetch"
+import type { PrefetchSkipMode } from "../shared/prefetch"
 import type { QueryNamespace } from "../shared/query-keys"
 import { applyRegion } from "../shared/region"
 import { useRegionContext } from "../shared/region-context"
@@ -448,7 +449,7 @@ export function createCartHooks<
     if (!service.updateCart) {
       throw new Error("updateCart service is not configured")
     }
-    return service.updateCart.call(service, cartId, params)
+    return service.updateCart(cartId, params)
   }
 
   const requireCartId = (inputCartId?: string | null): string => {
@@ -682,7 +683,7 @@ export function createCartHooks<
         }),
       enabled,
       ...resolvedCacheConfig.realtime,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isLoading, isFetching, isSuccess, error } = query
 
@@ -734,7 +735,7 @@ export function createCartHooks<
           signal,
         }),
       ...resolvedCacheConfig.realtime,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const { data, isFetching } = query
 

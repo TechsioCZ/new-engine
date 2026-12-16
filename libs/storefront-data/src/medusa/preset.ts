@@ -1,34 +1,29 @@
 import type Medusa from "@medusajs/js-sdk"
 import type { HttpTypes } from "@medusajs/types"
-import {
-  type AuthHooks,
-  type CreateAuthHooksConfig,
-  createAuthHooks,
-} from "../auth/hooks"
-import {
-  createMedusaAuthService,
-  type MedusaAuthCredentials,
-  type MedusaAuthServiceConfig,
-  type MedusaConfirmCustomerAccountDeactivationInput,
-  type MedusaDeactivateCustomerAccountResult,
-  type MedusaRegisterData,
-  type MedusaRequestCustomerAccountDeactivationResult,
-  type MedusaUpdateCustomerData,
+
+import { createAuthHooks } from "../auth/hooks"
+import type { AuthHooks, CreateAuthHooksConfig } from "../auth/hooks"
+import { createMedusaAuthService } from "../auth/medusa-service"
+import type {
+  MedusaAuthCredentials,
+  MedusaAuthServiceConfig,
+  MedusaConfirmCustomerAccountDeactivationInput,
+  MedusaDeactivateCustomerAccountResult,
+  MedusaRegisterData,
+  MedusaRequestCustomerAccountDeactivationResult,
+  MedusaUpdateCustomerData,
 } from "../auth/medusa-service"
 import type { AuthQueryKeys, AuthService } from "../auth/types"
-import {
-  type CartHooks,
-  type CreateCartHooksConfig,
-  createCartHooks,
-} from "../cart/hooks"
-import {
-  createMedusaCartService,
-  type MedusaCartAddItemParams,
-  type MedusaCartCreateParams,
-  type MedusaCartServiceConfig,
-  type MedusaCartUpdateItemParams,
-  type MedusaCartUpdateParams,
-  type MedusaCompleteCartResult,
+import { createCartHooks } from "../cart/hooks"
+import type { CartHooks, CreateCartHooksConfig } from "../cart/hooks"
+import { createMedusaCartService } from "../cart/medusa-service"
+import type {
+  MedusaCartAddItemParams,
+  MedusaCartCreateParams,
+  MedusaCartServiceConfig,
+  MedusaCartUpdateItemParams,
+  MedusaCartUpdateParams,
+  MedusaCompleteCartResult,
 } from "../cart/medusa-service"
 import type {
   AddLineItemInputBase,
@@ -37,21 +32,18 @@ import type {
   UpdateCartInputBase,
   UpdateLineItemInputBase,
 } from "../cart/types"
-import {
-  type CatalogHooks,
-  type CreateCatalogHooksConfig,
-  createCatalogHooks,
-} from "../catalog/hooks"
+import { createCatalogHooks } from "../catalog/hooks"
+import type { CatalogHooks, CreateCatalogHooksConfig } from "../catalog/hooks"
 import type {
   createMedusaCatalogService,
   MedusaCatalogListInput,
   MedusaCatalogServiceConfig,
 } from "../catalog/medusa-service"
 import type { CatalogFacets, CatalogQueryKeys } from "../catalog/types"
-import {
-  type CategoryHooks,
-  type CreateCategoryHooksConfig,
-  createCategoryHooks,
+import { createCategoryHooks } from "../categories/hooks"
+import type {
+  CategoryHooks,
+  CreateCategoryHooksConfig,
 } from "../categories/hooks"
 import type {
   createMedusaCategoryService,
@@ -60,20 +52,18 @@ import type {
   MedusaCategoryServiceConfig,
 } from "../categories/medusa-service"
 import type { CategoryQueryKeys } from "../categories/types"
-import {
-  type CheckoutHooks,
-  type CreateCheckoutHooksConfig,
-  createCheckoutHooks,
+import { createCheckoutHooks } from "../checkout/hooks"
+import type {
+  CheckoutHooks,
+  CreateCheckoutHooksConfig,
 } from "../checkout/hooks"
-import {
-  createMedusaCheckoutService,
-  type MedusaCheckoutServiceConfig,
-} from "../checkout/medusa-service"
+import { createMedusaCheckoutService } from "../checkout/medusa-service"
+import type { MedusaCheckoutServiceConfig } from "../checkout/medusa-service"
 import type { CheckoutQueryKeys } from "../checkout/types"
-import {
-  type CollectionHooks,
-  type CreateCollectionHooksConfig,
-  createCollectionHooks,
+import { createCollectionHooks } from "../collections/hooks"
+import type {
+  CollectionHooks,
+  CreateCollectionHooksConfig,
 } from "../collections/hooks"
 import type {
   createMedusaCollectionService,
@@ -82,17 +72,17 @@ import type {
   MedusaCollectionServiceConfig,
 } from "../collections/medusa-service"
 import type { CollectionQueryKeys } from "../collections/types"
-import {
-  type CreateCustomerHooksConfig,
-  type CustomerHooks,
-  createCustomerHooks,
+import { createCustomerHooks } from "../customers/hooks"
+import type {
+  CreateCustomerHooksConfig,
+  CustomerHooks,
 } from "../customers/hooks"
-import {
-  createMedusaCustomerService,
-  type MedusaCustomerAddressCreateInput,
-  type MedusaCustomerAddressUpdateInput,
-  type MedusaCustomerListInput,
-  type MedusaCustomerProfileUpdateInput,
+import { createMedusaCustomerService } from "../customers/medusa-service"
+import type {
+  MedusaCustomerAddressCreateInput,
+  MedusaCustomerAddressUpdateInput,
+  MedusaCustomerListInput,
+  MedusaCustomerProfileUpdateInput,
 } from "../customers/medusa-service"
 import type {
   CustomerAddressCreateInputBase,
@@ -100,11 +90,8 @@ import type {
   CustomerQueryKeys,
   CustomerService,
 } from "../customers/types"
-import {
-  type CreateOrderHooksConfig,
-  createOrderHooks,
-  type OrderHooks,
-} from "../orders/hooks"
+import { createOrderHooks } from "../orders/hooks"
+import type { CreateOrderHooksConfig, OrderHooks } from "../orders/hooks"
 import type {
   MedusaOrderDetailHookInput,
   MedusaOrderDetailInput,
@@ -113,10 +100,10 @@ import type {
   MedusaOrderServiceConfig,
 } from "../orders/medusa-service"
 import type { OrderQueryKeys, OrderService } from "../orders/types"
-import {
-  type CreateProductAttributeHooksConfig,
-  createProductAttributeHooks,
-  type ProductAttributeHooks,
+import { createProductAttributeHooks } from "../product-attributes/hooks"
+import type {
+  CreateProductAttributeHooksConfig,
+  ProductAttributeHooks,
 } from "../product-attributes/hooks"
 import type {
   MedusaProductAttributeServiceConfig,
@@ -127,10 +114,10 @@ import type {
   ProductAttributeQueryKeys,
   ProductAttributeService,
 } from "../product-attributes/types"
-import {
-  type CreateProductListHooksConfig,
-  createProductListHooks,
-  type ProductListHooks,
+import { createProductListHooks } from "../product-lists/hooks"
+import type {
+  CreateProductListHooksConfig,
+  ProductListHooks,
 } from "../product-lists/hooks"
 import type {
   MedusaProductListDetailHookInput,
@@ -147,10 +134,10 @@ import type {
   ProductListQueryKeys,
   ProductListService,
 } from "../product-lists/types"
-import {
-  type CreateProductLocationAvailabilityHooksConfig,
-  createProductLocationAvailabilityHooks,
-  type ProductLocationAvailabilityHooks,
+import { createProductLocationAvailabilityHooks } from "../product-location-availability/hooks"
+import type {
+  CreateProductLocationAvailabilityHooksConfig,
+  ProductLocationAvailabilityHooks,
 } from "../product-location-availability/hooks"
 import type {
   MedusaProductLocationAvailabilityInput,
@@ -161,11 +148,8 @@ import type {
   ProductLocationAvailabilityResponse,
   ProductLocationAvailabilityService,
 } from "../product-location-availability/types"
-import {
-  type CreateProductHooksConfig,
-  createProductHooks,
-  type ProductHooks,
-} from "../products/hooks"
+import { createProductHooks } from "../products/hooks"
+import type { CreateProductHooksConfig, ProductHooks } from "../products/hooks"
 import type {
   createMedusaProductService,
   MedusaProductDetailInput,
@@ -173,21 +157,18 @@ import type {
   MedusaProductServiceConfig,
 } from "../products/medusa-service"
 import type { ProductQueryKeys } from "../products/types"
-import {
-  type CreateRegionHooksConfig,
-  createRegionHooks,
-  type RegionHooks,
-} from "../regions/hooks"
+import { createRegionHooks } from "../regions/hooks"
+import type { CreateRegionHooksConfig, RegionHooks } from "../regions/hooks"
 import type {
   createMedusaRegionService,
   MedusaRegionDetailInput,
   MedusaRegionListInput,
 } from "../regions/medusa-service"
 import type { RegionQueryKeys } from "../regions/types"
-import {
-  type CreateProductReviewHooksConfig,
-  createProductReviewHooks,
-  type ProductReviewHooks,
+import { createProductReviewHooks } from "../reviews/hooks"
+import type {
+  CreateProductReviewHooksConfig,
+  ProductReviewHooks,
 } from "../reviews/hooks"
 import type {
   MedusaProductReviewListInput,
@@ -203,11 +184,8 @@ import type { ActiveCartQueryKeyMatcher } from "../shared/cart-cache-sync"
 import type { QueryNamespace } from "../shared/query-keys"
 import { createMedusaCartFlow } from "./cart-flow"
 import { createMedusaCheckoutFlow } from "./checkout-flow"
-import {
-  createMedusaStorefrontQueryKeys as createMedusaStorefrontQueryKeysFromFoundation,
-  type MedusaStorefrontQueryKeys as MedusaStorefrontQueryKeysFromFoundation,
-  resolveMedusaStorefrontFoundation,
-} from "./foundation"
+import { resolveMedusaStorefrontFoundation } from "./foundation"
+import type { MedusaStorefrontQueryKeys } from "./foundation"
 import { createMedusaStorefrontServerReadPreset } from "./server-read"
 
 type OmitFactoryConfig<TConfig> = Omit<
@@ -486,10 +464,10 @@ type CreateMedusaStorefrontPresetConfigBase<
   TCollection = HttpTypes.StoreCollection,
   TCartAddressInput = Record<string, unknown>,
   TCartAddressPayload = Record<string, unknown>,
-  TCustomerAddressCreateInput extends
-    CustomerAddressCreateInputBase = MedusaCustomerAddressCreateInput,
-  TCustomerAddressUpdateInput extends
-    CustomerAddressUpdateInputBase = MedusaCustomerAddressUpdateHookInput,
+  TCustomerAddressCreateInput extends CustomerAddressCreateInputBase =
+    MedusaCustomerAddressCreateInput,
+  TCustomerAddressUpdateInput extends CustomerAddressUpdateInputBase =
+    MedusaCustomerAddressUpdateHookInput,
 > = {
   sdk: Medusa
   queryKeyNamespace?: QueryNamespace
@@ -606,10 +584,10 @@ export type CreateMedusaStorefrontPresetConfig<
   TCatalogFacets = CatalogFacets,
   TCartAddressInput = Record<string, unknown>,
   TCartAddressPayload = Record<string, unknown>,
-  TCustomerAddressCreateInput extends
-    CustomerAddressCreateInputBase = MedusaCustomerAddressCreateInput,
-  TCustomerAddressUpdateInput extends
-    CustomerAddressUpdateInputBase = MedusaCustomerAddressUpdateHookInput,
+  TCustomerAddressCreateInput extends CustomerAddressCreateInputBase =
+    MedusaCustomerAddressCreateInput,
+  TCustomerAddressUpdateInput extends CustomerAddressUpdateInputBase =
+    MedusaCustomerAddressUpdateHookInput,
 > = CreateMedusaStorefrontPresetConfigBase<
   TProduct,
   TCategory,
@@ -832,10 +810,9 @@ const createDefaultCatalogFacets = (): CatalogFacets => ({
   },
 })
 
-export const createMedusaStorefrontQueryKeys =
-  createMedusaStorefrontQueryKeysFromFoundation
+export { createMedusaStorefrontQueryKeys } from "./foundation"
 
-export type MedusaStorefrontQueryKeys = MedusaStorefrontQueryKeysFromFoundation
+export type { MedusaStorefrontQueryKeys } from "./foundation"
 
 /**
  * Create a complete Medusa storefront data preset with shared namespace/cache config.
@@ -851,10 +828,10 @@ export function createMedusaStorefrontPreset<
   TCatalogFacets = CatalogFacets,
   TCartAddressInput = Record<string, unknown>,
   TCartAddressPayload = Record<string, unknown>,
-  TCustomerAddressCreateInput extends
-    CustomerAddressCreateInputBase = MedusaCustomerAddressCreateInput,
-  TCustomerAddressUpdateInput extends
-    CustomerAddressUpdateInputBase = MedusaCustomerAddressUpdateHookInput,
+  TCustomerAddressCreateInput extends CustomerAddressCreateInputBase =
+    MedusaCustomerAddressCreateInput,
+  TCustomerAddressUpdateInput extends CustomerAddressUpdateInputBase =
+    MedusaCustomerAddressUpdateHookInput,
 >(
   config: CreateMedusaStorefrontPresetConfig<
     TProduct,
@@ -1044,10 +1021,10 @@ export function createMedusaStorefrontPreset<
     ...(input.metadata ? { metadata: input.metadata } : {}),
   })
 
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: flat declarative hook assembly; each domain adds one independent object property.
+  // flat declarative hook assembly; each domain adds one independent object property.
   const createHooks = () => ({
     auth: createAuthHooks({
-      ...(authHookOverrides ?? {}),
+      ...authHookOverrides,
       service: services.auth,
       queryKeys: queryKeys.auth,
       queryKeyNamespace: namespace,
@@ -1068,7 +1045,7 @@ export function createMedusaStorefrontPreset<
       TCartAddressInput,
       TCartAddressPayload
     >({
-      ...(cartHookOverrides ?? {}),
+      ...cartHookOverrides,
       service: services.cart,
       queryKeys: queryKeys.cart,
       buildAddParams:
@@ -1077,7 +1054,7 @@ export function createMedusaStorefrontPreset<
       cacheConfig: resolvedCacheConfig,
     }),
     checkout: createCheckoutHooks({
-      ...(checkoutHookOverrides ?? {}),
+      ...checkoutHookOverrides,
       isActiveCartQueryKey: resolvedCheckoutActiveCartQueryKey,
       service: services.checkout,
       queryKeys: queryKeys.checkout,
@@ -1092,7 +1069,7 @@ export function createMedusaStorefrontPreset<
       MedusaProductDetailInput,
       MedusaProductDetailInput
     >({
-      ...(config.products?.hooks ?? {}),
+      ...config.products?.hooks,
       service: services.products,
       queryKeys: queryKeys.products,
       queryKeyNamespace: namespace,
@@ -1109,7 +1086,7 @@ export function createMedusaStorefrontPreset<
       MedusaProductListListKeyInput,
       MedusaProductListDetailKeyInput
     >({
-      ...(config.productLists?.hooks ?? {}),
+      ...config.productLists?.hooks,
       service: services.productLists,
       queryKeys: queryKeys.productLists,
       queryKeyNamespace: namespace,
@@ -1119,14 +1096,14 @@ export function createMedusaStorefrontPreset<
       isActiveCartQueryKey: resolvedCheckoutActiveCartQueryKey,
     }),
     productAttributes: createProductAttributeHooks({
-      ...(config.productAttributes?.hooks ?? {}),
+      ...config.productAttributes?.hooks,
       service: services.productAttributes,
       queryKeys: queryKeys.productAttributes,
       queryKeyNamespace: namespace,
       cacheConfig: resolvedCacheConfig,
     }),
     productLocationAvailability: createProductLocationAvailabilityHooks({
-      ...(config.productLocationAvailability?.hooks ?? {}),
+      ...config.productLocationAvailability?.hooks,
       service: services.productLocationAvailability,
       queryKeys: queryKeys.productLocationAvailability,
       queryKeyNamespace: namespace,
@@ -1137,7 +1114,7 @@ export function createMedusaStorefrontPreset<
       MedusaProductReviewListInput,
       MedusaProductReviewListInput
     >({
-      ...(config.reviews?.hooks ?? {}),
+      ...config.reviews?.hooks,
       service: services.reviews,
       queryKeys: queryKeys.reviews,
       queryKeyNamespace: namespace,
@@ -1150,7 +1127,7 @@ export function createMedusaStorefrontPreset<
       MedusaOrderDetailHookInput,
       MedusaOrderDetailInput
     >({
-      ...(config.orders?.hooks ?? {}),
+      ...config.orders?.hooks,
       service: services.orders,
       queryKeys: queryKeys.orders,
       queryKeyNamespace: namespace,
@@ -1168,7 +1145,7 @@ export function createMedusaStorefrontPreset<
       MedusaCustomerProfileUpdateInput,
       MedusaCustomerProfileUpdateInput
     >({
-      ...(customerHookOverrides ?? {}),
+      ...customerHookOverrides,
       service: services.customers,
       queryKeys: queryKeys.customers,
       authQueryKeys: customerHookOverrides?.authQueryKeys ?? queryKeys.auth,
@@ -1176,28 +1153,28 @@ export function createMedusaStorefrontPreset<
       cacheConfig: resolvedCacheConfig,
     }),
     regions: createRegionHooks({
-      ...(config.regions?.hooks ?? {}),
+      ...config.regions?.hooks,
       service: services.regions,
       queryKeys: queryKeys.regions,
       queryKeyNamespace: namespace,
       cacheConfig: resolvedCacheConfig,
     }),
     categories: createCategoryHooks({
-      ...(config.categories?.hooks ?? {}),
+      ...config.categories?.hooks,
       service: services.categories,
       queryKeys: queryKeys.categories,
       queryKeyNamespace: namespace,
       cacheConfig: resolvedCacheConfig,
     }),
     collections: createCollectionHooks({
-      ...(config.collections?.hooks ?? {}),
+      ...config.collections?.hooks,
       service: services.collections,
       queryKeys: queryKeys.collections,
       queryKeyNamespace: namespace,
       cacheConfig: resolvedCacheConfig,
     }),
     catalog: createCatalogHooks({
-      ...(config.catalog?.hooks ?? {}),
+      ...config.catalog?.hooks,
       service: services.catalog,
       queryKeys: queryKeys.catalog,
       fallbackFacets: fallbackCatalogFacets,

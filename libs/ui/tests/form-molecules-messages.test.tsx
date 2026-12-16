@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 import { CalendarDate } from "@internationalized/date"
-import { act, type ReactNode } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"
 import { CascadeSelect } from "../src/molecules/cascade-select"
 import { ColorSelect } from "../src/molecules/color-select"

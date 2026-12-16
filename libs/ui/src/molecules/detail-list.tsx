@@ -10,6 +10,7 @@
  * the detail-list-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { HTMLAttributes, ReactNode, Ref } from "react"
+
 import { tv } from "../utils"
 
 const detailListVariants = tv({

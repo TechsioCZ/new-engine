@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"
 import { AudioPlayer } from "../src/molecules/audio-player"
 import { Player } from "../src/molecules/player"

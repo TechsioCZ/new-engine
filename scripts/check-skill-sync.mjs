@@ -10,16 +10,19 @@
 //   - the component `@componentVersion` must equal that `component_version`      (the 1:1 tie)
 //   - the changelog story must contain a `### <Component> vX.Y.Z` entry for that version
 //   - if the component's code changed vs the merge-base but the version did not, fail
+//     (both sides go through the repo oxfmt config first, so formatting-only changes don't count)
 //
 // Reads staged content from the git index, so it validates exactly what is being committed.
 
 import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync } from "node:fs"
 import { posix } from "node:path"
+
 import {
   AUTHORED_SKILLS,
   toPortableSkill,
 } from "../libs/ui/agent-plugin/scripts/lib/skill-frontmatter.mjs"
+import { codeChanged } from "./skill-sync-diff.mjs"
 
 const SKILLS_DIR = "libs/ui/skills"
 // The plugin bundle is generated from SKILLS_DIR by sync-skills.mjs. It is committed, so a stale
@@ -38,12 +41,11 @@ const COMPONENT_TAG_RE = /@component\s+([A-Za-z0-9]+)/
 // `component_version` lives under `metadata:` (indented); a legacy top-level key still matches.
 const SKILL_VERSION_RE =
   /^\s*component_version:\s*["']?v?(\d+\.\d+\.\d+)["']?\s*$/m
-const META_TAG_RE = /@componentVersion|@skill\b|@component\b/
 
 const git = (args) => {
   try {
     return execFileSync("git", args, {
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
   } catch {
@@ -94,16 +96,10 @@ const pascalFromFile = (file) =>
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
     .join("")
 
-// Drop the metadata tag lines so a pure version/skill bump is not itself seen as a code change.
-const stripMeta = (src) =>
-  src
-    .split("\n")
-    .filter((l) => !META_TAG_RE.test(l))
-    .join("\n")
-
 // Include deletions (D): removing a component's SKILL.md, its generated bundle copy, or the
 // changelog must still pull the component into the check set so the missing-artifact checks fire —
 // otherwise the commit passes while the component points at a now-missing sync artifact.
+
 const staged = git(["diff", "--cached", "--name-only", "--diff-filter=ACMRD"])
   .split("\n")
   .filter(Boolean)
@@ -212,7 +208,7 @@ for (const file of toCheck) {
   const componentName = src.match(COMPONENT_TAG_RE)?.[1] || pascalFromFile(file)
   const changelog = readStaged(CHANGELOG)
   const entryRe = new RegExp(
-    `^###\\s+${componentName}\\s+v${version.replace(/\./g, "\\.")}\\s*$`,
+    `^###\\s+${componentName}\\s+v${version.replaceAll(".", "\\.")}\\s*$`,
     "im"
   )
   if (!changelog) {
@@ -233,7 +229,7 @@ for (const file of toCheck) {
       baseSrc &&
       baseV &&
       baseV === version &&
-      stripMeta(baseSrc) !== stripMeta(src)
+      (await codeChanged(file, baseSrc, src))
     ) {
       errors.push(
         `${label}: code changed but @componentVersion is still v${version} — bump it (and its skill + changelog).`

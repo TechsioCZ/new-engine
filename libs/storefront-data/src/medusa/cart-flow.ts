@@ -1,6 +1,7 @@
 import type { HttpTypes } from "@medusajs/types"
 import type { QueryClient } from "@tanstack/react-query"
 import { useQueryClient } from "@tanstack/react-query"
+
 import type { MedusaCompleteCartResult } from "../cart/medusa-service"
 import type {
   AddLineItemInputBase,
@@ -12,11 +13,11 @@ import type {
   UseSuspenseCartResult,
 } from "../cart/types"
 import {
-  type ActiveCartQueryKeyMatcher,
   createDefaultActiveCartQueryMatcher,
   invalidateCartCaches,
   syncCartCaches,
 } from "../shared/cart-cache-sync"
+import type { ActiveCartQueryKeyMatcher } from "../shared/cart-cache-sync"
 import { toErrorWithCode } from "../shared/error-utils"
 import type {
   ReadQueryOptions,
@@ -295,7 +296,7 @@ export function createMedusaCartFlow({
       cartHooks.useCart({
         autoCreate: false,
         autoUpdateRegion: false,
-        ...(input ?? {}),
+        ...input,
       })
 
     return {
@@ -315,7 +316,7 @@ export function createMedusaCartFlow({
     const { cart, itemCount, isEmpty, hasItems } = cartHooks.useSuspenseCart({
       autoCreate: false,
       autoUpdateRegion: false,
-      ...(input ?? {}),
+      ...input,
     })
 
     return {
@@ -356,9 +357,11 @@ export function createMedusaCartFlow({
   const getCompletedCartIdFromContext = (
     context: unknown
   ): string | null | undefined => {
-    if (
-      !(context && typeof context === "object" && "completedCartId" in context)
-    ) {
+    if (!(
+      context &&
+      typeof context === "object" &&
+      "completedCartId" in context
+    )) {
       return
     }
     const completedCartId = (context as { completedCartId?: unknown })

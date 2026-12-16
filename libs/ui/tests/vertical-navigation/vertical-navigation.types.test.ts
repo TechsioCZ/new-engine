@@ -1,15 +1,15 @@
-import { type ComponentProps, createElement } from "react"
-import { expectTypeOf, it } from "vitest"
-import {
-  VerticalNavigation,
-  type VerticalNavigationLinkProps,
-} from "../../src/molecules/vertical-navigation"
+import { createElement } from "react"
+import type { ComponentProps } from "react"
+import { expectTypeOf, test } from "vitest"
+
+import { VerticalNavigation } from "../../src/molecules/vertical-navigation"
+import type { VerticalNavigationLinkProps } from "../../src/molecules/vertical-navigation"
 
 function RouterLink({ to, ...props }: ComponentProps<"a"> & { to: string }) {
   return createElement("a", { ...props, href: to })
 }
 
-it("preserves required router-link props without exposing button styling", () => {
+test("preserves required router-link props without exposing button styling", () => {
   expectTypeOf<VerticalNavigationLinkProps<typeof RouterLink>>().toExtend<{
     to: string
   }>()

@@ -28,6 +28,7 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+
 import { a11yBrand, calibrationIds } from "../.storybook/a11y-policy.mjs"
 import { visualStories } from "../test/visual-completion.mjs"
 
@@ -49,6 +50,14 @@ const KEY_SEPARATOR = "\u0000"
  * @param {string[]} values
  * @returns {string}
  */
+/** Code-unit order, independent of the runtime locale. */
+function compareCodeUnits(a, b) {
+  if (a < b) {
+    return -1
+  }
+  return a > b ? 1 : 0
+}
+
 function examples(values) {
   const shown = values.slice(0, EXAMPLE_COUNT).join(", ")
   return values.length > EXAMPLE_COUNT ? `${shown}, ...` : shown
@@ -90,7 +99,7 @@ function requireArg(argv, name) {
 
 /** @param {string} file */
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"))
+  return JSON.parse(fs.readFileSync(file, "utf-8"))
 }
 
 /**
@@ -187,9 +196,8 @@ async function changedSuites(indexFile, changedFiles) {
   if (!changedFiles) {
     throw new Error("A narrowed scan needs --changed-files")
   }
-  const { affectedStoriesFromDisk, readPathList } = await import(
-    "./visual-affected-stories.mjs"
-  )
+  const { affectedStoriesFromDisk, readPathList } =
+    await import("./visual-affected-stories.mjs")
   const selection = affectedStoriesFromDisk({
     repoRoot: path.resolve(import.meta.dirname, "../../.."),
     changedFiles: readPathList(changedFiles),
@@ -259,7 +267,7 @@ function partitionSuites(selected, suites, total) {
     if (bySize !== 0) {
       return bySize
     }
-    return a < b ? -1 : a > b ? 1 : 0
+    return compareCodeUnits(a, b)
   })
   for (const name of ordered) {
     let target = buckets[0]
@@ -271,9 +279,7 @@ function partitionSuites(selected, suites, total) {
     target.names.push(name)
     target.stories += sizeOf(name)
   }
-  return buckets.map((bucket) =>
-    bucket.names.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-  )
+  return buckets.map((bucket) => bucket.names.sort(compareCodeUnits))
 }
 
 /** A full scan must still cover every story the screenshot matrix owns.
@@ -313,9 +319,11 @@ async function planShard(argv) {
   const allSuites = suiteStories(index)
   const themedIndex = {
     ...index,
-    entries: Object.fromEntries(Object.entries(index.entries ?? index).filter(
-      ([, entry]) => belongsToTheme(entry, theme)
-    )),
+    entries: Object.fromEntries(
+      Object.entries(index.entries ?? index).filter(([, entry]) =>
+        belongsToTheme(entry, theme)
+      )
+    ),
   }
   const suites = suiteStories(themedIndex)
   if (suites.size === 0) {
@@ -382,7 +390,7 @@ function parseJsonLine(line) {
  */
 function readJestResults(file) {
   const lines = fs
-    .readFileSync(file, "utf8")
+    .readFileSync(file, "utf-8")
     .split(NEWLINE)
     .filter((line) => line.trim().length > 0)
   for (const line of [...lines].reverse()) {
@@ -479,11 +487,15 @@ function assertScanEvidence(directory, planned) {
   const file = path.join(directory, "report.ndjson")
   const expected = new Set(planned.filter((id) => !calibrationIds.includes(id)))
   const seen = new Set()
-  const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n") : []
+  const lines = fs.existsSync(file)
+    ? fs.readFileSync(file, "utf-8").split("\n")
+    : []
   for (const line of lines.filter(Boolean)) {
     const entry = JSON.parse(line)
     if (!expected.has(entry.storyId) || seen.has(entry.storyId)) {
-      throw new Error(`Unexpected or repeated accessibility scan: ${entry.storyId}`)
+      throw new Error(
+        `Unexpected or repeated accessibility scan: ${entry.storyId}`
+      )
     }
     if (!Array.isArray(entry.results?.violations)) {
       throw new Error(`Accessibility scan has no results: ${entry.storyId}`)
@@ -492,7 +504,9 @@ function assertScanEvidence(directory, planned) {
   }
   const missing = [...expected].filter((id) => !seen.has(id))
   if (missing.length) {
-    throw new Error(`No accessibility scan recorded for ${missing.length} planned stories: ${examples(missing)}`)
+    throw new Error(
+      `No accessibility scan recorded for ${missing.length} planned stories: ${examples(missing)}`
+    )
   }
 }
 
@@ -593,7 +607,7 @@ function calibrationEntries(dir) {
     return []
   }
   return fs
-    .readFileSync(file, "utf8")
+    .readFileSync(file, "utf-8")
     .split(NEWLINE)
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line))
@@ -676,7 +690,7 @@ function assertShardsRanTheirPlan(expected, byIndex) {
       )
     }
     const plannedIds = new Set(planned)
-    const scanned = new Set(shard.scanned.storyIds ?? [])
+    const scanned = new Set(shard.scanned.storyIds)
     const missing = planned.filter((id) => !scanned.has(id))
     if (missing.length > 0) {
       throw new Error(
@@ -777,7 +791,9 @@ function declaredMatrix(plan) {
   for (const theme of themes) {
     const count = counts[theme]
     if (!(Number.isInteger(count) && count > 0)) {
-      throw new Error(`Theme ${theme} declares an invalid shard count: ${count}`)
+      throw new Error(
+        `Theme ${theme} declares an invalid shard count: ${count}`
+      )
     }
     shards.set(theme, count)
   }

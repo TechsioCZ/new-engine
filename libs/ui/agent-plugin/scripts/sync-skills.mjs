@@ -27,7 +27,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+
 import {
   AUTHORED_SKILLS,
   BUNDLED_RESOURCES,
@@ -36,7 +36,7 @@ import {
   toPortableSkill,
 } from "./lib/skill-frontmatter.mjs"
 
-const pluginDir = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const pluginDir = resolve(import.meta.dirname, "..")
 const srcDir = resolve(pluginDir, "../skills") // libs/ui/skills
 const destDir = resolve(pluginDir, "skills")
 const check = process.argv.includes("--check")
@@ -58,15 +58,15 @@ const listFiles = (dir) =>
 const PATH_SEPARATOR = /[\\/]/
 
 // A Windows checkout with core.autocrlf turns LF into CRLF; that is not drift.
-const LF = (text) => text.replace(/\r\n/g, "\n")
-const sameText = (a, b) => LF(a.toString("utf8")) === LF(b.toString("utf8"))
+const LF = (text) => text.replaceAll("\r\n", "\n")
+const sameText = (a, b) => LF(a.toString("utf-8")) === LF(b.toString("utf-8"))
 
 const expectedContent = (file) => {
   const raw = readFileSync(file)
   // Only a skill's top-level SKILL.md is rewritten; nested files ship verbatim.
   return relative(srcDir, file).split(PATH_SEPARATOR).length === 2 &&
     file.endsWith("SKILL.md")
-    ? Buffer.from(toPortableSkill(raw.toString("utf8")))
+    ? Buffer.from(toPortableSkill(raw.toString("utf-8")))
     : raw
 }
 
@@ -80,7 +80,7 @@ for (const resource of BUNDLED_RESOURCES) {
   const from = resolve(pluginDir, "..", resource.source)
   const to = resolve(pluginDir, resource.path)
   const expected = Buffer.from(
-    toPortableResource(readFileSync(from, "utf8"), resource.path)
+    toPortableResource(readFileSync(from, "utf-8"), resource.path)
   )
   if (check) {
     if (!(existsSync(to) && sameText(expected, readFileSync(to)))) {
@@ -94,7 +94,7 @@ for (const resource of BUNDLED_RESOURCES) {
 // Never replace authored workflow bodies with deep-skill source bodies.
 for (const name of AUTHORED_SKILLS) {
   const file = join(destDir, name, "SKILL.md")
-  const current = readFileSync(file, "utf8")
+  const current = readFileSync(file, "utf-8")
   const expected = toAuthoredPortableSkill(current, name)
   if (check) {
     if (LF(current) !== LF(expected)) {

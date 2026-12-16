@@ -7,25 +7,27 @@
  */
 "use client"
 
-import {
-  type Props as CollapsibleProps,
-  connect,
-  machine,
-} from "@zag-js/collapsible"
+import { connect, machine } from "@zag-js/collapsible"
+import type { Props as CollapsibleProps } from "@zag-js/collapsible"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import { type ComponentProps, type ElementType, useContext, useId } from "react"
+import { useContext, useId } from "react"
+import type { ComponentProps, ElementType } from "react"
+
 import { Button } from "../atoms/button"
 import { Icon } from "../atoms/icon"
-import { LinkButton, type LinkButtonProps } from "../atoms/link-button"
+import { LinkButton } from "../atoms/link-button"
+import type { LinkButtonProps } from "../atoms/link-button"
 import {
   useVerticalNavigationBranchContext,
   useVerticalNavigationContext,
-  type VerticalNavigationAppearance,
   VerticalNavigationBranchContext,
   VerticalNavigationContext,
   VerticalNavigationDepthContext,
-  type VerticalNavigationSeverity,
-  type VerticalNavigationSize,
+} from "../internal/molecules/vertical-navigation.context"
+import type {
+  VerticalNavigationAppearance,
+  VerticalNavigationSeverity,
+  VerticalNavigationSize,
 } from "../internal/molecules/vertical-navigation.context"
 import { verticalNavigationStyles } from "../internal/molecules/vertical-navigation.styles"
 import { useUIDefaults } from "../theme/ui-provider"

@@ -5,6 +5,7 @@ import os from "node:os"
 import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+
 import {
   createVisualMatrix,
   shardVisualStories,
@@ -68,10 +69,10 @@ function fixture(t, duration = 4000) {
   const file = path.join(directory, "all.json")
   fs.writeFileSync(file, JSON.stringify(report))
   for (const group of ["desktop", "mobile"]) {
-    const directory = path.join(root, `ui-${group}-shard-1`)
-    fs.mkdirSync(directory)
+    const groupDirectory = path.join(root, `ui-${group}-shard-1`)
+    fs.mkdirSync(groupDirectory)
     fs.writeFileSync(
-      path.join(directory, "all.json"),
+      path.join(groupDirectory, "all.json"),
       JSON.stringify({
         errors: [],
         stats: { duration: 1000, unexpected: 0, flaky: 0 },
@@ -106,7 +107,7 @@ test("costs conserve actual four-worker wall time and keep the slower file obser
   const b = fixture(t, 8000)
   assert.deepEqual(measureFiles([a.root]), {
     "./a.stories.tsx": { cost: 4000, storyCount: 1 },
-    "./b.stories.tsx": { cost: 12000, storyCount: 1 },
+    "./b.stories.tsx": { cost: 12_000, storyCount: 1 },
   })
   const costs = measureFiles([a.root, b.root])
   assert.equal(
@@ -130,11 +131,8 @@ test("the generator CLI emits the file schema consumed by screenshot sharding", 
   const f = fixture(t)
   const result = spawnSync(
     process.execPath,
-    [
-      fileURLToPath(new URL("./visual-shard-costs.mjs", import.meta.url)),
-      f.root,
-    ],
-    { encoding: "utf8" }
+    [fileURLToPath(new URL("visual-shard-costs.mjs", import.meta.url)), f.root],
+    { encoding: "utf-8" }
   )
   assert.equal(result.status, 0, result.stderr)
   const weights = JSON.parse(result.stdout)

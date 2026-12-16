@@ -7,19 +7,22 @@
  * order state, a payment state, an ABRA transfer and a pickup point look —
  * so the orders list, the order detail and the dashboard tell one story.
  */
-import { type ReactNode, useState } from "react"
+import { useState } from "react"
+import type { ReactNode } from "react"
+
 import { Badge } from "../../../src/atoms/badge"
-import { Icon, type IconType } from "../../../src/atoms/icon"
+import { Icon } from "../../../src/atoms/icon"
+import type { IconType } from "../../../src/atoms/icon"
 import { StatusText } from "../../../src/atoms/status-text"
 import { Tooltip } from "../../../src/atoms/tooltip"
 import { AdminShell } from "../shell"
-import {
-  type AbraState,
-  akrosNav,
-  type Carrier,
-  type OrderState,
-  type PaymentMethod,
-  type PaymentState,
+import { akrosNav } from "./data"
+import type {
+  AbraState,
+  Carrier,
+  OrderState,
+  PaymentMethod,
+  PaymentState,
 } from "./data"
 
 type BadgeSeverity =

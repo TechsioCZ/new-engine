@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
-import { act, Profiler, type ReactElement, useId } from "react"
+import { act, Profiler, useId } from "react"
+import type { ReactElement } from "react"
 import { createPortal } from "react-dom"
-import { createRoot, hydrateRoot, type Root } from "react-dom/client"
+import { createRoot, hydrateRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { Tooltip } from "../src/atoms/tooltip"
 import { CascadeSelect } from "../src/molecules/cascade-select"
 import { Combobox } from "../src/molecules/combobox"
@@ -312,7 +315,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   // happy-dom does not implement the Popover API used for the toast portal host.
   if (!HTMLElement.prototype.showPopover) {
-    HTMLElement.prototype.showPopover = () => undefined
+    HTMLElement.prototype.showPopover = () => {}
   }
 })
 
@@ -328,7 +331,7 @@ async function hydrate(element: ReactElement) {
   const container = document.createElement("div")
   container.innerHTML = renderOnServer(element)
   document.body.append(container)
-  const serverLayers = Array.from(container.querySelectorAll(LAYERS))
+  const serverLayers = [...container.querySelectorAll(LAYERS)]
   const recoverableErrors: string[] = []
   const consoleErrors: string[] = []
   clientIds = []

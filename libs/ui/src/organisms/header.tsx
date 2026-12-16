@@ -25,6 +25,7 @@ import {
   useState,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Button } from "../atoms/button"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
@@ -134,10 +135,10 @@ type HeaderContextValue = {
 
 export const HeaderContext = createContext<HeaderContextValue>({
   mobileMenuId: "",
-  setMobileMenuId: () => undefined,
+  setMobileMenuId: () => {},
   isMobileMenuOpen: false,
-  setIsMobileMenuOpen: () => undefined,
-  toggleMobileMenu: () => undefined,
+  setIsMobileMenuOpen: () => {},
+  toggleMobileMenu: () => {},
 })
 
 // === TYPE DEFINITIONS ===

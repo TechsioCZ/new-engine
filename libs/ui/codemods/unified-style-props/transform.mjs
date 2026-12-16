@@ -1,5 +1,7 @@
 import path from "node:path"
+
 import ts from "typescript"
+
 import { ruleFor, THEME_TO_APPEARANCE } from "./rules.mjs"
 
 const PACKAGE_MODULE =
@@ -29,17 +31,15 @@ function isKitModule(specifier, fileName, kitSources) {
 function uiImports(sourceFile, kitSources) {
   const names = new Map()
   for (const statement of sourceFile.statements) {
-    if (
-      !(
-        ts.isImportDeclaration(statement) &&
-        ts.isStringLiteral(statement.moduleSpecifier) &&
-        isKitModule(
-          statement.moduleSpecifier.text,
-          sourceFile.fileName,
-          kitSources
-        )
+    if (!(
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      isKitModule(
+        statement.moduleSpecifier.text,
+        sourceFile.fileName,
+        kitSources
       )
-    ) {
+    )) {
       continue
     }
     const bindings = statement.importClause?.namedBindings
@@ -143,7 +143,7 @@ function mapValues(node, rule, edits, sourceFile) {
 }
 
 function reviewNote(notes, where, prop, expression, sourceFile, outcome) {
-  const code = expression.getText(sourceFile).replace(/\s+/g, " ")
+  const code = expression.getText(sourceFile).replaceAll(/\s+/g, " ")
   if (outcome.special.length > 0) {
     notes.push(
       `${where}: \`${prop}={${code}}\` can be ${outcome.special.map((v) => `"${v}"`).join(", ")}, which needs separate props — rewrite by hand`
@@ -266,9 +266,9 @@ function migrateEmphasis(property, edits, notes, sourceFile) {
  */
 function transformObject(node, edits, notes, sourceFile, summaryFile) {
   for (const property of node.properties) {
-    if (
-      !(ts.isPropertyAssignment(property) && ts.isIdentifier(property.name))
-    ) {
+    if (!(
+      ts.isPropertyAssignment(property) && ts.isIdentifier(property.name)
+    )) {
       continue
     }
     const key = property.name.text

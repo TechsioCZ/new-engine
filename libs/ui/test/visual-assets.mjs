@@ -43,7 +43,7 @@ async function readBody(harPath, entry) {
     }
     body = Buffer.from(
       content.text,
-      content.encoding === "base64" ? "base64" : "utf8"
+      content.encoding === "base64" ? "base64" : "utf-8"
     )
   }
   if (
@@ -64,7 +64,7 @@ async function readBody(harPath, entry) {
 
 /** @param {string} harPath */
 async function readHar(harPath) {
-  const har = JSON.parse(await readFile(harPath, "utf8"))
+  const har = JSON.parse(await readFile(harPath, "utf-8"))
   /** @type {Map<string, HarEntry>} */
   const entries = new Map()
   for (const entry of /** @type {HarEntry[]} */ (har.log.entries)) {
@@ -206,7 +206,7 @@ export async function installVisualAssets(context, options) {
   /** @param {number} [timeoutMs] */
   async function whenIdle(timeoutMs = 30_000) {
     let timer
-    const deadline = new Promise((_, reject) => {
+    const deadline = new Promise((_resolve, reject) => {
       timer = setTimeout(() => {
         reject(
           new Error(

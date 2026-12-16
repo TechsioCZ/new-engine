@@ -1,5 +1,6 @@
 import { isDASHProvider, isHLSProvider } from "@vidstack/react"
 import Hls from "hls.js"
+
 import type { PlayerProps } from "../../src/molecules/player"
 
 /** Bundle the real streaming engines locally instead of using the SDK CDN. */

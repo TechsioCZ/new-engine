@@ -7,11 +7,12 @@
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
 import type { ReactNode } from "react"
-import {
-  Combobox,
-  type ComboboxItem,
-  type ComboboxItemGroup,
-  type ComboboxProps,
+
+import { Combobox } from "../molecules/combobox"
+import type {
+  ComboboxItem,
+  ComboboxItemGroup,
+  ComboboxProps,
 } from "../molecules/combobox"
 
 export type SearchSuggestionItem<T = unknown> = ComboboxItem<T> & {

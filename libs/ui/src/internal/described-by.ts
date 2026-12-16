@@ -59,7 +59,7 @@ export function useRegisterDescription(
 
 /** Joins a caller's aria-describedby with the registered one. */
 export function joinDescribedBy(
-  ...ids: Array<string | undefined>
+  ...ids: (string | undefined)[]
 ): string | undefined {
   return (
     [...new Set(ids.flatMap((id) => id?.split(ID_SEPARATOR) ?? []))]

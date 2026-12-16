@@ -1,6 +1,7 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Button } from "../src/atoms/button"
 import { Input } from "../src/atoms/input"
 import { LinkButton } from "../src/atoms/link-button"

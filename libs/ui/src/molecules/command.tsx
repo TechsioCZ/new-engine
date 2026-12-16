@@ -8,20 +8,11 @@
  */
 import * as combobox from "@zag-js/combobox"
 import { createFilter } from "@zag-js/i18n-utils"
-import {
-  mergeProps,
-  normalizeProps,
-  type PropTypes,
-  useMachine,
-} from "@zag-js/react"
-import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useId,
-  useMemo,
-  useState,
-} from "react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import type { PropTypes } from "@zag-js/react"
+import { useEffect, useId, useMemo, useState } from "react"
+import type { ComponentProps, ReactNode } from "react"
+
 import { Input } from "../atoms/input"
 import { Label } from "../atoms/label"
 import {

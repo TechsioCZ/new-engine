@@ -44,16 +44,14 @@
   );
 
   /* Placeholder-on-danger (not in Figma) */
-  /* stylelint-disable scss/operator-no-newline-after -- biome wraps long lines */
+  /* stylelint-disable scss/operator-no-newline-after -- the formatter wraps long lines */
   --color-textarea-placeholder-danger: --alpha(
-    var(--color-textarea-border-danger-base) /
-    var(--opacity-placeholder)
+    var(--color-textarea-border-danger-base) / var(--opacity-placeholder)
   );
 
   /* Borderless variant (not in Figma) */
   --color-textarea-bg-borderless: --alpha(
-    var(--color-textarea-bg) /
-    var(--opacity-borderless)
+    var(--color-textarea-bg) / var(--opacity-borderless)
   );
   /* stylelint-enable scss/operator-no-newline-after */
   --color-textarea-bg-borderless-hover: var(--color-textarea-bg);

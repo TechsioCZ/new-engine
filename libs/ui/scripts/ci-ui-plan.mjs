@@ -3,11 +3,14 @@
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
-import { classifyScope, GIT_MAX_BUFFER } from "./visual-affected-stories.mjs"
+
 import costs from "../test/visual-shard-costs.json" with { type: "json" }
+import { classifyScope, GIT_MAX_BUFFER } from "./visual-affected-stories.mjs"
 
 const temporary = process.env.RUNNER_TEMP
-if (!temporary) throw new Error("RUNNER_TEMP is required")
+if (!temporary) {
+  throw new Error("RUNNER_TEMP is required")
+}
 const changedDirectory = path.join(temporary, "ui-changed-files")
 const planDirectory = path.join(temporary, "ui-build-plan")
 fs.mkdirSync(changedDirectory, { recursive: true })
@@ -19,7 +22,7 @@ if (process.env.MODE === "changed" && process.env.BASE_SHA) {
     base = execFileSync(
       "git",
       ["merge-base", process.env.BASE_SHA, process.env.HEAD_SHA],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+      { encoding: "utf-8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim()
   } catch {
     // An unavailable comparison must still run the full regression gate.
@@ -27,15 +30,8 @@ if (process.env.MODE === "changed" && process.env.BASE_SHA) {
   if (base) {
     const changed = execFileSync(
       "git",
-      [
-        "diff",
-        "-z",
-        "--name-only",
-        "--no-renames",
-        base,
-        process.env.HEAD_SHA,
-      ],
-      { maxBuffer: GIT_MAX_BUFFER },
+      ["diff", "-z", "--name-only", "--no-renames", base, process.env.HEAD_SHA],
+      { maxBuffer: GIT_MAX_BUFFER }
     )
     fs.writeFileSync(path.join(changedDirectory, "changed-files.txt"), changed)
     scope = classifyScope(changed.toString().split("\0").filter(Boolean))
@@ -65,11 +61,11 @@ const shards = Object.fromEntries(
   themes.map((theme) => [
     theme,
     scans.filter((scan) => scan.startsWith(`${theme}@`)).length,
-  ]),
+  ])
 )
 fs.writeFileSync(
   path.join(planDirectory, "expected.json"),
-  JSON.stringify(
+  `${JSON.stringify(
     {
       scope,
       components: idle
@@ -86,9 +82,10 @@ fs.writeFileSync(
       },
     },
     null,
-    2,
-  ) + "\n",
+    2
+  )}\n`
 )
-if (process.env.GITHUB_OUTPUT)
+if (process.env.GITHUB_OUTPUT) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`)
+}
 console.log(`UI scope: ${scope}; ${idle ? 0 : bundles} browser bundles`)

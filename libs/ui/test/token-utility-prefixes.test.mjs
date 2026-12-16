@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { runInNewContext } from "node:vm"
+
 import * as utilityPrefixes from "../scripts/token-utility-prefixes.js"
 import {
   findMissingTokens,
@@ -14,7 +15,7 @@ const { SINGLE_PREFIX_NAMESPACES } = utilityPrefixes
 // table and function without adding a test-only production export.
 const definitions = readFileSync(
   new URL("../scripts/validate-token-definitions.js", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 const mapper = definitions.match(
   /const INSET = [\s\S]*?function tokenToUtilityClasses\(tokenName\) \{[\s\S]*?\n\}/

@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 const dragHandleLabel = /^Drag to reorder /
 
@@ -46,9 +47,9 @@ function callbackCalls(page: Page, name: string) {
   }, name)
 }
 
-// biome-ignore lint/correctness/noEmptyPattern: Playwright requires fixture destructuring even when only testInfo is used.
+// Playwright requires fixture destructuring even when only testInfo is used.
 test.beforeEach(({}, testInfo) => {
-  // biome-ignore lint/suspicious/noSkippedTests: Pointer-only drag checks run in the desktop project; touch has separate coverage.
+  // Pointer-only drag checks run in the desktop project; touch has separate coverage.
   test.skip(
     testInfo.project.name !== "desktop",
     "Mouse drags need a mouse pointer; the mobile project emulates touch"

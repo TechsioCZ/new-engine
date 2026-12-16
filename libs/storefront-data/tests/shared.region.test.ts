@@ -1,3 +1,5 @@
+import { describe, expect, it } from "vitest"
+
 import { applyRegion } from "../src/shared/region"
 
 type RegionAwareInput = {
@@ -6,12 +8,12 @@ type RegionAwareInput = {
   country_code?: string
 }
 
-describe("applyRegion", () => {
+describe(applyRegion, () => {
   it("applies context region when input omits region fields", () => {
-    const result = applyRegion(
-      { q: "kretin" } as RegionAwareInput,
-      { region_id: "reg_sk", country_code: "sk" }
-    )
+    const result = applyRegion({ q: "kretin" } as RegionAwareInput, {
+      region_id: "reg_sk",
+      country_code: "sk",
+    })
 
     expect(result).toEqual({
       q: "kretin",

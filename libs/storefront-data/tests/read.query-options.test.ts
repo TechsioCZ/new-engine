@@ -1,4 +1,6 @@
 import { QueryClient } from "@tanstack/react-query"
+import { vi, describe, expect, it } from "vitest"
+
 import { createCollectionQueryOptionsFactory } from "../src/collections/query-options"
 import { createOrderQueryOptionsFactory } from "../src/orders/query-options"
 

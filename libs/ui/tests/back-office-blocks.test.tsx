@@ -1,11 +1,15 @@
 // @vitest-environment happy-dom
-import { act, type ReactNode } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+
 import { csUiMessages } from "../src/messages/ui-messages-cs"
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"
 import { BulkActionBar } from "../src/molecules/bulk-action-bar"
-import { SaveBar, type SaveBarStatus } from "../src/molecules/save-bar"
+import { SaveBar } from "../src/molecules/save-bar"
+import type { SaveBarStatus } from "../src/molecules/save-bar"
 import { SectionCard } from "../src/molecules/section-card"
 import { SidePanel } from "../src/molecules/side-panel"
 import { createToaster, Toaster } from "../src/molecules/toast"
@@ -14,7 +18,7 @@ import { UnsavedChangesDialog } from "../src/molecules/unsaved-changes-dialog"
 beforeAll(() => {
   // happy-dom does not implement the Popover API used for the toast portal host.
   if (!HTMLElement.prototype.showPopover) {
-    HTMLElement.prototype.showPopover = () => undefined
+    HTMLElement.prototype.showPopover = () => {}
   }
 })
 
@@ -53,7 +57,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-describe("SaveBar", () => {
+describe(SaveBar, () => {
   const enabled: Record<SaveBarStatus, boolean> = {
     idle: false,
     ready: true,
@@ -70,9 +74,7 @@ describe("SaveBar", () => {
   it.each(Object.entries(enabled))(
     "enables Save for a savable draft only (%s)",
     (status, savable) => {
-      render(
-        <SaveBar onSave={() => undefined} status={status as SaveBarStatus} />
-      )
+      render(<SaveBar onSave={() => {}} status={status as SaveBarStatus} />)
       const save = document.querySelector<HTMLButtonElement>(
         "[data-save-state] > button"
       )
@@ -87,7 +89,7 @@ describe("SaveBar", () => {
       czech(
         <SaveBar
           onReloadLatest={onReloadLatest}
-          onSave={() => undefined}
+          onSave={() => {}}
           status="conflict"
         />
       )
@@ -101,10 +103,10 @@ describe("SaveBar", () => {
   })
 })
 
-describe("BulkActionBar", () => {
+describe(BulkActionBar, () => {
   it("renders nothing without a selection", () => {
     const { container } = render(
-      <BulkActionBar onClear={() => undefined} selectedCount={0} />
+      <BulkActionBar onClear={() => {}} selectedCount={0} />
     )
     expect(container.childElementCount).toBe(0)
   })
@@ -118,7 +120,7 @@ describe("BulkActionBar", () => {
   })
 })
 
-describe("UnsavedChangesDialog", () => {
+describe(UnsavedChangesDialog, () => {
   it("asks in Czech and answers through the callbacks", () => {
     const onDiscard = vi.fn()
     render(
@@ -126,8 +128,8 @@ describe("UnsavedChangesDialog", () => {
         <UnsavedChangesDialog
           canSave={false}
           onDiscard={onDiscard}
-          onSave={() => undefined}
-          onStay={() => undefined}
+          onSave={() => {}}
+          onStay={() => {}}
           open
         />
       )
@@ -139,7 +141,7 @@ describe("UnsavedChangesDialog", () => {
   })
 })
 
-describe("SidePanel", () => {
+describe(SidePanel, () => {
   it("routes the close button through onCloseRequest", () => {
     const onOpenChange = vi.fn()
     let pending: (() => void) | undefined
@@ -182,7 +184,7 @@ describe("SidePanel", () => {
     })
     render(
       <SidePanel
-        onOpenChange={() => undefined}
+        onOpenChange={() => {}}
         open
         title="Edit"
         widthStorageKey="test:panel-width"
@@ -208,7 +210,7 @@ describe("SidePanel", () => {
 
   it("flattens a SectionCard inside it", () => {
     render(
-      <SidePanel onOpenChange={() => undefined} open title="Edit">
+      <SidePanel onOpenChange={() => {}} open title="Edit">
         <SectionCard title="Billing">Body</SectionCard>
       </SidePanel>
     )
@@ -217,7 +219,7 @@ describe("SidePanel", () => {
   })
 })
 
-describe("Toaster", () => {
+describe(Toaster, () => {
   it("names its region from the catalog", async () => {
     const store = createToaster()
     await act(() => {

@@ -1,5 +1,5 @@
 // @ts-check
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: Storybook's generated Jest test invokes these assertions through postVisit. */
+/** Storybook's generated Jest test invokes these assertions through postVisit. */
 import assert from "node:assert/strict"
 
 /** @import { Page, Locator } from "@playwright/test" */

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
+
 import postcss from "postcss"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import {
   isEffectivelyDisabled,
   subscribeEffectiveDisabled,
@@ -52,12 +54,14 @@ describe("pre-hydration brand script", () => {
   it("preserves a stored brand when the application defaults to Akros", () => {
     expect(executeBrand("n1")).toBe("n1")
   })
+
   it.each([null, "unknown", "base", "neo", "__proto__", "constructor"])(
     "rejects invalid stored brand %s",
     (stored) => {
       expect(executeBrand(stored)).toBe("akros")
     }
   )
+
   it("does not throw when storage is unavailable", () => {
     expect(executeBrand(null, true)).toBe("akros")
   })
@@ -71,6 +75,7 @@ describe("foundation token class merging", () => {
       expect(classes).toContain("font-sans")
     }
   })
+
   it("does not drop popover description size when adding its foreground", () => {
     const classes = tv({
       base: "text-popover-description text-popover-description-fg",
@@ -88,12 +93,14 @@ describe("requested and effective appearance", () => {
       expect(resolveAppearance(brand, "system", "dark")).toBe("light")
     }
   )
+
   it("attaches a CSP nonce to the synchronous bootstrap", () => {
     expect(
       BrandThemeScript({ brands: builtInBrands, nonce: "test-nonce" }).props
         .nonce
     ).toBe("test-nonce")
   })
+
   it("keeps arbitrary outline style and semantic color in separate merge groups", () => {
     const classes = tv({
       base: [
@@ -110,6 +117,7 @@ describe("requested and effective appearance", () => {
 
 describe("shared owner-form reset subscription", () => {
   const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
+
   it("runs after native reset and respects cancellation and cleanup", async () => {
     const form = new EventTarget()
     const input = { form, isConnected: true } as unknown as HTMLInputElement
@@ -132,6 +140,7 @@ describe("shared owner-form reset subscription", () => {
     await nextTask()
     expect(resets).toBe(1)
   })
+
   it.each([true, false])(
     "waits past between-listener microtask checkpoints before checking cancellation (canceled: %s)",
     async (canceled) => {
@@ -140,7 +149,7 @@ describe("shared owner-form reset subscription", () => {
         addEventListener: (_type: string, listener: (event: Event) => void) => {
           listeners.push(listener)
         },
-        removeEventListener: () => undefined,
+        removeEventListener: () => {},
       }
       let resets = 0
       const dispose = subscribeOwnerFormReset(
@@ -186,7 +195,7 @@ describe("owner form reassociation", () => {
   })
   const nextTask = () => vi.runAllTimersAsync()
   function fixture() {
-    let notify: () => void = () => undefined
+    let notify: () => void = () => {}
     const disconnected = { count: 0 }
     class Observer {
       constructor(callback: () => void) {
@@ -203,8 +212,8 @@ describe("owner form reassociation", () => {
       defaultView: { MutationObserver: Observer },
       documentElement: {},
     }) as unknown as Document
-    const first = new EventTarget(),
-      second = new EventTarget()
+    const first = new EventTarget()
+    const second = new EventTarget()
     const input = {
       form: first,
       isConnected: true,
@@ -212,6 +221,7 @@ describe("owner form reassociation", () => {
     } as unknown as HTMLInputElement
     return { doc, first, second, input, mutate: () => notify(), disconnected }
   }
+
   it("follows actual ownership after form/id changes, DOM moves and replacement", async () => {
     const f = fixture()
     const reset = () => {
@@ -250,10 +260,11 @@ describe("owner form reassociation", () => {
     expect(count).toBe(3)
     expect(f.disconnected.count).toBe(1)
   })
+
   it("settles nested suppression on accepted/canceled resets and disposal", async () => {
     const f = fixture()
-    let depth = 0,
-      resets = 0
+    let depth = 0
+    let resets = 0
     const dispose = subscribeOwnerFormReset(
       f.input,
       () => {
@@ -283,6 +294,7 @@ describe("owner form reassociation", () => {
     await nextTask()
     expect([depth, resets]).toEqual([0, 1])
   })
+
   it.each(["reassociate", "disconnect"])(
     "ignores an old owner's deferred reset after %s during dispatch",
     async (mutation) => {
@@ -329,10 +341,11 @@ describe("owner form reassociation", () => {
       dispose()
     }
   )
+
   it("shares ownership observation and releases the final subscriber", () => {
     const f = fixture()
-    const first = subscribeOwnerFormReset(f.input, () => undefined)
-    const second = subscribeOwnerFormReset(f.input, () => undefined)
+    const first = subscribeOwnerFormReset(f.input, () => {})
+    const second = subscribeOwnerFormReset(f.input, () => {})
     first()
     expect(f.disconnected.count).toBe(0)
     second()
@@ -354,18 +367,20 @@ describe("effective fieldset disabling", () => {
       hasAttribute: (name: string) => name === "disabled" && disabled,
       contains: (child: HTMLElement | null): boolean =>
         child === (result as unknown as HTMLElement) ||
-        Array.from(result.children).some((entry) => entry.contains(child)),
+        [...result.children].some((entry) => entry.contains(child)),
     } as unknown as HTMLElement
     if (parent) {
       ;(parent.children as unknown as HTMLElement[]).push(result)
     }
     return result
   }
+
   it("walks past enabled inner fieldsets", () => {
     const outer = node("FIELDSET", null, true)
     const inner = node("FIELDSET", outer)
     expect(isEffectivelyDisabled(node("SPAN", inner))).toBe(true)
   })
+
   it("exempts only the first legend of each disabled ancestor", () => {
     const outer = node("FIELDSET", null, true)
     const first = node("LEGEND", outer)
@@ -379,7 +394,7 @@ describe("effective fieldset disabling", () => {
 
 describe("shared disabled observer lifecycle", () => {
   it("shares one document observer and releases it with the last subscriber", () => {
-    let notify = () => undefined
+    let notify = () => {}
     let created = 0
     let disconnected = 0
     class Observer {
@@ -399,8 +414,8 @@ describe("shared disabled observer lifecycle", () => {
       documentElement: {},
     } as unknown as Document
     const element = { ownerDocument: doc } as HTMLElement
-    let first = 0,
-      second = 0
+    let first = 0
+    let second = 0
     const disposeFirst = subscribeEffectiveDisabled(element, () => {
       first += 1
     })
@@ -423,7 +438,7 @@ describe("static Akros pressed feedback", () => {
   function declarations(file: string) {
     const entries = new Map<string, string>()
     const css = postcss.parse(
-      readFileSync(new URL(file, import.meta.url), "utf8")
+      readFileSync(new URL(file, import.meta.url), "utf-8")
     )
     css.walkDecls((declaration) => {
       const inBrand =
@@ -440,6 +455,7 @@ describe("static Akros pressed feedback", () => {
     })
     return entries
   }
+
   it.each([
     "../src/tokens/_foundation-overrides.css",
     "../src/tokens/_scheme-scopes.css",

@@ -1,5 +1,6 @@
 import type { HttpTypes } from "@medusajs/types"
 import { describe, expect, it, vi } from "vitest"
+
 import { createMedusaCheckoutService } from "../src/checkout/medusa-service"
 
 type SdkLike = {
@@ -67,7 +68,7 @@ function createSdkMock(overrides?: {
   return sdk
 }
 
-describe("createMedusaCheckoutService", () => {
+describe(createMedusaCheckoutService, () => {
   it("uses provided cart and skips cart.retrieve during payment session init", async () => {
     const sdk = createSdkMock()
     const service = createMedusaCheckoutService(sdk as never)
@@ -167,8 +168,7 @@ describe("createMedusaCheckoutService", () => {
     )
 
     expect(events).toEqual(["issue", "initiate", "bind"])
-    expect(bindPaymentSessionData).toHaveBeenCalledOnce()
-    expect(bindPaymentSessionData).toHaveBeenCalledWith({
+    expect(bindPaymentSessionData).toHaveBeenCalledExactlyOnceWith({
       cart,
       cartId: "cart_bound",
       paymentCollection,

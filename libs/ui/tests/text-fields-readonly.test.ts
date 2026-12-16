@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Input } from "../src/atoms/input"
 import { Textarea } from "../src/atoms/textarea"
 
@@ -13,7 +15,7 @@ const classOf = (html: string) =>
 const css = (name: string) =>
   readFileSync(
     new URL(`../src/tokens/components/atoms/_${name}.css`, import.meta.url),
-    "utf8"
+    "utf-8"
   )
 
 type ReadOnlyFieldProps = {

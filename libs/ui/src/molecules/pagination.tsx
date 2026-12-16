@@ -11,24 +11,20 @@
  */
 import {
   connect as connectPagination,
-  type IntlTranslations as PaginationIntlTranslations,
-  type PageUrlDetails as PaginationPageUrlDetails,
   machine as paginationMachine,
 } from "@zag-js/pagination"
+import type {
+  IntlTranslations as PaginationIntlTranslations,
+  PageUrlDetails as PaginationPageUrlDetails,
+} from "@zag-js/pagination"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ElementType,
-  type HTMLAttributes,
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react"
+import { useEffect, useId, useRef, useState } from "react"
+import type { ElementType, HTMLAttributes, MouseEvent, ReactNode } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Icon } from "../atoms/icon"
-import { LinkButton, type LinkButtonProps } from "../atoms/link-button"
+import { LinkButton } from "../atoms/link-button"
+import type { LinkButtonProps } from "../atoms/link-button"
 import { definedEntries } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"

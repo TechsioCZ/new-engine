@@ -14,15 +14,10 @@ import {
   connect as connectSlider,
   machine as sliderMachine,
 } from "@zag-js/slider"
-import {
-  type ComponentPropsWithRef,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+import type { ComponentPropsWithRef } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Label } from "../atoms/label"
 import { StatusText } from "../atoms/status-text"
 import { joinDescribedBy } from "../internal/described-by"
@@ -556,7 +551,7 @@ export function Slider({
   })
 
   const api = connectSlider(service, normalizeProps)
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     resetting.current = true
     try {
@@ -578,7 +573,7 @@ export function Slider({
       const restored = isControlled
         ? resolvedValue
         : service.context.get("value")
-      for (const [index, input] of Array.from(inputs).entries()) {
+      for (const [index, input] of [...inputs].entries()) {
         input.value = String(restored?.[index] ?? "")
       }
     } finally {
@@ -714,7 +709,7 @@ export function Slider({
         {api.value.map((_, index) => (
           <div
             className={thumb()}
-            // biome-ignore lint/suspicious/noArrayIndexKey: thumb indices are stable value positions, not reorderable items.
+            // thumb indices are stable value positions, not reorderable items.
             key={`thumb-${index}`}
             {...mergeProps(
               api.getThumbProps({ index }),

@@ -215,6 +215,6 @@ Source: https://github.com/TechsioCZ/new-engine/issues/329
 pnpm --dir libs/ui validate:token-usage
 pnpm --dir libs/ui validate:token-definitions
 pnpm --dir libs/ui validate:tokens
-bunx biome check --write libs/ui/src/tokens/components/atoms/_button.css
+bunx ultracite fix libs/ui/src/tokens/components/atoms/_button.css
 ```
 

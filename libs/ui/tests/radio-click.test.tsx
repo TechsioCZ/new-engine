@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
-import { act, createElement as h, type MouseEvent, useState } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act, createElement as h, useState } from "react"
+import type { MouseEvent } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { RadioCard } from "../src/molecules/radio-card"
 import { RadioGroup } from "../src/molecules/radio-group"
 
@@ -38,9 +41,9 @@ function radio(value: string): HTMLInputElement {
 
 /** The values of the radios that are natively checked right now. */
 function selected(): string[] {
-  return Array.from(
-    container.querySelectorAll<HTMLInputElement>('input[type="radio"]')
-  )
+  return [
+    ...container.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+  ]
     .filter((node) => node.checked)
     .map((node) => node.value)
 }
@@ -114,7 +117,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     await settle()
     expect(selected()).toEqual(["b"])
     expect(new FormData(form()).get("plan")).toBe("b")
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
   })
 
   it("moves the selection to another option exactly once", async () => {
@@ -164,7 +167,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     expect(onValueChange.mock.calls).toEqual([["b"]])
     await settle()
     expect(selected()).toEqual(["b"])
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
   })
 
   it("restores the native state when a controlled parent rejects the change", async () => {
@@ -177,7 +180,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     expect(onValueChange.mock.calls).toEqual([["b"]])
     await settle()
     expect(selected()).toEqual(["a"])
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
   })
 
   it("proposes once when a controlled parent accepts later", async () => {
@@ -199,7 +202,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     expect(onValueChange.mock.calls).toEqual([["b"]])
     await settle()
     expect(selected()).toEqual(["b"])
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
   })
 
   it("selects exactly once when the item label is clicked", async () => {
@@ -215,7 +218,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     expect(onValueChange.mock.calls).toEqual([["b"]])
     await settle()
     expect(selected()).toEqual(["b"])
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
   })
 
   it("does not change when read-only or disabled", async () => {
@@ -273,7 +276,7 @@ describe.each(radios)("%s programmatic click", (_name, component) => {
     expect(onValueChange.mock.calls).toEqual([["b"]])
     await settle()
     expect(selected()).toEqual(["b"])
-    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledOnce()
 
     press("b", "ArrowUp")
     expect(selected()).toEqual(["a"])

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
+
 import {
   MOBILE_VIEWPORT_SPECS,
   shardVisualStories,
@@ -13,7 +14,7 @@ export function behaviorTestFiles(testRoot) {
     .readdirSync(testRoot, { recursive: true })
     .filter(
       (file) =>
-        (/\.spec\.ts$/.test(file) ||
+        (file.endsWith(".spec.ts") ||
           /(^|\/)visual-[^/]+\.spec\.mjs$/.test(file)) &&
         path.basename(file) !== "visual.spec.ts"
     )

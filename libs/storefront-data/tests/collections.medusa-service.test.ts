@@ -1,8 +1,10 @@
 import type { HttpTypes } from "@medusajs/types"
-import {
-  createMedusaCollectionService,
-  type MedusaCollectionDetailInput,
-  type MedusaCollectionListInput,
+import { vi, describe, expect, it } from "vitest"
+
+import { createMedusaCollectionService } from "../src/collections/medusa-service"
+import type {
+  MedusaCollectionDetailInput,
+  MedusaCollectionListInput,
 } from "../src/collections/medusa-service"
 
 type SdkLike = {
@@ -16,9 +18,11 @@ const createCollection = (
   title = "Collection",
   handle = id
 ): HttpTypes.StoreCollection =>
-  ({ id, title, handle } as HttpTypes.StoreCollection)
+  ({ id, title, handle }) as HttpTypes.StoreCollection
 
-function createSdkMock(response?: Partial<HttpTypes.StoreCollectionListResponse>): SdkLike {
+function createSdkMock(
+  response?: Partial<HttpTypes.StoreCollectionListResponse>
+): SdkLike {
   return {
     client: {
       fetch: vi.fn().mockResolvedValue({
@@ -32,7 +36,7 @@ function createSdkMock(response?: Partial<HttpTypes.StoreCollectionListResponse>
   }
 }
 
-describe("createMedusaCollectionService", () => {
+describe(createMedusaCollectionService, () => {
   it("applies default list fields and forwards signal", async () => {
     const sdk = createSdkMock({
       collections: [createCollection("pcol_1", "Spring 2026", "spring-2026")],
@@ -91,7 +95,9 @@ describe("createMedusaCollectionService", () => {
       },
       signal: undefined,
     })
-    expect(result.collections).toEqual([{ id: "pcol_2", label: "Summer Picks" }])
+    expect(result.collections).toEqual([
+      { id: "pcol_2", label: "Summer Picks" },
+    ])
     expect(result.count).toBe(1)
   })
 

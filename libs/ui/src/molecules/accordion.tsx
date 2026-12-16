@@ -11,16 +11,12 @@
  */
 import * as accordion from "@zag-js/accordion"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type Ref,
-  useContext,
-  useId,
-  useMemo,
-} from "react"
+import { createContext, useContext, useId, useMemo } from "react"
+import type { ComponentPropsWithoutRef, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
-import { Icon, type IconProps, type IconType } from "../atoms/icon"
+
+import { Icon } from "../atoms/icon"
+import type { IconProps, IconType } from "../atoms/icon"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
@@ -320,7 +316,7 @@ Accordion.Content = function AccordionContent({
   const contentProps = api.getItemContentProps({ value })
 
   return (
-    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: Zag supplies a region; consumers can choose another named grouping role.
+    // Zag supplies a region; consumers can choose another named grouping role.
     <div
       className={styles.content({ className })}
       ref={ref}

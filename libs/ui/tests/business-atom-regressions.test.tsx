@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { NumericInput } from "../src/atoms/numeric-input"
 import { TenPointScale } from "../stories/atoms/rating.stories"
 
 const animatedSvg = /<animate(?:Transform)?\b/
 
 function source(file: string) {
-  return readFileSync(new URL(file, import.meta.url), "utf8")
+  return readFileSync(new URL(file, import.meta.url), "utf-8")
 }
 
 function businessAliases() {
@@ -43,7 +45,7 @@ describe("Business atom regressions", () => {
   it("derives the Skeleton hierarchy from existing opaque neutral anchors", () => {
     const aliases = businessAliases()
     expect(
-      aliases.get("--color-skeleton-bg-primary")?.replace(/\s+/g, "")
+      aliases.get("--color-skeleton-bg-primary")?.replaceAll(/\s+/g, "")
     ).toBe(
       "color-mix(inoklab,var(--color-fill-highlight)80%,var(--color-border-control))"
     )

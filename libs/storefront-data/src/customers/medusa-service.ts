@@ -1,5 +1,6 @@
 import type Medusa from "@medusajs/js-sdk"
 import type { HttpTypes } from "@medusajs/types"
+
 import { toComparableTimestamp } from "../shared/date-utils"
 import { isAuthError } from "../shared/medusa-errors"
 import type { CustomerAddressListResponse, CustomerService } from "./types"
@@ -44,7 +45,7 @@ const addressMatchesCreateInput = (
   address: HttpTypes.StoreCustomerAddress,
   input: MedusaCustomerAddressCreateInput
 ) => {
-  const stringComparisons: Array<{
+  const stringComparisons: {
     key:
       | "first_name"
       | "last_name"
@@ -57,7 +58,7 @@ const addressMatchesCreateInput = (
       | "country_code"
       | "phone"
     lowercase?: boolean
-  }> = [
+  }[] = [
     { key: "first_name" },
     { key: "last_name" },
     { key: "company" },
@@ -88,9 +89,10 @@ const addressMatchesCreateInput = (
     }
   }
 
-  const booleanComparisons: Array<
-    "is_default_shipping" | "is_default_billing"
-  > = ["is_default_shipping", "is_default_billing"]
+  const booleanComparisons: ("is_default_shipping" | "is_default_billing")[] = [
+    "is_default_shipping",
+    "is_default_billing",
+  ]
 
   for (const key of booleanComparisons) {
     const expected = input[key]

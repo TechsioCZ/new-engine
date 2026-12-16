@@ -4,8 +4,7 @@
   --spacing-switch-track-md: var(--dimension-30);
   --spacing-switch-track-lg: var(--dimension-36);
   --spacing-switch-translate-track: calc(
-    var(--spacing-switch-track-width) -
-    var(--spacing-switch-track-height)
+    var(--spacing-switch-track-width) - var(--spacing-switch-track-height)
   );
   --color-switch-thumb-contrast: var(--color-fg-primary);
   --color-switch-danger-ink: var(--color-black);
@@ -22,11 +21,8 @@
   --spacing-switch-track-height: var(--spacing-switch-track-sm);
   --spacing-switch-track-width: calc(var(--spacing-switch-track-sm) * 2);
   --spacing-switch-thumb-height: calc(
-    var(--spacing-switch-track-sm) -
-    var(--spacing-switch-control) *
-    2 -
-    var(--border-width-switch) *
-    2
+    var(--spacing-switch-track-sm) - var(--spacing-switch-control) * 2 -
+      var(--border-width-switch) * 2
   );
 }
 @utility switch-size-md {
@@ -34,11 +30,8 @@
   --spacing-switch-track-height: var(--spacing-switch-track-md);
   --spacing-switch-track-width: calc(var(--spacing-switch-track-md) * 2);
   --spacing-switch-thumb-height: calc(
-    var(--spacing-switch-track-md) -
-    var(--spacing-switch-control) *
-    2 -
-    var(--border-width-switch) *
-    2
+    var(--spacing-switch-track-md) - var(--spacing-switch-control) * 2 -
+      var(--border-width-switch) * 2
   );
 }
 @utility switch-size-lg {
@@ -46,11 +39,8 @@
   --spacing-switch-track-height: var(--spacing-switch-track-lg);
   --spacing-switch-track-width: calc(var(--spacing-switch-track-lg) * 2);
   --spacing-switch-thumb-height: calc(
-    var(--spacing-switch-track-lg) -
-    var(--spacing-switch-control) *
-    2 -
-    var(--border-width-switch) *
-    2
+    var(--spacing-switch-track-lg) - var(--spacing-switch-control) * 2 -
+      var(--border-width-switch) * 2
   );
 }
 

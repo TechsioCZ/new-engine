@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { act } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { createToaster, Toaster } from "../src/molecules/toast"
 
 const originalShowPopover = Object.getOwnPropertyDescriptor(
@@ -24,7 +26,7 @@ function restoreShowPopover() {
 
 async function mountToaster(store = createToaster()) {
   const container = document.createElement("div")
-  document.body.appendChild(container)
+  document.body.append(container)
   const root = createRoot(container)
   await act(() => {
     root.render(<Toaster store={store} />)

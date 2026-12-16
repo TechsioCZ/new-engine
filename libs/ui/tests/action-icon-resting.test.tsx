@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { ActionIcon } from "../src/atoms/action-icon"
 import { Carousel } from "../src/molecules/carousel"
 import { Variants } from "../stories/atoms/action-icon.stories"
@@ -18,7 +20,7 @@ function classes(html: string | undefined) {
 function declarations(file: string) {
   const values = new Map<string, string>()
   postcss
-    .parse(readFileSync(new URL(file, import.meta.url), "utf8"))
+    .parse(readFileSync(new URL(file, import.meta.url), "utf-8"))
     .walkDecls((declaration) => {
       values.set(declaration.prop, declaration.value)
     })

@@ -1,6 +1,7 @@
 import { createElement, Fragment } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test } from "vitest"
+
 import { NumericInput } from "../src/atoms/numeric-input"
 import { FormCheckbox } from "../src/molecules/form-checkbox"
 import { FormErrorSummary } from "../src/molecules/form-error-summary"
@@ -46,7 +47,7 @@ test("error summary and label target the native numeric input", () => {
       createElement(FormNumericInput, {
         id: "quantity-field",
         label: "Quantity",
-        // biome-ignore lint/correctness/noChildrenProp: createElement requires the component's mandatory children in its props argument for TypeScript.
+        // createElement requires the component's mandatory children in its props argument for TypeScript.
         children: createElement(
           NumericInput.Control,
           null,

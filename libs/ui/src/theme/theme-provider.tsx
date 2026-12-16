@@ -7,24 +7,23 @@
 import { ThemeProvider as BetterThemesProvider, useTheme } from "better-themes"
 import {
   createContext,
-  type PropsWithChildren,
   useContext,
   useEffect,
   useLayoutEffect,
   useState,
   useSyncExternalStore,
 } from "react"
+import type { PropsWithChildren } from "react"
+
 import {
   availableModeSettings,
   BRAND_STORAGE_KEY,
-  type BrandDefinition,
   brandStylesheet,
   brandUIDefaults,
-  type ColorMode,
   MODE_STORAGE_KEY,
-  type ModeSetting,
   resolveAppearance,
 } from "./theme-config"
+import type { BrandDefinition, ColorMode, ModeSetting } from "./theme-config"
 import { UIProvider } from "./ui-provider"
 
 const DEFAULT_MODE: ModeSetting = "system"
@@ -76,7 +75,7 @@ export function BrandStyle({
     <style
       href={`ui-brand-${brand.key}-${hash(css)}`}
       nonce={nonce}
-      // biome-ignore lint/suspicious/noUnknownAttribute: React 19 hoists and deduplicates precedence styles
+      // React 19 hoists and deduplicates precedence styles
       precedence="ui-brand"
     >
       {css}
@@ -327,7 +326,7 @@ export function BrandThemeScript({
   const script = `(function(){var b=${JSON.stringify(initial)},m=${JSON.stringify(defaultMode)},r=${JSON.stringify(modes)},c=${JSON.stringify(brand !== undefined)};try{var s=c?null:localStorage.getItem(${JSON.stringify(BRAND_STORAGE_KEY)});if(s&&Object.prototype.hasOwnProperty.call(r,s)){b=s;}var t=localStorage.getItem(${JSON.stringify(MODE_STORAGE_KEY)});if(t==='light'||t==='dark'||t==='system'){m=t;}}catch(e){}if(!Object.prototype.hasOwnProperty.call(r,b)){return;}var e=document.documentElement,w=m==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m,k=r[b].indexOf(w)>=0?w:r[b][0];e.setAttribute('data-theme',b);e.classList.remove('light','dark');e.classList.add(k);e.style.colorScheme=k;})();`
   return (
     <script
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: synchronous pre-paint brand/capability bootstrap
+      // synchronous pre-paint brand/capability bootstrap
       dangerouslySetInnerHTML={{ __html: script }}
       nonce={nonce}
       suppressHydrationWarning

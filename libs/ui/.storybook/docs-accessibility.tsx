@@ -1,4 +1,5 @@
-import { type PropsWithChildren, useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
+import type { PropsWithChildren } from "react"
 
 /** Adds keyboard access only when a genuinely two-dimensional table overflows. */
 export function AccessibleDocsContent({ children }: PropsWithChildren) {

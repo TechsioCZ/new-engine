@@ -16,14 +16,13 @@ import type {
   ReactNode,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
-import {
-  type ButtonAppearance,
-  buttonStyleValues,
-  buttonVariants,
-} from "./button"
-import { Icon, type IconProps, type IconType } from "./icon"
+import { buttonStyleValues, buttonVariants } from "./button"
+import type { ButtonAppearance } from "./button"
+import { Icon } from "./icon"
+import type { IconProps, IconType } from "./icon"
 
 const linkButton = tv({
   extend: buttonVariants,

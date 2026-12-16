@@ -1,6 +1,7 @@
 import type * as NumberInput from "@zag-js/number-input"
 import type { Ref } from "react"
 import { describe, expectTypeOf, it } from "vitest"
+
 import type { QuantityFieldProps } from "../src/molecules/quantity-field"
 
 describe("QuantityField controlled and pending contract", () => {

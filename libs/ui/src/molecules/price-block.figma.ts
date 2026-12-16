@@ -46,19 +46,22 @@ const metadata = figma.code`${figma.helpers.react.renderProp(
 
 function example() {
   switch (state) {
-    case "pending":
+    case "pending": {
       return figma.code`<PriceBlock state="pending" pendingLabel="Načítání ceny" />`
-    case "on-request":
+    }
+    case "on-request": {
       return figma.code`<PriceBlock state="on-request"${figma.helpers.react.renderProp(
         "label",
         label
       )}${figma.helpers.react.renderProp("detail", detail)} />`
-    case "from":
+    }
+    case "from": {
       return figma.code`<PriceBlock state="from"${figma.helpers.react.renderProp(
         "prefix",
         prefix
       )}${figma.helpers.react.renderProp("amountLabel", amountLabel)}${metadata} />`
-    case "discounted":
+    }
+    case "discounted": {
       return figma.code`<PriceBlock state="discounted"${figma.helpers.react.renderProp(
         "amountLabel",
         amountLabel
@@ -69,11 +72,13 @@ function example() {
         "discountLabel",
         discountText()
       )}${metadata} />`
-    default:
+    }
+    default: {
       return figma.code`<PriceBlock state="known"${figma.helpers.react.renderProp(
         "amountLabel",
         amountLabel
       )}${metadata} />`
+    }
   }
 }
 

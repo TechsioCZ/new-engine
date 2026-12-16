@@ -107,7 +107,7 @@ bespoke ternaries / `current` / per-component CSS with the shared helper.
 Out of scope: radio-card mark, checkbox/switch/slider marks, status-text icons.
 
 ### Validation
-`pnpm validate:tokens`; `bunx biome check --write <files>`; `bunx nx run ui-kit:build`;
+`pnpm validate:tokens`; `bunx ultracite fix <files>`; `bunx nx run ui-kit:build`;
 Storybook visual pass (sm/md/lg, light + dark) via browser agent.
 
 ### Figma

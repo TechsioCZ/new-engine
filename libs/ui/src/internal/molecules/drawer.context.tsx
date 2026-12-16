@@ -2,12 +2,10 @@
 
 import * as drawer from "@zag-js/drawer"
 import * as presence from "@zag-js/presence"
-import { normalizeProps, type PropTypes, useMachine } from "@zag-js/react"
+import { normalizeProps, useMachine } from "@zag-js/react"
+import type { PropTypes } from "@zag-js/react"
 import {
   createContext,
-  type ReactNode,
-  type Ref,
-  type RefCallback,
   useContext,
   useId,
   useMemo,
@@ -15,7 +13,10 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { type DrawerSize, drawerVariants } from "./drawer.styles"
+import type { ReactNode, Ref, RefCallback } from "react"
+
+import { drawerVariants } from "./drawer.styles"
+import type { DrawerSize } from "./drawer.styles"
 
 export type DrawerApi = drawer.Api<PropTypes>
 export type DrawerStackApi = drawer.DrawerStackApi<PropTypes>

@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs"
-import postcss, { type Root } from "postcss"
+
+import postcss from "postcss"
+import type { Root } from "postcss"
 import { describe, expect, it } from "vitest"
 
 const tokens = (file: string) =>
-  readFileSync(new URL(`../src/tokens/${file}`, import.meta.url), "utf8")
+  readFileSync(new URL(`../src/tokens/${file}`, import.meta.url), "utf-8")
 
 const parse = (file: string): Root => postcss.parse(tokens(file))
 

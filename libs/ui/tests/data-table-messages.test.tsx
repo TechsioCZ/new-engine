@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
-import { act, type ReactNode } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import type { UiMessagesInput } from "../src/messages/ui-messages"
 import { UiMessagesProvider } from "../src/messages/ui-messages-provider"
-import {
-  type ColumnDef,
-  DataTable,
-  type DataTableProps,
-} from "../src/organisms/data-table"
+import { DataTable } from "../src/organisms/data-table"
+import type { ColumnDef, DataTableProps } from "../src/organisms/data-table"
 
 const mounted: { container: HTMLElement; root: Root }[] = []
 

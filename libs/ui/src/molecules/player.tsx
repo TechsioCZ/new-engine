@@ -10,28 +10,23 @@
  * the player-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import {
-  type CaptionsInstance,
   Gesture,
   isTrackCaptionKind,
   MediaAnnouncer,
   CaptionButton as MediaCaptionButton,
   Captions as MediaCaptions,
   Controls as MediaControls,
-  type MediaErrorDetail,
   FullscreenButton as MediaFullscreenButton,
   MuteButton as MediaMuteButton,
   PIPButton as MediaPictureInPictureButton,
   PlayButton as MediaPlayButton,
   MediaPlayer,
-  type MediaPlayerInstance,
   MediaProvider,
   SeekButton as MediaSeekButton,
   Poster,
   TextTrack,
   Time,
   TimeSlider,
-  type TimeSliderInstance,
-  type Track,
   useCaptionOptions,
   useChapterOptions,
   useMediaContext,
@@ -42,19 +37,28 @@ import {
   useVideoQualityOptions,
   VolumeSlider,
 } from "@vidstack/react"
+import type {
+  CaptionsInstance,
+  MediaErrorDetail,
+  MediaPlayerInstance,
+  TimeSliderInstance,
+  Track,
+} from "@vidstack/react"
 import {
-  type ComponentProps,
   createContext,
-  type ReactNode,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react"
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
+import type { ComponentProps, ReactNode } from "react"
+
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { Tooltip } from "../atoms/tooltip"
 import { useComposedRefs } from "../internal/molecules/drawer.context"
 import { OverlayContainerProvider } from "../internal/overlay-portal"
@@ -62,7 +66,8 @@ import { formatPlayerTime } from "../internal/player-time"
 import type { UiMessages } from "../messages/ui-messages"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { tv } from "../utils"
-import { Menu, type MenuItem } from "./menu"
+import { Menu } from "./menu"
+import type { MenuItem } from "./menu"
 
 const playerStyles = tv({
   slots: {

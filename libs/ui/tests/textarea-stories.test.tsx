@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Sizes, Variants } from "../stories/atoms/textarea.stories"
 
 function renderFixture(story: typeof Variants) {
@@ -22,7 +23,7 @@ afterEach(() => {
 describe("Textarea story states", () => {
   it("requests missing instructions only for the empty error example", async () => {
     const canvas = renderFixture(Variants)
-    const fields = Array.from(canvas.querySelectorAll("textarea"))
+    const fields = [...canvas.querySelectorAll("textarea")]
     expect(fields).toHaveLength(4)
     const error = fields.find(
       (field) => field.getAttribute("aria-invalid") === "true"
@@ -57,7 +58,7 @@ describe("Textarea story states", () => {
     }
     await Sizes.play({ canvasElement: canvas } as never)
     expect(focused).toBe(true)
-    expect(Array.from(canvas.querySelectorAll("textarea"))).not.toContain(
+    expect([...canvas.querySelectorAll("textarea")]).not.toContain(
       document.activeElement
     )
   })

@@ -1,12 +1,11 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { Chart, type ChartProps } from "../src/molecules/chart"
-import {
-  type ColumnDef,
-  DataTable,
-  type DataTableProps,
-} from "../src/organisms/data-table"
+
+import { Chart } from "../src/molecules/chart"
+import type { ChartProps } from "../src/molecules/chart"
+import { DataTable } from "../src/organisms/data-table"
+import type { ColumnDef, DataTableProps } from "../src/organisms/data-table"
 import { typedFilterMatch } from "../src/organisms/data-table.fields"
 import { Header } from "../src/organisms/header"
 
@@ -67,6 +66,7 @@ describe("chart information alternatives and valid geometry", () => {
     expect(html).toContain("January")
     expect(html).toContain("€42")
   })
+
   it.each([
     { rows: [] },
     { rows: [{ category: "Bad", value: Number.NaN, series: "Online" }] },
@@ -80,6 +80,7 @@ describe("chart information alternatives and valid geometry", () => {
     expect(html).toContain("No data to display.")
     expect(html).not.toContain("<svg")
   })
+
   it.each(["pie", "donut"] as const)(
     "rejects invalid %s input rather than misrepresenting composition",
     (type) => {
@@ -94,6 +95,7 @@ describe("chart information alternatives and valid geometry", () => {
       }
     }
   )
+
   it("drops nonfinite cartesian rows and gives singleton lines a visible marker", () => {
     const html = renderChart({
       data: [
@@ -104,6 +106,7 @@ describe("chart information alternatives and valid geometry", () => {
     expect(html).not.toContain("Broken")
     expect(html).toContain("<circle")
   })
+
   it("assigns fixed domain colors and matching non-color line patterns", () => {
     const rows = [
       { category: "Jan", value: 10, series: "Retail" },
@@ -126,6 +129,7 @@ describe("chart information alternatives and valid geometry", () => {
     expect(filtered).toContain('stroke-dasharray="8 4"')
     expect(filtered).not.toContain("var(--color-chart-series-1)")
   })
+
   it.each(["pie", "donut"] as const)(
     "keeps numeric %s categories in their explicit color slots",
     (type) => {
@@ -151,6 +155,7 @@ describe("chart information alternatives and valid geometry", () => {
       expect(filtered).not.toContain('fill="var(--ts-chart-3,')
     }
   )
+
   it("gives native polar legends full-opacity readable labels too", () => {
     const html = renderChart({
       type: "donut",
@@ -163,6 +168,7 @@ describe("chart information alternatives and valid geometry", () => {
     expect(html).not.toContain('font-size="11"')
     expect(html).not.toContain('fill-opacity="0.68"')
   })
+
   it("renders full-opacity readable tick labels", () => {
     const html = renderChart()
     expect(html).toContain('font-size="14"')
@@ -194,6 +200,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(rows[1]?.[1]).toContain('data-leaf-column="amount"')
     expect(rows[1]?.[1]).toContain('aria-label="Resize Amount"')
   })
+
   it("includes expanded detail rows and footers in a monotonic accessible sequence", () => {
     const html = renderTable({
       enableExpanding: true,
@@ -206,6 +213,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     )
     expect(indexes).toEqual([3, 4, 5, 6, 7])
   })
+
   it("uses unknown row totals and page copy for pageCount-only manual paging", () => {
     const html = renderTable({
       columns: columns.slice(1),
@@ -219,6 +227,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(html).not.toContain("of 30")
     expect(html).toContain('aria-rowindex="22"')
   })
+
   it("renders an exact empty range for a zero-page manual response", () => {
     const pageLabel = () => "Unexpected page label"
     const html = renderTable({
@@ -232,6 +241,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(html).not.toContain("Unexpected page label")
     expect(html).not.toContain('aria-current="page"')
   })
+
   it("keeps known and unknown pager destinations mounted on initial loading", () => {
     const known = renderTable({
       enablePagination: true,
@@ -253,6 +263,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(unknown).toContain("Next page")
     expect(unknown).toContain('aria-disabled="true"')
   })
+
   it("does not publish a known count below rendered indexes during page reconciliation", () => {
     const html = renderTable({
       enablePagination: true,
@@ -264,6 +275,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(html).toContain('aria-busy="true"')
     expect(html).toContain("requesting an available page")
   })
+
   it("offers forward/back controls without fabricated numbered pages for unknown totals", () => {
     const html = renderTable({
       enablePagination: true,
@@ -275,6 +287,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(html).toContain("Page 1")
     expect(html).not.toContain('aria-current="page"')
   })
+
   it("announces initial loadingMore rather than empty success and lets custom empty content own feedback", () => {
     const loading = renderTable({ data: [], loadingMore: true })
     expect(loading).toContain("Loading data")
@@ -286,6 +299,7 @@ describe("table leaf widths, row semantics and announcements", () => {
     expect(failed).toContain("Could not load records")
     expect(failed).not.toContain("No records")
   })
+
   it("leaves selected but newly-ineligible loaded rows deselectable", () => {
     const html = renderTable({
       enableRowSelection: true,
@@ -336,7 +350,7 @@ describe("header hamburger passthrough", () => {
   it("uses localized accessible names and forwards consumer button attributes", () => {
     const html = renderToStaticMarkup(
       h(Header, {
-        // biome-ignore lint/correctness/noChildrenProp: Header requires children in its React createElement props.
+        // Header requires children in its React createElement props.
         children: h(Header.Hamburger, {
           "aria-label": "Otevřít navigaci",
           id: "menu-trigger",

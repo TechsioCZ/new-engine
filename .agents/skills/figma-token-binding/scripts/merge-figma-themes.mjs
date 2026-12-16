@@ -4,20 +4,17 @@
  * differing non-color values are rejected before either output is written.
  */
 import { readFileSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 
-const REPO_ROOT = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  "../../../.."
-)
+const REPO_ROOT = resolve(import.meta.dirname, "../../../..")
 const FIGMA_DIR = join(REPO_ROOT, "libs/ui/src/tokens/figma")
 const BASE = { light: "light", dark: "dark" }
 // The kit's Figma brands are listed once, in figma/brands.json. A brand reads
 // figma/<key>/ and, when it ships dark, figma/<key>-dark/; a light-only brand
 // reuses its light export for both modes.
 const readBrands = (figmaDir) =>
-  JSON.parse(readFileSync(join(figmaDir, "brands.json"), "utf8")).map(
+  JSON.parse(readFileSync(join(figmaDir, "brands.json"), "utf-8")).map(
     ({ key, modes }) => ({
       attr: key,
       light: key,
@@ -85,7 +82,7 @@ function readToken(css, start) {
 
 function tokenize(css) {
   const tokens = []
-  for (let i = 0; i < css.length; ) {
+  for (let i = 0; i < css.length;) {
     const token = readToken(css, i)
     tokens.push(token)
     i = token.end
@@ -482,7 +479,7 @@ export function main({
         mode,
         convertRawExport(
           parseDecls(
-            readFileSync(join(figmaDir, modes[mode], "variables.css"), "utf8")
+            readFileSync(join(figmaDir, modes[mode], "variables.css"), "utf-8")
           )
         ),
       ])

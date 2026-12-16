@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import { createMedusaCatalogService } from "../src/catalog/medusa-service"
 
 describe("createMedusaCatalogService sale selection", () => {

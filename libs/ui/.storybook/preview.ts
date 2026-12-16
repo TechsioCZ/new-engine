@@ -1,12 +1,11 @@
 import type { Decorator, Preview } from "@storybook/react"
 import { createElement, useEffect } from "react"
 import { configure } from "storybook/test"
+
 import { builtInBrands, businessBrand } from "../src/theme/built-in-brands"
-import {
-  type UIAppearance,
-  UIProvider,
-  type UISize,
-} from "../src/theme/ui-provider"
+import { UIProvider } from "../src/theme/ui-provider"
+import type { UIAppearance, UISize } from "../src/theme/ui-provider"
+
 import "../src/tokens/index.css"
 import { curateControls } from "./controls"
 import { DocsTheme } from "./docs-theme"
@@ -33,7 +32,7 @@ const brandItems = builtInBrands.map((brand) => ({
  *   - brand → `data-theme="<attr>"`
  * Light-only brands are forced to light regardless of the Mode toolbar.
  */
-const withTheme: Decorator = (Story, context) => {
+const withTheme: Decorator = function WithTheme(Story, context) {
   const { brand, mode } = context.globals
   const { brandLock } = context.parameters
   useEffect(() => {

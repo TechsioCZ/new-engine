@@ -1,11 +1,9 @@
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import {
-  type ColumnDef,
-  DataTable,
-  type DataTableProps,
-} from "../src/organisms/data-table"
+
+import { DataTable } from "../src/organisms/data-table"
+import type { ColumnDef, DataTableProps } from "../src/organisms/data-table"
 import { FieldSelect } from "../src/organisms/data-table.fields"
 
 const FILTER_TRIGGER_RE = /<button[^>]*aria-label="Filter Role"[^>]*>/
@@ -56,8 +54,8 @@ describe("grouped header semantics", () => {
     )
     expect(placeholders).toHaveLength(1)
     expect(placeholders[0]?.attributes).not.toContain("scope=")
-    const named = headers.filter(({ attributes }) =>
-      !attributes.includes('role="presentation"')
+    const named = headers.filter(
+      ({ attributes }) => !attributes.includes('role="presentation"')
     )
     expect(named).toHaveLength(3)
     for (const name of ["Identity", "Name", "Identifier"]) {
@@ -121,7 +119,7 @@ describe("FieldSelect listbox name", () => {
         items,
         value: "admin",
         ariaLabel: "Filter Role",
-        onChange: () => undefined,
+        onChange: () => {},
       })
     )
     const names = labelsOf(html).filter((name) => name === "Filter Role")
@@ -134,7 +132,7 @@ describe("FieldSelect listbox name", () => {
         items,
         value: "admin",
         ariaLabel: "Filter Role",
-        onChange: () => undefined,
+        onChange: () => {},
       })
     )
     const trigger = html.match(FILTER_TRIGGER_RE)?.[0]
@@ -147,7 +145,7 @@ describe("FieldSelect listbox name", () => {
       h(FieldSelect, {
         items,
         value: "admin",
-        onChange: () => undefined,
+        onChange: () => {},
       })
     )
     expect(labelsOf(html)).toEqual([])

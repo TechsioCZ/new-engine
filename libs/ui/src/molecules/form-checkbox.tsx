@@ -11,12 +11,9 @@
  */
 import { connect, machine } from "@zag-js/checkbox"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  type Ref,
-  useId,
-} from "react"
+import { useId } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
+
 import { StatusText } from "../atoms/status-text"
 import {
   commitChoiceClick,

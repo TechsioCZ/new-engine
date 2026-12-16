@@ -40,4 +40,4 @@ Before writing any code, read `libs/ui/AGENTS.md` (canonical rules) and the matc
 - Build: `bunx nx run ui-kit:build`
 - Storybook: `bunx nx run ui-kit:storybook`
 - Tokens: `pnpm --dir libs/ui validate:tokens`
-- Lint: `bunx biome check --write <changed files>` (NEVER `.`)
+- Lint: `bunx ultracite fix <changed files>` (NEVER `.`)

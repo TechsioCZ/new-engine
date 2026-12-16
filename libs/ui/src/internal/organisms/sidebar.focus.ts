@@ -2,6 +2,7 @@
 
 import type { FocusEvent } from "react"
 import { useLayoutEffect, useRef } from "react"
+
 import type {
   SidebarFocusOrigin,
   SidebarFocusRegistry,
@@ -40,9 +41,11 @@ function getPanelFocusTarget({
 }) {
   const root = document.getElementById(rootId)
   const triggers = root
-    ? Array.from(
-        root.querySelectorAll<HTMLButtonElement>("button[data-sidebar-trigger]")
-      ).filter(
+    ? [
+        ...root.querySelectorAll<HTMLButtonElement>(
+          "button[data-sidebar-trigger]"
+        ),
+      ].filter(
         (candidate) =>
           candidate.closest('[data-scope="sidebar"][data-part="root"]') ===
             root &&
@@ -72,9 +75,9 @@ function hasMeaningfulFocus(document: Document) {
   const activeElement = document.activeElement
   return Boolean(
     activeElement &&
-      activeElement !== document.body &&
-      activeElement !== document.documentElement &&
-      activeElement.isConnected
+    activeElement !== document.body &&
+    activeElement !== document.documentElement &&
+    activeElement.isConnected
   )
 }
 

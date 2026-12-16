@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Badge } from "../src/atoms/badge"
 import { Button } from "../src/atoms/button"
 import { Icon } from "../src/atoms/icon"

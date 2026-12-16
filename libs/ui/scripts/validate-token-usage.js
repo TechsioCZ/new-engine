@@ -10,7 +10,9 @@
 import fs, { globSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+
 import ts from "typescript"
+
 import {
   COLOR_PREFIXES,
   CORNER_SHAPE_PREFIXES,
@@ -131,7 +133,6 @@ const IGNORE_PATTERNS = [
 // Precompute prefix helpers for mapping
 const KNOWN_PREFIXES = Object.values(NAMESPACE_MAPPINGS)
   .flat()
-  .slice()
   .sort((a, b) => b.length - a.length)
 const PREFIX_TO_NAMESPACES = (() => {
   const map = new Map()
@@ -226,8 +227,8 @@ export function extractSourceConsumers(content) {
     ts.forEachChild(node, index)
   }
   index(source)
-  const classes = new Set(),
-    paint = new Set()
+  const classes = new Set()
+  const paint = new Set()
   function binding(identifier) {
     // Lexical ancestors distinguish same-named constants in separate functions.
     for (let scope = identifier.parent; scope; scope = scope.parent) {
@@ -251,33 +252,40 @@ export function extractSourceConsumers(content) {
     const child = (value) => collect(value, output, next)
     switch (node.kind) {
       case ts.SyntaxKind.StringLiteral:
-      case ts.SyntaxKind.NoSubstitutionTemplateLiteral:
+      case ts.SyntaxKind.NoSubstitutionTemplateLiteral: {
         output.add(node.text)
         break
-      case ts.SyntaxKind.TemplateExpression:
+      }
+      case ts.SyntaxKind.TemplateExpression: {
         output.add(node.head.text)
         for (const span of node.templateSpans) {
           child(span.expression)
           output.add(span.literal.text)
         }
         break
-      case ts.SyntaxKind.Identifier:
+      }
+      case ts.SyntaxKind.Identifier: {
         child(binding(node))
         break
-      case ts.SyntaxKind.ConditionalExpression:
+      }
+      case ts.SyntaxKind.ConditionalExpression: {
         child(node.whenTrue)
         child(node.whenFalse)
         break
-      case ts.SyntaxKind.PropertyAssignment:
+      }
+      case ts.SyntaxKind.PropertyAssignment: {
         child(node.initializer)
         break
-      case ts.SyntaxKind.ShorthandPropertyAssignment:
+      }
+      case ts.SyntaxKind.ShorthandPropertyAssignment: {
         child(node.name)
         break
-      case ts.SyntaxKind.CallExpression:
+      }
+      case ts.SyntaxKind.CallExpression: {
         node.arguments.forEach(child)
         break
-      case ts.SyntaxKind.ObjectLiteralExpression:
+      }
+      case ts.SyntaxKind.ObjectLiteralExpression: {
         for (const prop of node.properties) {
           // clsx({ "bg-example": enabled }) uses class names as keys.
           if (ts.isPropertyAssignment(prop) && ts.isStringLiteral(prop.name)) {
@@ -286,13 +294,16 @@ export function extractSourceConsumers(content) {
           child(prop)
         }
         break
-      case ts.SyntaxKind.ArrayLiteralExpression:
+      }
+      case ts.SyntaxKind.ArrayLiteralExpression: {
         node.elements.forEach(child)
         break
-      case ts.SyntaxKind.BinaryExpression:
+      }
+      case ts.SyntaxKind.BinaryExpression: {
         child(node.left)
         child(node.right)
         break
+      }
       case ts.SyntaxKind.ParenthesizedExpression:
       case ts.SyntaxKind.AsExpression:
       case ts.SyntaxKind.SatisfiesExpression:
@@ -301,12 +312,14 @@ export function extractSourceConsumers(content) {
       case ts.SyntaxKind.SpreadElement:
       case ts.SyntaxKind.SpreadAssignment:
       case ts.SyntaxKind.ElementAccessExpression:
-      case ts.SyntaxKind.PropertyAccessExpression:
+      case ts.SyntaxKind.PropertyAccessExpression: {
         // Dynamic lookup may select any entry in a local class/style map.
         child(node.expression)
         break
-      default:
+      }
+      default: {
         break
+      }
     }
   }
   function collectCompound(node) {
@@ -377,8 +390,8 @@ export function extractSourceConsumers(content) {
 }
 
 function stripClassModifiers(className) {
-  let depth = 0,
-    last = 0
+  let depth = 0
+  let last = 0
   for (let index = 0; index < className.length; index += 1) {
     const char = className[index]
     if (char === "\\") {
@@ -395,7 +408,7 @@ function stripClassModifiers(className) {
       last = index + 1
     }
   }
-  return className.slice(last).replace(/^!|!$/g, "")
+  return className.slice(last).replaceAll(/^!|!$/g, "")
 }
 
 /**
@@ -466,7 +479,7 @@ function loadTokenUsageInputs() {
     ],
   })
   for (const file of componentFiles) {
-    const content = fs.readFileSync(path.join(ROOT, file), "utf8")
+    const content = fs.readFileSync(path.join(ROOT, file), "utf-8")
     componentSources.set(file, content)
     // style={{ '--var': value }} or object entries '--var': value
     for (const m of content.matchAll(INLINE_TOKEN_REGEX)) {
@@ -500,7 +513,7 @@ function extractTokensFromArbitraryUtility(className) {
   for (const m of className.matchAll(ARBITRARY_BARE_TOKEN_REGEX)) {
     tokens.add(m[1])
   }
-  return Array.from(tokens)
+  return [...tokens]
 }
 
 function findMissingTokens(

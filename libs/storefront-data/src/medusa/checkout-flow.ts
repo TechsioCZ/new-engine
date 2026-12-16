@@ -1,11 +1,10 @@
 import type { HttpTypes } from "@medusajs/types"
 import type { QueryClient } from "@tanstack/react-query"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+
 import type { MedusaCompleteCartResult } from "../cart/medusa-service"
-import {
-  type ActiveCartQueryKeyMatcher,
-  getCachedCartById,
-} from "../shared/cart-cache-sync"
+import { getCachedCartById } from "../shared/cart-cache-sync"
+import type { ActiveCartQueryKeyMatcher } from "../shared/cart-cache-sync"
 import {
   resolveCheckoutCartInput,
   resolveEffectiveCheckoutCart,
@@ -15,10 +14,8 @@ import {
 import { createErrorWithStage } from "../shared/error-utils"
 import { toPlainRecord } from "../shared/object-utils"
 import type { StorageValueStore } from "../shared/storage-value-store"
-import {
-  createMedusaCartFlow,
-  type MedusaCartFlowStorefront,
-} from "./cart-flow"
+import { createMedusaCartFlow } from "./cart-flow"
+import type { MedusaCartFlowStorefront } from "./cart-flow"
 
 type MedusaCheckoutShippingHook = (
   input: {

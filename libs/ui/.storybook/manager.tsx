@@ -18,12 +18,10 @@ import {
   WithTooltip,
 } from "storybook/internal/components"
 import { addons, types, useGlobals } from "storybook/manager-api"
+
 import { builtInBrands, businessBrand } from "../src/theme/built-in-brands"
-import {
-  availableModeSettings,
-  type BrandDefinition,
-  type ModeSetting,
-} from "../src/theme/theme-config"
+import { availableModeSettings } from "../src/theme/theme-config"
+import type { BrandDefinition, ModeSetting } from "../src/theme/theme-config"
 
 const MODE_LABELS: Record<ModeSetting, string> = {
   light: "Light",

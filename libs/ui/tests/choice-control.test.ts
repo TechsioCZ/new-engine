@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs"
-import {
-  type ComponentPropsWithRef,
-  createElement as h,
-  type KeyboardEvent,
-} from "react"
+
+import { createElement as h } from "react"
+import type { ComponentPropsWithRef, KeyboardEvent } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, test, vi } from "vitest"
+
 import {
   getControlledChoiceInputProps,
   handleChoiceArrowKey,
@@ -56,6 +55,7 @@ describe("consumer-first choice events", () => {
       expect(props.defaultChecked).toBeUndefined()
     }
   )
+
   it.each(events)(
     "runs observational %s before the machine exactly once",
     (key) => {
@@ -68,6 +68,7 @@ describe("consumer-first choice events", () => {
       expect(calls).toEqual(["consumer", "machine"])
     }
   )
+
   it("preserves native props and the consumer ref", () => {
     const ref = vi.fn()
     const props: ComponentPropsWithRef<"input"> = mergeChoiceInputProps(
@@ -83,9 +84,9 @@ describe("consumer-first choice events", () => {
   })
 })
 
-it("scopes silent reset notifications to one machine and releases suppression after errors", () => {
-  const first = {},
-    second = {}
+test("scopes silent reset notifications to one machine and releases suppression after errors", () => {
+  const first = {}
+  const second = {}
   expect(isSilentChoiceReset(first)).toBe(false)
   expect(() =>
     runSilentChoiceReset(first, () => {
@@ -101,7 +102,7 @@ it("scopes silent reset notifications to one machine and releases suppression af
   expect(isSilentChoiceReset(first)).toBe(false)
 })
 
-it("owns arrows once, wraps both ways and respects cancellation/modifiers", () => {
+test("owns arrows once, wraps both ways and respects cancellation/modifiers", () => {
   const inputs = Array.from({ length: 3 }, () => ({
     matches: () => false,
     parentElement: null,
@@ -131,20 +132,20 @@ it("owns arrows once, wraps both ways and respects cancellation/modifiers", () =
   expect(inputs[2]?.click).toHaveBeenCalledOnce()
 })
 
-it("keeps internal lifecycle contracts out of server-safe public utils and Checkbox", () => {
+test("keeps internal lifecycle contracts out of server-safe public utils and Checkbox", () => {
   const utils = readFileSync(
     new URL("../src/utils.ts", import.meta.url),
-    "utf8"
+    "utf-8"
   )
   const checkbox = readFileSync(
     new URL("../src/atoms/checkbox.tsx", import.meta.url),
-    "utf8"
+    "utf-8"
   )
   expect(utils).not.toMatch(publicHookPattern)
   expect(checkbox).not.toMatch(publicChoicePattern)
 })
 
-it("honors explicit radio group names rather than dangling generated label IDs", () => {
+test("honors explicit radio group names rather than dangling generated label IDs", () => {
   const named = { "aria-label": "Delivery", children: null }
   for (const element of [h(RadioGroup, named), h(RadioCard, named)]) {
     const html = renderToStaticMarkup(element)

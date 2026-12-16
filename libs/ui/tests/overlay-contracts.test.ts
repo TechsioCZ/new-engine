@@ -1,7 +1,9 @@
-import { createElement, createRef, type ReactNode, type RefObject } from "react"
+import { createElement, createRef } from "react"
+import type { ReactNode, RefObject } from "react"
 import { createPortal } from "react-dom"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vitest"
+
 import { Tooltip } from "../src/atoms/tooltip"
 import {
   OverlayContainerProvider,
@@ -23,7 +25,7 @@ function template(props: Partial<Parameters<typeof PopoverTemplate>[0]> = {}) {
     createElement(PopoverTemplate, {
       defaultOpen: true,
       trigger: "Delivery details",
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: "Standard delivery takes 2–4 days.",
       ...props,
     })
@@ -50,7 +52,7 @@ test("tooltip forwards custom element IDs and accessible labels", () => {
   const markup = renderToStaticMarkup(
     createElement(Tooltip, {
       content: "Hint",
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: "Trigger",
       defaultOpen: true,
       "aria-label": "Delivery hint",
@@ -79,7 +81,7 @@ test("icon-only popover close preserves the caller's name and size", () => {
   const markup = renderToStaticMarkup(
     createElement(Popover, {
       defaultOpen: true,
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: createElement(Popover.CloseTrigger, {
         "aria-label": "Dismiss delivery details",
         size: "sm",
@@ -97,10 +99,10 @@ test("overlay portals render server-safe children without resolving a DOM root",
   const markup = renderToStaticMarkup(
     createElement(OverlayContainerProvider, {
       container: null,
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: createElement(OverlayPortal, {
         getRootNode,
-        // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+        // createElement needs required children in the typed props argument.
         children: createElement("span", null, "Nested popup"),
       }),
     })
@@ -112,7 +114,7 @@ test("disabled overlay portals preserve their children during server rendering",
   const markup = renderToStaticMarkup(
     createElement(OverlayPortal, {
       disabled: true,
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: createElement("button", { type: "button" }, "Inline popup"),
     })
   )
@@ -129,13 +131,13 @@ function observePortalTarget(
   try {
     let node: ReactNode = createElement(OverlayPortal, {
       ...props,
-      // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+      // createElement needs required children in the typed props argument.
       children: "Popup",
     })
     for (const container of [...containers].reverse()) {
       node = createElement(OverlayContainerProvider, {
         container,
-        // biome-ignore lint/correctness/noChildrenProp: createElement needs required children in the typed props argument.
+        // createElement needs required children in the typed props argument.
         children: node,
       })
     }

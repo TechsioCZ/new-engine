@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { formatDatePickerSegmentAnnouncement } from "../../src/molecules/date-picker"
 
 const day = { type: "day", text: "2", isPlaceholder: false }

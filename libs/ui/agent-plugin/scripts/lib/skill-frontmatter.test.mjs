@@ -2,9 +2,9 @@ import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { join, resolve } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
+
 import {
   AUTHORED_PREREQUISITES,
   AUTHORED_SKILLS,
@@ -18,10 +18,10 @@ import {
   validateSkillPrerequisites,
 } from "./skill-frontmatter.mjs"
 
-const plugin = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
+const plugin = resolve(import.meta.dirname, "../..")
 const ui = resolve(plugin, "..")
 const canonical = (name) =>
-  readFileSync(join(ui, "skills", name, "SKILL.md"), "utf8")
+  readFileSync(join(ui, "skills", name, "SKILL.md"), "utf-8")
 // Run locally through owned-temp-dir; CI/standalone runs retain finally-based cleanup.
 function withScratch(script, args = []) {
   const scratch = mkdtempSync(
@@ -32,7 +32,7 @@ function withScratch(script, args = []) {
       process.execPath,
       ["--input-type=module", "--eval", script, ...args],
       {
-        encoding: "utf8",
+        encoding: "utf-8",
         env: { ...process.env, OWNED_TEMP_DIR: scratch },
       }
     )
@@ -137,7 +137,7 @@ test("required local and sibling references are declared, preserved and validate
 
 test("CMS editor guidance lists only the implemented PageHeader action", () => {
   for (const base of [join(ui, "skills"), join(plugin, "skills")]) {
-    const source = readFileSync(join(base, "ux-guidelines/SKILL.md"), "utf8")
+    const source = readFileSync(join(base, "ux-guidelines/SKILL.md"), "utf-8")
     const editor = source
       .split("### Full-page record editor")[1]
       .split("### Feedback surface decision")[0]
@@ -155,7 +155,7 @@ test("CMS editor guidance lists only the implemented PageHeader action", () => {
 
 test("bundled consumer rules refer to installed exports, with deterministic resource conversion", () => {
   for (const resource of BUNDLED_RESOURCES) {
-    const source = readFileSync(join(ui, resource.source), "utf8")
+    const source = readFileSync(join(ui, resource.source), "utf-8")
     const result = toPortableResource(source, resource.path)
     assert.equal(toPortableResource(result, resource.path), result)
     if (resource.path.endsWith("consumer_app_usage_rules.md")) {
@@ -171,7 +171,7 @@ test("authored workflow prerequisites are generated without replacing authored c
   for (const name of AUTHORED_SKILLS) {
     const source = readFileSync(
       join(plugin, "skills", name, "SKILL.md"),
-      "utf8"
+      "utf-8"
     )
     const result = toAuthoredPortableSkill(source, name)
     assert.ok(splitSkill(result).body.endsWith(splitSkill(source).body))
@@ -189,7 +189,7 @@ test("authored workflow prerequisites are generated without replacing authored c
 
 test("portable validation fails on undeclared authored prerequisites and resources", () => {
   const source = toAuthoredPortableSkill(
-    readFileSync(join(plugin, "skills/ui-component-usage/SKILL.md"), "utf8"),
+    readFileSync(join(plugin, "skills/ui-component-usage/SKILL.md"), "utf-8"),
     "ui-component-usage"
   )
   const missing = source
@@ -290,7 +290,7 @@ for (const { skill, index, bad, good } of checks) {
     ]) {
       const run = spawnSync("/bin/sh", ["-c", fixtureCommand], {
         input: `${lines.join("\n")}\n`,
-        encoding: "utf8",
+        encoding: "utf-8",
       })
       assert.equal(run.status, expected, run.stderr || run.stdout)
       if (expected === 0) {
@@ -408,7 +408,7 @@ test("obsolete build target does not appear in canonical or bundled assigned ski
     "ui-kit-workflow-orchestrator",
   ]) {
     for (const base of [join(ui, "skills"), join(plugin, "skills")]) {
-      const source = readFileSync(join(base, name, "SKILL.md"), "utf8")
+      const source = readFileSync(join(base, name, "SKILL.md"), "utf-8")
       assert.doesNotMatch(source, /\bui:build\b/)
       assert.match(source, /pnpm --dir libs\/ui build/)
     }

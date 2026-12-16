@@ -9,13 +9,10 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the table-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type Ref,
-  useContext,
-} from "react"
+import { createContext, useContext } from "react"
+import type { ComponentPropsWithoutRef, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
@@ -157,11 +154,10 @@ function useTableContext() {
 }
 
 // Root component
-interface TableProps
-  extends VariantProps<typeof tableVariants>,
-    ComponentPropsWithoutRef<"table"> {
+type TableProps = {
   ref?: Ref<HTMLTableElement>
-}
+} & VariantProps<typeof tableVariants> &
+  ComponentPropsWithoutRef<"table">
 
 export function Table({
   appearance: appearanceProp,
@@ -212,9 +208,9 @@ export function Table({
 }
 
 // Caption component
-interface TableCaptionProps extends ComponentPropsWithoutRef<"caption"> {
+type TableCaptionProps = {
   ref?: Ref<HTMLTableCaptionElement>
-}
+} & ComponentPropsWithoutRef<"caption">
 
 Table.Caption = function TableCaption({
   children,
@@ -232,9 +228,9 @@ Table.Caption = function TableCaption({
 }
 
 // Header component
-interface TableHeaderProps extends ComponentPropsWithoutRef<"thead"> {
+type TableHeaderProps = {
   ref?: Ref<HTMLTableSectionElement>
-}
+} & ComponentPropsWithoutRef<"thead">
 
 Table.Header = function TableHeader({
   children,
@@ -252,9 +248,9 @@ Table.Header = function TableHeader({
 }
 
 // Body component
-interface TableBodyProps extends ComponentPropsWithoutRef<"tbody"> {
+type TableBodyProps = {
   ref?: Ref<HTMLTableSectionElement>
-}
+} & ComponentPropsWithoutRef<"tbody">
 
 Table.Body = function TableBody({
   children,
@@ -272,9 +268,9 @@ Table.Body = function TableBody({
 }
 
 // Footer component
-interface TableFooterProps extends ComponentPropsWithoutRef<"tfoot"> {
+type TableFooterProps = {
   ref?: Ref<HTMLTableSectionElement>
-}
+} & ComponentPropsWithoutRef<"tfoot">
 
 Table.Footer = function TableFooter({
   children,
@@ -292,10 +288,10 @@ Table.Footer = function TableFooter({
 }
 
 // Row component
-interface TableRowProps extends ComponentPropsWithoutRef<"tr"> {
+type TableRowProps = {
   ref?: Ref<HTMLTableRowElement>
   selected?: boolean
-}
+} & ComponentPropsWithoutRef<"tr">
 
 Table.Row = function TableRow({
   children,

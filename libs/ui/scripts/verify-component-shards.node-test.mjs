@@ -1,9 +1,12 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: assertThrowsText is a helper called from test callbacks. */
+/** assertThrowsText is a helper called from test callbacks. */
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
+import { createVisualMatrix } from "../test/visual-projects.mjs"
+import { behaviorShardPlan } from "./component-behavior-shards.mjs"
 import {
   assertChangedShard,
   loadChangedShards,
@@ -11,9 +14,6 @@ import {
   summarizeChangedShards,
   verifyShards,
 } from "./verify-component-shards.mjs"
-
-import { createVisualMatrix } from "../test/visual-projects.mjs"
-import { behaviorShardPlan } from "./component-behavior-shards.mjs"
 
 /** @param {object} stats */
 function cleanReport(stats = {}) {
@@ -377,9 +377,8 @@ describe("verifyShards", () => {
           scope: "ui",
           groups: { desktop: 2 },
         }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) => {
         assertThrowsText(
@@ -398,9 +397,8 @@ describe("verifyShards", () => {
     withShardTree(
       {
         "expected.json": expectedPlan({ scope: "ui", groups: { desktop: 1 } }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
         [`${shardFolder("rest", 1)}/all.json`]: JSON.stringify(cleanReport()),
       },
       (root) => {
@@ -543,6 +541,14 @@ describe("verifyShards", () => {
   })
 })
 
+/** The report a sibling shard writes: a `none` marker, a clean visual run or a behavior run. */
+function siblingReport(sibling, none) {
+  if (none) {
+    return { mode: "none" }
+  }
+  return sibling === "visual" ? cleanReport() : behaviorReport(sibling, 1, 1)
+}
+
 function behaviorReport(group, index, total) {
   return {
     ...cleanReport(),
@@ -592,9 +598,8 @@ describe("behavior allocation coverage gate", () => {
         [`${shardFolder("visual", 1)}/index.json`]: JSON.stringify({
           entries: { a: { id: "a", type: "story" } },
         }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) =>
         assertThrowsText(
@@ -612,9 +617,8 @@ describe("behavior allocation coverage gate", () => {
     withShardTree(
       {
         "expected.json": expectedPlan({ scope: "ui", groups: { desktop: 1 } }),
-        [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-          cleanReport()
-        ),
+        [`${shardFolder("desktop", 1)}/all.json`]:
+          JSON.stringify(cleanReport()),
       },
       (root) =>
         assertThrowsText(
@@ -664,9 +668,8 @@ describe("behavior allocation coverage gate", () => {
             scope: "ui",
             groups: { desktop: 2 },
           }),
-          [`${shardFolder("desktop", 1)}/all.json`]: JSON.stringify(
-            cleanReport()
-          ),
+          [`${shardFolder("desktop", 1)}/all.json`]:
+            JSON.stringify(cleanReport()),
           [`${folder}/all.json`]: JSON.stringify(cleanReport()),
         },
         (root) =>
@@ -697,13 +700,7 @@ describe("bundle artifact evidence", () => {
           const none = sibling === group ? !visualNone : visualNone
           files[
             `${shardFolder(sibling, 1)}/${none ? "changed-none.json" : "all.json"}`
-          ] = JSON.stringify(
-            none
-              ? { mode: "none" }
-              : sibling === "visual"
-                ? cleanReport()
-                : behaviorReport(sibling, 1, 1)
-          )
+          ] = JSON.stringify(siblingReport(sibling, none))
         }
         withShardTree(files, (root) =>
           assertThrowsText(
@@ -755,8 +752,9 @@ describe("bundle artifact evidence", () => {
         if (
           group === "mobile" &&
           behaviorShardPlan(group, { index, total: 6 }).emptyAllocation
-        )
+        ) {
           emptyIndex = index
+        }
       }
     }
     assert.ok(emptyIndex)

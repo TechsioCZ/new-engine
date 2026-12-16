@@ -3,6 +3,7 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import meta, {
   AnimationSpeed,
   InteractionIsolation,
@@ -71,7 +72,7 @@ describe("Skeleton story clearance", () => {
       expect(comparison?.classList.contains(name)).toBe(true)
     }
     expect(comparison?.children).toHaveLength(3)
-    for (const column of Array.from(comparison?.children ?? [])) {
+    for (const column of comparison?.children ?? []) {
       expect(column.classList.contains("min-w-0")).toBe(true)
     }
   })
@@ -102,7 +103,7 @@ describe("Skeleton story clearance", () => {
       await act(async () => toggle.click())
       const stack = canvas.firstElementChild
       expect(stack?.className).toBe("flex w-full max-w-md flex-col gap-250")
-      const actions = Array.from(canvas.querySelectorAll("button"))
+      const actions = [...canvas.querySelectorAll("button")]
       expect(actions.map((button) => button.textContent)).toEqual([
         "Toggle loading",
         "Root action",

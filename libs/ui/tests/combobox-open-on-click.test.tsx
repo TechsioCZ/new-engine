@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
-import { act, type ReactElement } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactElement } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { afterEach, describe, expect, it } from "vitest"
+
 import { Combobox } from "../src/molecules/combobox"
 
 const items = [
@@ -13,7 +16,7 @@ let mounted: { root: Root; container: HTMLElement } | null = null
 
 async function mount(element: ReactElement) {
   const container = document.createElement("div")
-  document.body.appendChild(container)
+  document.body.append(container)
   const root = createRoot(container)
   await act(() => {
     root.render(element)

@@ -1,10 +1,7 @@
-import {
-  type CalendarDate,
-  CalendarDateTime,
-  parseZonedDateTime,
-  type ZonedDateTime,
-} from "@internationalized/date"
+import { CalendarDateTime, parseZonedDateTime } from "@internationalized/date"
+import type { CalendarDate, ZonedDateTime } from "@internationalized/date"
 import { describe, expectTypeOf, it } from "vitest"
+
 import type {
   DatePickerDayRangeRootProps,
   DatePickerDayRootProps,

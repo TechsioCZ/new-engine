@@ -12,14 +12,17 @@
  */
 import type { ReactNode } from "react"
 import { useRef, useState } from "react"
+
 import { ActionIcon } from "../../src/atoms/action-icon"
 import { Button } from "../../src/atoms/button"
-import { Icon, type IconType } from "../../src/atoms/icon"
+import { Icon } from "../../src/atoms/icon"
+import type { IconType } from "../../src/atoms/icon"
 import { StatusText } from "../../src/atoms/status-text"
 import { Tooltip } from "../../src/atoms/tooltip"
 import { Dialog } from "../../src/molecules/dialog"
 import { SearchForm } from "../../src/molecules/search-form"
-import { type TreeNode, TreeView } from "../../src/molecules/tree-view"
+import { TreeView } from "../../src/molecules/tree-view"
+import type { TreeNode } from "../../src/molecules/tree-view"
 import { contentEntries, customers, orders, storefrontProducts } from "./data"
 
 type FrameProps = {
@@ -53,7 +56,7 @@ export function Frame({ top, left, right, flush, children }: FrameProps) {
               ? "flex min-w-0 flex-1 flex-col overflow-y-auto focus-visible:ring-2 focus-visible:ring-ring-default focus-visible:ring-inset"
               : "flex min-w-0 flex-1 flex-col gap-250 overflow-y-auto p-250 focus-visible:ring-2 focus-visible:ring-ring-default focus-visible:ring-inset"
           }
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: Page content is the shell's only scroll viewport.
+          // Page content is the shell's only scroll viewport.
           tabIndex={0}
         >
           {children}

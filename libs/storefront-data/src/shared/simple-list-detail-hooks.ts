@@ -3,11 +3,9 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query"
-import {
-  type CacheConfig,
-  type CacheStrategy,
-  getPrefetchCacheOptions,
-} from "./cache-config"
+
+import { getPrefetchCacheOptions } from "./cache-config"
+import type { CacheConfig, CacheStrategy } from "./cache-config"
 import { toErrorMessage } from "./error-utils"
 import type { QueryResult, SuspenseQueryResult } from "./hook-result-types"
 import type {
@@ -16,7 +14,8 @@ import type {
   SuspenseQueryOptions,
 } from "./hook-types"
 import { resolvePagination } from "./pagination"
-import { type PrefetchSkipMode, shouldSkipPrefetch } from "./prefetch"
+import { shouldSkipPrefetch } from "./prefetch"
+import type { PrefetchSkipMode } from "./prefetch"
 import type { QueryKey } from "./query-keys"
 import { useDelayedPrefetchController } from "./use-delayed-prefetch-controller"
 

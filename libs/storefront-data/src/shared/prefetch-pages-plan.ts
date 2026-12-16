@@ -14,8 +14,7 @@ export type PrefetchPagesPlan = {
   low: number[]
 }
 
-const uniquePages = (pages: readonly number[]): number[] =>
-  Array.from(new Set(pages))
+const uniquePages = (pages: readonly number[]): number[] => [...new Set(pages)]
 
 const pushPageIfValid = (
   pages: number[],

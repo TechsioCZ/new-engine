@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+
 import {
   createNumericInputEditing,
   syncNumericInputValue,
@@ -97,6 +98,7 @@ describe("NumericInput edit ownership", () => {
       expect(view.input.setSelectionRange).not.toHaveBeenCalled()
     }
   })
+
   it("uses the component parser for locale-aware numeric acknowledgements", () => {
     const editing = createNumericInputEditing((value) =>
       Number.parseFloat(value.replace(",", "."))

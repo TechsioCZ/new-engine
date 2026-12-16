@@ -32,7 +32,7 @@ const MISE_NODE_RE = /^node\s*=\s*"([^"]+)"/m
 function npmView(args) {
   return JSON.parse(
     execFileSync("npm", ["view", ...args, "--json"], {
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     })
   )
@@ -85,7 +85,7 @@ function copyTree(source, target) {
 }
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"))
+  return JSON.parse(fs.readFileSync(file, "utf-8"))
 }
 
 function writeJson(file, value) {
@@ -127,7 +127,7 @@ function mergeLocales(appDir) {
 // Let pnpm provision the Node.js version the workspace pins in .mise.toml, so
 // installs and scripts work without mise or a matching global Node.js.
 function addNodeRuntime(workspaceRoot) {
-  const mise = fs.readFileSync(path.join(workspaceRoot, ".mise.toml"), "utf8")
+  const mise = fs.readFileSync(path.join(workspaceRoot, ".mise.toml"), "utf-8")
   const version = mise.match(MISE_NODE_RE)?.[1]
   if (!version) {
     throw new Error("[techsio-overlay] .mise.toml does not pin node")

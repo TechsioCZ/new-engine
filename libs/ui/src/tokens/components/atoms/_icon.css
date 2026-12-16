@@ -206,9 +206,9 @@
 
 @media (forced-colors: active) {
   :where(span, i, svg):is([class*="token-icon-"], [class*="icon-["]):is(
-    [data-disabled]:not([data-disabled="false"]),
-    [aria-disabled="true"]
-  ),
+      [data-disabled]:not([data-disabled="false"]),
+      [aria-disabled="true"]
+    ),
   :is(
       [data-disabled]:not([data-disabled="false"]),
       [aria-disabled="true"],

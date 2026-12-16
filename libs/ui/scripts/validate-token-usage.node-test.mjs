@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
+
 import { compile } from "tailwindcss"
+
 import {
   collectFileErrors,
   extractTailwindClasses,
@@ -22,7 +24,7 @@ describe("fractional dimension utilities", () => {
       const compiler = await compile("@tailwind utilities;")
       const css = compiler.build([`${prefix}-4/5`])
       assert.ok(
-        css.replace(WHITESPACE, "").includes(`${property}:calc(4/5*100%);`)
+        css.replaceAll(WHITESPACE, "").includes(`${property}:calc(4/5*100%);`)
       )
       assert.deepEqual(findMissingTokens(`${prefix}-4/5`, new Set()), [])
     })

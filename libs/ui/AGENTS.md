@@ -38,7 +38,7 @@ Run these commands from the repository root. The registered Nx project is `ui-ki
 - `pnpm --dir libs/ui storybook`   # Component preview
 - `pnpm --dir libs/ui build`       # Build library
 - `pnpm --dir libs/ui validate:tokens`   # Token validation
-- `bunx biome check --write <file>`   # Lint-specific file (never ".")
+- `bunx ultracite fix <file>`   # Lint-specific file (never ".")
 
 ## PR Descriptions (CLI)
 

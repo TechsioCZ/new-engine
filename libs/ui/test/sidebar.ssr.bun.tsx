@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test"
+
 import { renderToString } from "react-dom/server"
+
 import { Sidebar } from "../src/organisms/sidebar"
 
 test("fixed-side policy is reflected in the first server render", () => {

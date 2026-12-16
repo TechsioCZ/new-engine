@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
+
 import type { CacheConfig } from "../shared/cache-config"
 import { createCacheConfig } from "../shared/cache-config"
 import { toErrorMessage } from "../shared/error-utils"
 import type { ReadQueryOptions } from "../shared/hook-types"
 import type { QueryNamespace } from "../shared/query-keys"
 import { createProductAttributeQueryKeys } from "./query-keys"
-import {
-  createProductAttributeQueryOptionsFactory,
-  type ProductAttributeQueryOptionsFactory,
-} from "./query-options"
+import { createProductAttributeQueryOptionsFactory } from "./query-options"
+import type { ProductAttributeQueryOptionsFactory } from "./query-options"
 import type {
   ProductAttributeQueryKeys,
   ProductAttributeService,

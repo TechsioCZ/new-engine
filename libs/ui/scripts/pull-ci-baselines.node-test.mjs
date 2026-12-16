@@ -1,10 +1,12 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: assertThrowsText is a helper called from test callbacks. */
+/** assertThrowsText is a helper called from test callbacks. */
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
 import { PNG } from "pngjs"
+
 import {
   assertUsable,
   chooseRun,

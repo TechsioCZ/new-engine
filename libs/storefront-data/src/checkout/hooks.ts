@@ -1,5 +1,4 @@
 import {
-  type QueryClient,
   useMutation,
   useQueries,
   useQuery,
@@ -7,18 +6,20 @@ import {
   useSuspenseQueries,
   useSuspenseQuery,
 } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
+
 import type { CartQueryKeys } from "../cart/types"
 import {
-  type CacheConfig,
   createCacheConfig,
   getPrefetchCacheOptions,
 } from "../shared/cache-config"
+import type { CacheConfig } from "../shared/cache-config"
 import {
-  type ActiveCartQueryKeyMatcher,
   getCachedCartById,
   patchCartCaches,
   syncCartCaches,
 } from "../shared/cart-cache-sync"
+import type { ActiveCartQueryKeyMatcher } from "../shared/cart-cache-sync"
 import type { QueryNamespace } from "../shared/query-keys"
 import { createCheckoutQueryKeys } from "./query-keys"
 import type {
@@ -131,7 +132,7 @@ export function createCheckoutHooks<
 
   const buildCalculatedById = (
     calculatedOptions: TShippingOption[],
-    calculatedQueries: Array<{ data: TShippingOption | undefined }>
+    calculatedQueries: { data: TShippingOption | undefined }[]
   ) => {
     const calculatedById = new Map<string, TShippingOption>()
     for (const [index, query] of calculatedQueries.entries()) {

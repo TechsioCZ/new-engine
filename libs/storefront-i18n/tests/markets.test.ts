@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { defineStorefrontMarkets } from "../src/core/markets"
 
 const resolver = defineStorefrontMarkets({
@@ -16,7 +17,7 @@ const resolver = defineStorefrontMarkets({
   },
 })
 
-describe("defineStorefrontMarkets", () => {
+describe(defineStorefrontMarkets, () => {
   it("resolves normalized hosts before accepted languages", () => {
     expect(
       resolver.resolveMarket({

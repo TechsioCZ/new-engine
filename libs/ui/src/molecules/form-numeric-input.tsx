@@ -9,9 +9,12 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the form-numeric-input-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import { type ReactNode, useId } from "react"
+import { useId } from "react"
+import type { ReactNode } from "react"
+
 import { Label } from "../atoms/label"
-import { NumericInput, type NumericInputProps } from "../atoms/numeric-input"
+import { NumericInput } from "../atoms/numeric-input"
+import type { NumericInputProps } from "../atoms/numeric-input"
 import { StatusText } from "../atoms/status-text"
 import { joinDescribedBy } from "../internal/described-by"
 import { useUIDefaults } from "../theme/ui-provider"

@@ -9,23 +9,17 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the radio-group-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  connect,
-  machine,
-  type ValueChangeDetails,
-  type Props as ZagRadioGroupProps,
-  type ItemProps as ZagRadioItemProps,
+import { connect, machine } from "@zag-js/radio-group"
+import type {
+  ValueChangeDetails,
+  Props as ZagRadioGroupProps,
+  ItemProps as ZagRadioItemProps,
 } from "@zag-js/radio-group"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type ReactNode,
-  type Ref,
-  useContext,
-  useId,
-} from "react"
+import { createContext, useContext, useId } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Label } from "../atoms/label"
 import { StatusText as StatusTextComponent } from "../atoms/status-text"
 import {
@@ -39,15 +33,18 @@ import {
   useChoiceFocusRecovery,
 } from "../internal/choice-control"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
-/** @internal One reset integration for both radio compositions. */
+/**
+ * One reset integration for both radio compositions.
+ * @internal
+ */
 export const radioChoiceMachine: typeof machine = {
   ...machine,
   implementations: {
@@ -232,7 +229,7 @@ type RadioGroupContextValue = {
   statusTextId: string
 } & DescribedBy
 
-const ignoreDescription = () => () => undefined
+const ignoreDescription = () => () => {}
 
 const RadioGroupContext = createContext<RadioGroupContextValue | null>(null)
 
@@ -464,7 +461,7 @@ RadioGroup.Item = function RadioGroupItem({
 
   return (
     <RadioGroupItemContext.Provider value={{ itemProps, ...descriptions }}>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: The compound hidden input is rendered by children and shares these Zag item props. */}
+      {/* The compound hidden input is rendered by children and shares these Zag item props. */}
       <label
         className={styles.item({ className })}
         ref={ref}

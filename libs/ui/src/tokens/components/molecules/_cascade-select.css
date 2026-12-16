@@ -88,9 +88,8 @@
   inline-size: min(
     var(--container-cascade-select-column),
     calc(
-      var(--available-width, 100vw) /
-      2 -
-      var(--border-width-cascade-select-column)
+      var(--available-width, 100vw) / 2 -
+        var(--border-width-cascade-select-column)
     )
   );
 }
@@ -159,8 +158,8 @@
   [data-part="clear-trigger"] {
     inset-inline-end: calc(
       var(--cascade-select-trigger-padding) +
-      var(--cascade-select-chevron-size) +
-      var(--border-width-cascade-select-trigger)
+        var(--cascade-select-chevron-size) +
+        var(--border-width-cascade-select-trigger)
     );
   }
   &:has([data-part="clear-trigger"]:not([hidden], [data-readonly]))

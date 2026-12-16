@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
+
 import ts from "typescript"
 
 const clientAPIs = new Set([
@@ -221,7 +222,7 @@ export function getClientBoundaryModules(sourceRoot) {
       )
       .map((filename) => {
         const absolute = path.resolve(sourceRoot, filename)
-        return [absolute, readFileSync(absolute, "utf8")]
+        return [absolute, readFileSync(absolute, "utf-8")]
       })
   )
   return detectClientBoundaries(sources, sourceRoot)
@@ -239,12 +240,10 @@ export function hasClientDirective(source) {
     ts.ScriptKind.JS
   )
   for (const statement of file.statements) {
-    if (
-      !(
-        ts.isExpressionStatement(statement) &&
-        ts.isStringLiteral(statement.expression)
-      )
-    ) {
+    if (!(
+      ts.isExpressionStatement(statement) &&
+      ts.isStringLiteral(statement.expression)
+    )) {
       return false
     }
     if (statement.expression.text === "use client") {

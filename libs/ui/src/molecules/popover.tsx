@@ -9,32 +9,35 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the popover-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  connect,
-  machine,
-  type Api as PopoverApi,
-  type Props as PopoverMachineProps,
-  type Placement as PopoverPlacement,
-  type PositioningOptions as PopoverPositioningOptions,
+import { connect, machine } from "@zag-js/popover"
+import type {
+  Api as PopoverApi,
+  Props as PopoverMachineProps,
+  Placement as PopoverPlacement,
+  PositioningOptions as PopoverPositioningOptions,
 } from "@zag-js/popover"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type Dispatch,
-  type MouseEvent,
-  type ReactNode,
-  type Ref,
-  type SetStateAction,
   useContext,
   useId,
   useLayoutEffect,
   useState,
 } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  Dispatch,
+  MouseEvent,
+  ReactNode,
+  Ref,
+  SetStateAction,
+} from "react"
 import { createPortal } from "react-dom"
 import type { VariantProps } from "tailwind-variants"
+
 import { ActionIcon } from "../atoms/action-icon"
-import { Button, type ButtonProps } from "../atoms/button"
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import {
   OverlayContainerProvider,
   OverlayPortal as Portal,

@@ -59,8 +59,8 @@
    * columns before splitting ordinary names; unbroken long names still wrap. */
   &[data-size="lg"] {
     grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, var(--width-color-select-caption-lg)), 1fr)
-      );
+      auto-fit,
+      minmax(min(100%, var(--width-color-select-caption-lg)), 1fr)
+    );
   }
 }

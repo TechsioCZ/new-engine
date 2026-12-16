@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 const desktopViewport = { height: 800, width: 1280 }
 const mobileViewport = { height: 800, width: 768 }
@@ -27,7 +28,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("keeps Playground Controls and panel expansion in sync", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Storybook Controls are covered once on desktop"
@@ -72,7 +73,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("preserves focus intent across repeated breakpoint changes", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Responsive behavior is covered once with explicit viewports"
@@ -125,7 +126,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("falls back from a fixed panel to its mobile trigger", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Responsive behavior is covered once with explicit viewports"
@@ -168,7 +169,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("treats controlled null as closed despite a non-null default", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Responsive behavior is covered once with an explicit mobile viewport"
@@ -196,7 +197,7 @@ test.describe("Sidebar responsive behavior", () => {
   })
 
   test("updates controlled desktop state", async ({ page }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Desktop state is covered once"
@@ -223,7 +224,7 @@ test.describe("Sidebar responsive behavior", () => {
   })
 
   test("toggles the icon-collapse panel", async ({ page }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Desktop collapse behavior is covered once"
@@ -250,7 +251,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("restores the detail pane when a rail item is selected", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Desktop two-pane behavior is covered once"
@@ -278,7 +279,7 @@ test.describe("Sidebar responsive behavior", () => {
   })
 
   test("toggles a right sidebar independently", async ({ page }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Desktop end-panel behavior is covered once"
@@ -303,7 +304,7 @@ test.describe("Sidebar responsive behavior", () => {
   })
 
   test("keeps a fixed end panel expanded", async ({ page }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Desktop fixed-panel behavior is covered once"
@@ -334,7 +335,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("maps logical RTL edges on desktop and mobile", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Logical edge behavior is covered once with explicit viewports"
@@ -399,7 +400,7 @@ test.describe("Sidebar responsive behavior", () => {
   test("keeps the site header outside the sidebar row", async ({
     page,
   }, testInfo) => {
-    // biome-ignore lint/suspicious/noSkippedTests: Run this viewport-specific scenario only in its matching Playwright project.
+    // Run this viewport-specific scenario only in its matching Playwright project.
     test.skip(
       testInfo.project.name !== "desktop",
       "Sticky header layout is covered once"

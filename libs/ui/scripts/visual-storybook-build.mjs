@@ -7,7 +7,7 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+
 import { GIT_MAX_BUFFER } from "./visual-affected-stories.mjs"
 
 /**
@@ -75,7 +75,7 @@ export function inputsHash(entries) {
 function gitRecords(repoRoot, args) {
   return execFileSync("git", args, {
     cwd: repoRoot,
-    encoding: "utf8",
+    encoding: "utf-8",
     maxBuffer: GIT_MAX_BUFFER,
   })
     .split("\0")
@@ -166,7 +166,7 @@ export function storybookInputEntries(repoRoot) {
 function readMarker(storybookDir) {
   try {
     return JSON.parse(
-      fs.readFileSync(path.join(storybookDir, markerName), "utf8")
+      fs.readFileSync(path.join(storybookDir, markerName), "utf-8")
     )
   } catch {
     return null
@@ -194,7 +194,7 @@ function buildStorybook(dir, outputDir) {
   const manifest = createRequire(path.join(dir, "package.json")).resolve(
     "storybook/package.json"
   )
-  const bin = JSON.parse(fs.readFileSync(manifest, "utf8")).bin
+  const bin = JSON.parse(fs.readFileSync(manifest, "utf-8")).bin
   const binPath = typeof bin === "string" ? bin : bin?.storybook
   const result = spawnSync(
     process.execPath,
@@ -297,10 +297,7 @@ function main(argv) {
   throw new Error("Usage: visual-storybook-build.mjs --inputs-hash | --ensure")
 }
 
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   try {
     main(process.argv.slice(2))
   } catch (error) {

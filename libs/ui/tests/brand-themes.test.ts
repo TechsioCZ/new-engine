@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { brandContrast, validateBrand } from "../src/theme/brand-validator"
 import { akrosBrand, builtInBrands } from "../src/theme/built-in-brands"
 import {
@@ -29,6 +30,7 @@ describe("built-in brands", () => {
       expect(validateBrand(brand)).toMatchObject({ ok: true, brand })
     }
   )
+
   it("reads contrast of the primary button", () => {
     expect(
       brandContrast(
@@ -46,6 +48,7 @@ describe("brand data", () => {
     expect(defineBrand(ocean).modes).toEqual(["light", "dark"])
     expect(validateBrand(ocean).ok).toBe(true)
   })
+
   it.each([
     ["an unsafe value", { "--color-primary-500": "red;} body{display:none" }],
     ["a closing style tag", { "--color-primary-500": "</style>" }],
@@ -56,6 +59,7 @@ describe("brand data", () => {
       BrandDefinitionError
     )
   })
+
   it("rejects tokens the foundation does not have", () => {
     const result = validateBrand({
       ...ocean,
@@ -63,6 +67,7 @@ describe("brand data", () => {
     })
     expect(result.ok).toBe(false)
   })
+
   it("warns about an alias turned into a literal", () => {
     const result = validateBrand({
       ...ocean,
@@ -72,6 +77,7 @@ describe("brand data", () => {
       "--color-fill-base: must alias another token, as the foundation does",
     ])
   })
+
   it("rejects a primary button below WCAG AA", () => {
     const result = validateBrand({
       key: "pale",
@@ -97,12 +103,15 @@ describe("contrast is checked, never skipped", () => {
         "--color-bg-primary-base": bg,
       },
     })
+
   it("rejects an rgb() pair below AA", () => {
     expect(pair("rgb(255 255 255)", "rgb(255 255 255)").ok).toBe(false)
   })
+
   it("accepts an opaque rgb() and hex pair above AA", () => {
     expect(pair("rgb(0, 0, 0)", "#ffffff").ok).toBe(true)
   })
+
   it.each([
     ["translucent oklch", "oklch(0.2 0 0 / 0.5)"],
     ["translucent rgb", "rgba(0, 0, 0, 0.5)"],
@@ -122,6 +131,7 @@ describe("modes", () => {
     modes: ["dark"],
     tokens: {},
   })
+
   it("offers a switch only for a brand with both modes", () => {
     expect(availableModeSettings(defineBrand(ocean))).toEqual([
       "light",
@@ -131,6 +141,7 @@ describe("modes", () => {
     expect(availableModeSettings(akrosBrand)).toEqual(["light"])
     expect(availableModeSettings(dark)).toEqual(["dark"])
   })
+
   it("locks a single-mode brand to its mode", () => {
     expect(resolveAppearance(dark, "light", "light")).toBe("dark")
     expect(resolveAppearance(akrosBrand, "system", "dark")).toBe("light")
@@ -144,6 +155,7 @@ describe("stylesheet", () => {
     expect(css).toContain('@scope ([data-theme="ocean"]) to ([data-theme])')
     expect(css).toContain("--color-bg-primary-base: var(--color-primary-700);")
   })
+
   it("extends a brand for a subtree", () => {
     const report = extendBrand(akrosBrand, {
       key: "akros-report",
@@ -152,7 +164,7 @@ describe("stylesheet", () => {
     expect(report.tokens["--color-bg-primary-base"]).toBe(
       "var(--color-primary-800)"
     )
-    expect(Object.keys(report.tokens).length).toBe(
+    expect(Object.keys(report.tokens)).toHaveLength(
       Object.keys(akrosBrand.tokens).length
     )
     expect(report.modes).toEqual(akrosBrand.modes)

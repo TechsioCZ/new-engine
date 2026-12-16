@@ -31,18 +31,20 @@ export async function checkSwitchThumbContrast(root: HTMLElement) {
       return foreground
     }
     const below = background(element.parentElement)
-    return foreground
-      .slice(0, 3)
-      .map(
-        (value, index) => value * alpha + (below[index] ?? 255) * (1 - alpha)
-      )
-      .concat(1)
+    return [
+      ...foreground
+        .slice(0, 3)
+        .map(
+          (value, index) => value * alpha + (below[index] ?? 255) * (1 - alpha)
+        ),
+      1,
+    ]
   }
   const luminance = (rgb: number[]) =>
     rgb.slice(0, 3).reduce((sum, value, index) => {
       const channel = value / 255
       const linear =
-        channel <= 0.040_45
+        channel <= 0.04045
           ? channel / 12.92
           : ((channel + 0.055) / 1.055) ** 2.4
       return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0)

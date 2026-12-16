@@ -13,24 +13,18 @@ import {
   machine as cascadeSelectMachine,
   connect as connectCascadeSelect,
   collection as createCascadeSelectCollection,
-  type Api as ZagCascadeSelectApi,
-  type ItemProps as ZagCascadeSelectItemProps,
-  type ItemState as ZagCascadeSelectItemState,
-  type Props as ZagCascadeSelectProps,
-  type Service as ZagCascadeSelectService,
 } from "@zag-js/cascade-select"
+import type {
+  Api as ZagCascadeSelectApi,
+  ItemProps as ZagCascadeSelectItemProps,
+  ItemState as ZagCascadeSelectItemState,
+  Props as ZagCascadeSelectProps,
+  Service as ZagCascadeSelectService,
+} from "@zag-js/cascade-select"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import type { PropTypes } from "@zag-js/react"
 import {
-  mergeProps,
-  normalizeProps,
-  type PropTypes,
-  useMachine,
-} from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
-  type RefObject,
   useContext,
   useEffect,
   useId,
@@ -38,18 +32,23 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref, RefObject } from "react"
 import type { VariantProps } from "tailwind-variants"
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
+
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
-import { Icon, type IconProps } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconProps } from "../atoms/icon"
 import { Label } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import { OverlayPortal as Portal } from "../internal/overlay-portal"
 import { useEffectiveDisabled } from "../internal/use-effective-disabled"
@@ -449,7 +448,7 @@ export function CascadeSelect({
     machineProps.onValueChange,
   ])
 
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     if (machineProps.value === undefined) {
       setInternalValue(

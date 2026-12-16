@@ -1,10 +1,9 @@
 import { access, readFile } from "node:fs/promises"
-import { dirname, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { resolve } from "node:path"
 
-const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const packageRoot = resolve(import.meta.dirname, "..")
 const packageJson = JSON.parse(
-  await readFile(resolve(packageRoot, "package.json"), "utf8")
+  await readFile(resolve(packageRoot, "package.json"), "utf-8")
 )
 
 if (packageJson.exports?.["."] !== null) {

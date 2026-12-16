@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test"
+
 import { openContractStory } from "./visual-shared-contracts.mjs"
 
 /** @import { Page } from "@playwright/test" */
@@ -150,27 +151,37 @@ export async function openNativeFormFixture(page, control, options = {}) {
 export function nativeValueTarget(page, adapter) {
   const root = page.getByTestId("value-control")
   switch (adapter.kind) {
-    case "check":
+    case "check": {
       return root.getByRole(adapter.role)
-    case "radio":
+    }
+    case "radio": {
       return root.getByRole("radio").first()
-    case "rating":
+    }
+    case "rating": {
       return root.getByRole("radio").nth(1)
-    case "slider":
+    }
+    case "slider": {
       return root.getByRole("slider")
-    case "number":
+    }
+    case "number": {
       return root.getByRole("spinbutton")
-    case "phone":
+    }
+    case "phone": {
       return root.locator('input[type="tel"]')
-    case "combobox":
+    }
+    case "combobox": {
       return root.getByRole("combobox")
+    }
     case "select":
-    case "cascade":
+    case "cascade": {
       return root.locator('[data-part="trigger"]').first()
-    case "date":
+    }
+    case "date": {
       return root.getByRole("spinbutton", { name: /day/i })
-    default:
+    }
+    default: {
       return root.getByRole("textbox")
+    }
   }
 }
 
@@ -182,10 +193,11 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
   const target = nativeValueTarget(page, adapter)
   const label = restoreDefault ? "Alpha" : "Beta"
   switch (adapter.kind) {
-    case "check":
+    case "check": {
       await target.focus()
       await target.press(" ")
       break
+    }
     case "radio": {
       const radio = restoreDefault
         ? page.getByTestId("value-control").getByRole("radio").nth(1)
@@ -195,15 +207,17 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
       break
     }
     case "rating":
-    case "slider":
+    case "slider": {
       await target.focus()
       await target.press(restoreDefault ? "ArrowLeft" : "ArrowRight")
       break
-    case "number":
+    }
+    case "number": {
       await target.focus()
       await target.press(restoreDefault ? "ArrowDown" : "ArrowUp")
       break
-    case "date":
+    }
+    case "date": {
       // Commit a calendar selection rather than inspect a still-focused segment
       // draft; the lifecycle matrix compares committed values across controls.
       await page
@@ -216,7 +230,8 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
         )
         .click()
       break
-    case "select":
+    }
+    case "select": {
       await target.click()
       await page
         .getByRole("option", {
@@ -225,7 +240,8 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
         })
         .click()
       break
-    case "cascade":
+    }
+    case "cascade": {
       await target.click()
       await page
         .getByRole("treeitem", {
@@ -234,7 +250,8 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
         })
         .click()
       break
-    case "combobox":
+    }
+    case "combobox": {
       await target.fill(label)
       await page
         .getByRole("option", {
@@ -243,11 +260,14 @@ export async function editNativeValue(page, adapter, restoreDefault = false) {
         })
         .click()
       break
-    case "phone":
+    }
+    case "phone": {
       await target.fill(restoreDefault ? "900123456" : "901123456")
       break
-    default:
+    }
+    default: {
       await target.fill(label)
+    }
   }
   await page.keyboard.press("Tab")
 }
@@ -308,7 +328,7 @@ export function readNativeFormState(page, adapter) {
     const accessibility =
       accessibleReaders[kind]?.() ?? (target.readOnly ? "readonly" : "editable")
     const formValues = (id) =>
-      Array.from(new FormData(document.getElementById(id)))
+      [...new FormData(document.getElementById(id))]
         .filter(([name]) => /^value(?:\[.*\])?$/.test(name))
         .map(([, value]) => String(value))
     return {
@@ -616,7 +636,7 @@ async function installNativeListenerAudit(page) {
       }
       listeners.set(listener, phases)
     }
-    EventTarget.prototype.addEventListener = function (
+    EventTarget.prototype.addEventListener = function addEventListener(
       type,
       listener,
       options
@@ -624,7 +644,7 @@ async function installNativeListenerAudit(page) {
       track(this, type, listener, options, true)
       return add.call(this, type, listener, options)
     }
-    EventTarget.prototype.removeEventListener = function (
+    EventTarget.prototype.removeEventListener = function removeEventListener(
       type,
       listener,
       options

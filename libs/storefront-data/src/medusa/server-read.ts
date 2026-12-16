@@ -1,83 +1,76 @@
 import type Medusa from "@medusajs/js-sdk"
 import type { HttpTypes } from "@medusajs/types"
+
 import type { CreateCatalogHooksConfig } from "../catalog/hooks"
-import {
-  createMedusaCatalogService,
-  type MedusaCatalogListInput,
-  type MedusaCatalogServiceConfig,
+import { createMedusaCatalogService } from "../catalog/medusa-service"
+import type {
+  MedusaCatalogListInput,
+  MedusaCatalogServiceConfig,
 } from "../catalog/medusa-service"
-import {
-  type CatalogQueryOptionsFactory,
-  createCatalogQueryOptionsFactory,
-} from "../catalog/query-options"
+import { createCatalogQueryOptionsFactory } from "../catalog/query-options"
+import type { CatalogQueryOptionsFactory } from "../catalog/query-options"
 import type { CatalogFacets, CatalogQueryKeys } from "../catalog/types"
 import type { CreateCategoryHooksConfig } from "../categories/hooks"
-import {
-  createMedusaCategoryService,
-  type MedusaCategoryDetailInput,
-  type MedusaCategoryListInput,
-  type MedusaCategoryServiceConfig,
+import { createMedusaCategoryService } from "../categories/medusa-service"
+import type {
+  MedusaCategoryDetailInput,
+  MedusaCategoryListInput,
+  MedusaCategoryServiceConfig,
 } from "../categories/medusa-service"
-import {
-  type CategoryQueryOptionsFactory,
-  createCategoryQueryOptionsFactory,
-} from "../categories/query-options"
+import { createCategoryQueryOptionsFactory } from "../categories/query-options"
+import type { CategoryQueryOptionsFactory } from "../categories/query-options"
 import type { CategoryQueryKeys } from "../categories/types"
 import type { CreateCollectionHooksConfig } from "../collections/hooks"
-import {
-  createMedusaCollectionService,
-  type MedusaCollectionDetailInput,
-  type MedusaCollectionListInput,
-  type MedusaCollectionServiceConfig,
+import { createMedusaCollectionService } from "../collections/medusa-service"
+import type {
+  MedusaCollectionDetailInput,
+  MedusaCollectionListInput,
+  MedusaCollectionServiceConfig,
 } from "../collections/medusa-service"
-import {
-  type CollectionQueryOptionsFactory,
-  createCollectionQueryOptionsFactory,
-} from "../collections/query-options"
+import { createCollectionQueryOptionsFactory } from "../collections/query-options"
+import type { CollectionQueryOptionsFactory } from "../collections/query-options"
 import type { CollectionQueryKeys } from "../collections/types"
 import type { CreateOrderHooksConfig } from "../orders/hooks"
-import {
-  createMedusaOrderService,
-  type MedusaOrderDetailHookInput,
-  type MedusaOrderDetailInput,
-  type MedusaOrderListHookInput,
-  type MedusaOrderListInput,
-  type MedusaOrderServiceConfig,
+import { createMedusaOrderService } from "../orders/medusa-service"
+import type {
+  MedusaOrderDetailHookInput,
+  MedusaOrderDetailInput,
+  MedusaOrderListHookInput,
+  MedusaOrderListInput,
+  MedusaOrderServiceConfig,
 } from "../orders/medusa-service"
-import {
-  createOrderQueryOptionsFactory,
-  type OrderQueryOptionsFactory,
-} from "../orders/query-options"
+import { createOrderQueryOptionsFactory } from "../orders/query-options"
+import type { OrderQueryOptionsFactory } from "../orders/query-options"
 import type { OrderQueryKeys, OrderService } from "../orders/types"
-import {
-  createMedusaProductAttributeService,
-  type MedusaProductAttributeServiceConfig,
-  type MedusaProductAttributesInput,
+import { createMedusaProductAttributeService } from "../product-attributes/medusa-service"
+import type {
+  MedusaProductAttributeServiceConfig,
+  MedusaProductAttributesInput,
 } from "../product-attributes/medusa-service"
-import {
-  type CreateProductAttributeQueryOptionsFactoryConfig,
-  createProductAttributeQueryOptionsFactory,
-  type ProductAttributeQueryOptionsFactory,
+import { createProductAttributeQueryOptionsFactory } from "../product-attributes/query-options"
+import type {
+  CreateProductAttributeQueryOptionsFactoryConfig,
+  ProductAttributeQueryOptionsFactory,
 } from "../product-attributes/query-options"
 import type {
   ProductAttribute,
   ProductAttributeQueryKeys,
   ProductAttributeService,
 } from "../product-attributes/types"
-import {
-  createMedusaProductListService,
-  type MedusaProductListDetailHookInput,
-  type MedusaProductListDetailInput,
-  type MedusaProductListDetailKeyInput,
-  type MedusaProductListListHookInput,
-  type MedusaProductListListInput,
-  type MedusaProductListListKeyInput,
-  type MedusaProductListServiceConfig,
+import { createMedusaProductListService } from "../product-lists/medusa-service"
+import type {
+  MedusaProductListDetailHookInput,
+  MedusaProductListDetailInput,
+  MedusaProductListDetailKeyInput,
+  MedusaProductListListHookInput,
+  MedusaProductListListInput,
+  MedusaProductListListKeyInput,
+  MedusaProductListServiceConfig,
 } from "../product-lists/medusa-service"
-import {
-  type CreateProductListQueryOptionsFactoryConfig,
-  createProductListQueryOptionsFactory,
-  type ProductListQueryOptionsFactory,
+import { createProductListQueryOptionsFactory } from "../product-lists/query-options"
+import type {
+  CreateProductListQueryOptionsFactoryConfig,
+  ProductListQueryOptionsFactory,
 } from "../product-lists/query-options"
 import type {
   ProductListBase,
@@ -85,52 +78,46 @@ import type {
   ProductListQueryKeys,
   ProductListService,
 } from "../product-lists/types"
-import {
-  createMedusaProductLocationAvailabilityService,
-  type MedusaProductLocationAvailabilityInput,
-  type MedusaProductLocationAvailabilityServiceConfig,
+import { createMedusaProductLocationAvailabilityService } from "../product-location-availability/medusa-service"
+import type {
+  MedusaProductLocationAvailabilityInput,
+  MedusaProductLocationAvailabilityServiceConfig,
 } from "../product-location-availability/medusa-service"
-import {
-  createProductLocationAvailabilityQueryOptionsFactory,
-  type ProductLocationAvailabilityQueryOptionsFactory,
-} from "../product-location-availability/query-options"
+import { createProductLocationAvailabilityQueryOptionsFactory } from "../product-location-availability/query-options"
+import type { ProductLocationAvailabilityQueryOptionsFactory } from "../product-location-availability/query-options"
 import type {
   ProductLocationAvailabilityQueryKeys,
   ProductLocationAvailabilityResponse,
   ProductLocationAvailabilityService,
 } from "../product-location-availability/types"
 import type { CreateProductHooksConfig } from "../products/hooks"
-import {
-  createMedusaProductService,
-  type MedusaProductDetailInput,
-  type MedusaProductListInput,
-  type MedusaProductServiceConfig,
+import { createMedusaProductService } from "../products/medusa-service"
+import type {
+  MedusaProductDetailInput,
+  MedusaProductListInput,
+  MedusaProductServiceConfig,
 } from "../products/medusa-service"
-import {
-  createProductQueryOptionsFactory,
-  type ProductQueryOptionsFactory,
-} from "../products/query-options"
+import { createProductQueryOptionsFactory } from "../products/query-options"
+import type { ProductQueryOptionsFactory } from "../products/query-options"
 import type { ProductQueryKeys } from "../products/types"
 import type { CreateRegionHooksConfig } from "../regions/hooks"
-import {
-  createMedusaRegionService,
-  type MedusaRegionDetailInput,
-  type MedusaRegionListInput,
+import { createMedusaRegionService } from "../regions/medusa-service"
+import type {
+  MedusaRegionDetailInput,
+  MedusaRegionListInput,
 } from "../regions/medusa-service"
-import {
-  createRegionQueryOptionsFactory,
-  type RegionQueryOptionsFactory,
-} from "../regions/query-options"
+import { createRegionQueryOptionsFactory } from "../regions/query-options"
+import type { RegionQueryOptionsFactory } from "../regions/query-options"
 import type { RegionQueryKeys } from "../regions/types"
-import {
-  createMedusaProductReviewService,
-  type MedusaProductReviewListInput,
-  type MedusaProductReviewServiceConfig,
+import { createMedusaProductReviewService } from "../reviews/medusa-service"
+import type {
+  MedusaProductReviewListInput,
+  MedusaProductReviewServiceConfig,
 } from "../reviews/medusa-service"
-import {
-  type CreateProductReviewQueryOptionsFactoryConfig,
-  createProductReviewQueryOptionsFactory,
-  type ProductReviewQueryOptionsFactory,
+import { createProductReviewQueryOptionsFactory } from "../reviews/query-options"
+import type {
+  CreateProductReviewQueryOptionsFactoryConfig,
+  ProductReviewQueryOptionsFactory,
 } from "../reviews/query-options"
 import type {
   ProductReviewQueryKeys,
@@ -139,10 +126,7 @@ import type {
 } from "../reviews/types"
 import type { CacheConfig } from "../shared/cache-config"
 import type { QueryNamespace } from "../shared/query-keys"
-import {
-  createMedusaStorefrontQueryKeys as createMedusaStorefrontQueryKeysFromFoundation,
-  resolveMedusaStorefrontFoundation,
-} from "./foundation"
+import { resolveMedusaStorefrontFoundation } from "./foundation"
 
 type OmitFactoryConfig<TConfig> = Omit<
   TConfig,
@@ -548,10 +532,9 @@ export type MedusaStorefrontServerReadPresetResult<
   >
 }
 
-export const createMedusaStorefrontQueryKeys =
-  createMedusaStorefrontQueryKeysFromFoundation
+export { createMedusaStorefrontQueryKeys } from "./foundation"
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: flat declarative preset assembly — the score comes from per-section config `??` fallbacks, not branching logic.
+// flat declarative preset assembly — the score comes from per-section config `??` fallbacks, not branching logic.
 export function createMedusaStorefrontServerReadPreset<
   TProduct = HttpTypes.StoreProduct,
   TCategory = HttpTypes.StoreProductCategory,
@@ -662,21 +645,21 @@ export function createMedusaStorefrontServerReadPreset<
       queryKeys: queryKeys.products,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.products?.hooks ?? {}),
+      ...config.products?.hooks,
     }),
     productLists: createProductListQueryOptionsFactory({
       service: services.productLists,
       queryKeys: queryKeys.productLists,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.productLists?.hooks ?? {}),
+      ...config.productLists?.hooks,
     }),
     productAttributes: createProductAttributeQueryOptionsFactory({
       service: services.productAttributes,
       queryKeys: queryKeys.productAttributes,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.productAttributes?.hooks ?? {}),
+      ...config.productAttributes?.hooks,
     }),
     productLocationAvailability:
       createProductLocationAvailabilityQueryOptionsFactory({
@@ -690,42 +673,42 @@ export function createMedusaStorefrontServerReadPreset<
       queryKeys: queryKeys.orders,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.orders?.hooks ?? {}),
+      ...config.orders?.hooks,
     }),
     regions: createRegionQueryOptionsFactory({
       service: services.regions,
       queryKeys: queryKeys.regions,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.regions?.hooks ?? {}),
+      ...config.regions?.hooks,
     }),
     categories: createCategoryQueryOptionsFactory({
       service: services.categories,
       queryKeys: queryKeys.categories,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.categories?.hooks ?? {}),
+      ...config.categories?.hooks,
     }),
     collections: createCollectionQueryOptionsFactory({
       service: services.collections,
       queryKeys: queryKeys.collections,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.collections?.hooks ?? {}),
+      ...config.collections?.hooks,
     }),
     catalog: createCatalogQueryOptionsFactory({
       service: services.catalog,
       queryKeys: queryKeys.catalog,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.catalog?.hooks ?? {}),
+      ...config.catalog?.hooks,
     }),
     reviews: createProductReviewQueryOptionsFactory({
       service: services.reviews,
       queryKeys: queryKeys.reviews,
       queryKeyNamespace: namespace,
       cacheConfig,
-      ...(config.reviews?.hooks ?? {}),
+      ...config.reviews?.hooks,
     }),
   }
 

@@ -1,15 +1,12 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import {
-  type ComponentType,
-  createElement as h,
-  useId,
-  useRef,
-  useState,
-} from "react"
+
+import { createElement as h, useId, useRef, useState } from "react"
+import type { ComponentType } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
 import { describe, expect, it, vi } from "vitest"
+
 import { Label } from "../src/atoms/label"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { syncReactFormControl } from "../src/internal/form-control-lifecycle"
@@ -32,7 +29,7 @@ function positiveNumericExamples() {
       `../skills/${component}-usage/SKILL.md`,
       import.meta.url
     )
-    const text = readFileSync(path, "utf8")
+    const text = readFileSync(path, "utf-8")
     let previousEnd = 0
     return [...text.matchAll(fencedSnippet)].flatMap((match) => {
       const preceding = text.slice(previousEnd, match.index)
@@ -47,7 +44,7 @@ function positiveNumericExamples() {
 }
 
 function exampleBody(code: string) {
-  const withoutImport = code.replace(componentImport, "")
+  const withoutImport = code.replaceAll(componentImport, "")
   const start = withoutImport.search(rootStart)
   if (start < 0) {
     const source = ts.createSourceFile(
@@ -76,15 +73,16 @@ describe("accessible control values and feedback", () => {
         label: "Small step",
         name: "tiny",
         min: 0,
-        max: 0.000_001,
-        step: 0.000_000_1,
-        defaultValue: [0.000_000_5],
+        max: 0.000001,
+        step: 0.0000001,
+        defaultValue: [0.0000005],
       })
     )
     expect(html).toContain('aria-valuenow="0.0000005"')
     expect(html).toContain('aria-valuemax="0.000001"')
     expect(html).toContain('value="5e-7"')
   })
+
   it("announces upload errors even with a caller-provided status role", () => {
     const html = renderToStaticMarkup(
       h(
@@ -93,7 +91,7 @@ describe("accessible control values and feedback", () => {
         h(FileUpload.StatusText, {
           status: "error",
           role: "status",
-          // biome-ignore lint/correctness/noChildrenProp: createElement requires the public component's children prop in its props type.
+          // createElement requires the public component's children prop in its props type.
           children: "Choose a PNG or JPG.",
         })
       )
@@ -101,17 +99,19 @@ describe("accessible control values and feedback", () => {
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain('role="status"')
   })
+
   it("exposes disabled uploads to assistive technology, including selected file text", () => {
     const html = renderToStaticMarkup(
       h(FileUpload, { disabled: true }, "Files unavailable")
     )
     expect(html).toContain('aria-disabled="true"')
   })
+
   it("gives tour guidance an independently focusable, named scroll surface", () => {
     const html = renderToStaticMarkup(
       h(Tour, {
         steps: [],
-        // biome-ignore lint/correctness/noChildrenProp: createElement requires the public component's children prop in its props type.
+        // createElement requires the public component's children prop in its props type.
         children: h(Tour.Description, null, "Long guidance"),
       })
     )
@@ -191,7 +191,7 @@ describe("numeric field validation and nonfinite compatibility", () => {
           label: "Order quantity",
           validateStatus,
           defaultValue: 2,
-          // biome-ignore lint/correctness/noChildrenProp: React.createElement requires the component's mandatory children prop in this typed overload.
+          // React.createElement requires the component's mandatory children prop in this typed overload.
           children: h(NumericInput.Control, null, h(NumericInput.Input)),
         })
       )
@@ -263,7 +263,7 @@ describe("copyable numeric usage examples", () => {
 
   it("typechecks positive examples against current public component signatures", () => {
     const fixture = fileURLToPath(
-      new URL("./__numeric-docs__.tsx", import.meta.url)
+      new URL("__numeric-docs__.tsx", import.meta.url)
     )
     const content = `import {useId, useRef, useState} from "react";\nimport {Label} from "../src/atoms/label";\nimport {NumericInput} from "../src/atoms/numeric-input";\nimport {FormNumericInput} from "../src/molecules/form-numeric-input";\n${positiveNumericExamples()
       .map(
@@ -319,7 +319,7 @@ describe("copyable primary compound Docs sources", () => {
     (component) => {
       const story = readFileSync(
         new URL(`../stories/${component}.stories.tsx`, import.meta.url),
-        "utf8"
+        "utf-8"
       )
       const code = story
         .split("const playgroundSource = String.raw`")[1]
@@ -329,7 +329,7 @@ describe("copyable primary compound Docs sources", () => {
       expect(story).toContain("source: {")
       expect(story).not.toContain("| Member |")
       const fixture = fileURLToPath(
-        new URL("./__primary-docs__.tsx", import.meta.url)
+        new URL("__primary-docs__.tsx", import.meta.url)
       )
       const options: ts.CompilerOptions = {
         noEmit: true,
@@ -388,7 +388,7 @@ describe("text field documentation contracts", () => {
         "../stories/templates/numeric-input.stories.tsx",
         import.meta.url
       ),
-      "utf8"
+      "utf-8"
     )
     const callbacks =
       text.split("### Values and callbacks")[1]?.split("clampValueOnBlur")[0] ??
@@ -410,7 +410,7 @@ describe("text field documentation contracts", () => {
   ])("%s disables ignored Controls on every fixed render", (component) => {
     const text = readFileSync(
       new URL(`../stories/${component}.stories.tsx`, import.meta.url),
-      "utf8"
+      "utf-8"
     )
     const stories = text.split("export const ").slice(1)
     for (const story of stories) {
@@ -428,7 +428,7 @@ describe("text field documentation contracts", () => {
     ]) {
       const text = readFileSync(
         new URL(`../skills/${component}-usage/SKILL.md`, import.meta.url),
-        "utf8"
+        "utf-8"
       )
       const validation =
         text.split("## Validation Commands")[1]?.split("##")[0] ?? ""

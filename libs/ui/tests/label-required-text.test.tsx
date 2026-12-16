@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Label } from "../src/atoms/label"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { Combobox } from "../src/molecules/combobox"
@@ -134,7 +135,7 @@ describe("components that render Label themselves expose requiredLabel", () => {
     const markup = renderToStaticMarkup(
       <QuantityField
         label="Množství"
-        onValueChange={() => undefined}
+        onValueChange={() => {}}
         required
         requiredLabel="(povinné)"
         unitLabel="ks"
@@ -150,7 +151,7 @@ describe("components that render Label themselves expose requiredLabel", () => {
       renderToStaticMarkup(
         <QuantityField
           label="Množství"
-          onValueChange={() => undefined}
+          onValueChange={() => {}}
           required
           requiredLabel={requiredLabel}
           unitLabel="ks"

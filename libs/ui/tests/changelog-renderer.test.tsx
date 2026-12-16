@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs"
+
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import meta from "../stories/changelog/changelog.stories"
 
 const Changelog = meta.component
 const sourceFile = readFileSync(
   new URL("../stories/changelog/changelog.stories.tsx", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 const rawSource =
   sourceFile.split("const CHANGELOG = `")[1]?.split("`.trim()")[0] ?? ""
@@ -17,7 +19,7 @@ const versionHeading = /^### [A-Za-z0-9]+ v\d+\.\d+\.\d+$/m
 const headingPattern = /<h[23]\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h[23]>/g
 const text = (html: string) =>
   html
-    .replace(/<[^>]*>/g, "")
+    .replaceAll(/<[^>]*>/g, "")
     .replaceAll("&amp;", "&")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")

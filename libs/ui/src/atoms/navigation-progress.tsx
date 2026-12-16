@@ -10,6 +10,7 @@
  * the navigation-progress-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { Ref } from "react"
+
 import { tv } from "../utils"
 
 const navigationProgressVariants = tv({

@@ -5,7 +5,9 @@
  * @skill totals-summary-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
-import { type HTMLAttributes, type ReactNode, type Ref, useId } from "react"
+import { useId } from "react"
+import type { HTMLAttributes, ReactNode, Ref } from "react"
+
 import { tv } from "../utils"
 
 const totalsSummaryVariants = tv({

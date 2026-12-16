@@ -1,12 +1,12 @@
 import { CalendarDate } from "@internationalized/date"
-import { type ComponentType, createElement, Fragment } from "react"
+import { createElement, Fragment } from "react"
+import type { ComponentType } from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
+
 import { datePickerInputMachine } from "../../src/internal/date-picker-input"
-import {
-  DatePicker,
-  type DatePickerDayRootProps,
-} from "../../src/molecules/date-picker"
+import { DatePicker } from "../../src/molecules/date-picker"
+import type { DatePickerDayRootProps } from "../../src/molecules/date-picker"
 
 // Captures every machine DatePicker hands to useMachine while the real hook still runs.
 const captured = vi.hoisted(() => ({ machines: [] as unknown[] }))
@@ -41,7 +41,7 @@ function renderLocalizedPicker() {
         segmentLabels: { day: "Den", month: "Měsíc", year: "Rok" },
         emptySegment: "Prázdné",
       },
-      // biome-ignore lint/correctness/noChildrenProp: React createElement requires mandatory children in the typed props argument.
+      // React createElement requires mandatory children in the typed props argument.
       children: createElement(
         Fragment,
         null,
@@ -107,7 +107,6 @@ describe("DatePicker date-input machine announcements", () => {
 
     localized?.implementations.actions.announceSegmentValue(params)
 
-    expect(announce).toHaveBeenCalledTimes(1)
-    expect(announce).toHaveBeenCalledWith("Den, 2")
+    expect(announce).toHaveBeenCalledExactlyOnceWith("Den, 2")
   })
 })

@@ -101,12 +101,10 @@ function defaultsIssues(value: unknown): string[] {
   if (value.components !== undefined) {
     if (isRecord(value.components)) {
       for (const [name, entry] of Object.entries(value.components)) {
-        if (
-          !(
-            isRecord(entry) &&
-            Object.values(entry).every((v) => typeof v === "string")
-          )
-        ) {
+        if (!(
+          isRecord(entry) &&
+          Object.values(entry).every((v) => typeof v === "string")
+        )) {
           issues.push(`defaults.components.${name} must map to strings`)
         }
       }

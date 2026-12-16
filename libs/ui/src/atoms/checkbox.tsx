@@ -9,13 +9,9 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the checkbox-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type InputHTMLAttributes,
-  type Ref,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react"
+import { useLayoutEffect, useMemo, useRef } from "react"
+import type { InputHTMLAttributes, Ref } from "react"
+
 import { useChoiceInputRef } from "../internal/choice-control"
 import {
   subscribeOwnerFormReset,

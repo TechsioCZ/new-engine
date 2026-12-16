@@ -57,25 +57,17 @@
   --padding-form-control-block-md: var(--padding-button-y-md);
   --padding-form-control-block-lg: var(--padding-button-y-lg);
   --height-form-control-sm: calc(
-    var(--border-width-form-control) *
-    2 +
-    var(--padding-form-control-block-sm) *
-    2 +
-    max(1lh, var(--line-height-form-control-sm))
+    var(--border-width-form-control) * 2 +
+      var(--padding-form-control-block-sm) * 2 +
+      max(1lh, var(--line-height-form-control-sm))
   );
   --height-form-control-md: calc(
-    var(--border-width-form-control) *
-    2 +
-    var(--padding-form-control-block-md) *
-    2 +
-    1lh
+    var(--border-width-form-control) * 2 +
+      var(--padding-form-control-block-md) * 2 + 1lh
   );
   --height-form-control-lg: calc(
-    var(--border-width-form-control) *
-    2 +
-    var(--padding-form-control-block-lg) *
-    2 +
-    1lh
+    var(--border-width-form-control) * 2 +
+      var(--padding-form-control-block-lg) * 2 + 1lh
   );
 }
 
@@ -137,21 +129,21 @@
     }
 
     &:is(
-        input:not(
-          [type="checkbox"],
-          [type="radio"],
-          [type="range"],
-          [type="color"],
-          [type="file"],
-          [type="button"],
-          [type="submit"],
-          [type="reset"],
-          [type="hidden"],
-          [type="image"]
-        ),
-        textarea,
-        [contenteditable]
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="color"],
+        [type="file"],
+        [type="button"],
+        [type="submit"],
+        [type="reset"],
+        [type="hidden"],
+        [type="image"]
       ),
+      textarea,
+      [contenteditable]
+    ),
     &:is(
         input:not(
           [type="checkbox"],
@@ -198,10 +190,10 @@
 
 @utility form-control-disabled {
   &:is(
-      :disabled,
-      [data-disabled]:not([data-disabled="false"]),
-      [aria-disabled="true"]
-    ) {
+    :disabled,
+    [data-disabled]:not([data-disabled="false"]),
+    [aria-disabled="true"]
+  ) {
     background-color: var(--color-form-control-bg-disabled);
     border-color: var(--color-form-control-border-disabled);
     color: var(--color-form-control-fg-disabled);

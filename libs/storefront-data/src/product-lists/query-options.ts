@@ -1,8 +1,5 @@
-import {
-  type CacheConfig,
-  type CacheStrategy,
-  createCacheConfig,
-} from "../shared/cache-config"
+import { createCacheConfig } from "../shared/cache-config"
+import type { CacheConfig, CacheStrategy } from "../shared/cache-config"
 import type {
   QueryFactoryOptions,
   ReadQueryOptions,
@@ -140,7 +137,7 @@ export function createProductListQueryOptionsFactory<
         queryKey: resolvedQueryKeys.list(buildListKey(input, listParams)),
         queryFn: ({ signal }) => service.listProductLists(listParams, signal),
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
     getDetailQueryOptions: (input, options) => {
@@ -157,7 +154,7 @@ export function createProductListQueryOptionsFactory<
           return service.getProductList(detailParams, signal)
         },
         ...resolvedCacheConfig[cacheStrategy],
-        ...(options?.queryOptions ?? {}),
+        ...options?.queryOptions,
       }
     },
   }

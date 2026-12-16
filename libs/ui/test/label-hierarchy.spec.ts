@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Functional regression for the Business label hierarchy. Every expected value
 // is resolved through the live cascade: the label weight is compared against
@@ -87,7 +88,7 @@ function labelMetrics(page: Page) {
     nodes.map((node) => {
       const style = getComputedStyle(node)
       return {
-        classes: Array.from(node.classList),
+        classes: [...node.classList],
         color: style.color,
         fontSize: style.fontSize,
         fontWeight: style.fontWeight,
@@ -172,9 +173,9 @@ for (const [brand, mode] of themes) {
 
     // Both labels stay natively associated with their own control.
     const association = await page.evaluate(() =>
-      Array.from(
-        document.querySelectorAll<HTMLLabelElement>("#storybook-root label")
-      ).map((node) => {
+      [
+        ...document.querySelectorAll<HTMLLabelElement>("#storybook-root label"),
+      ].map((node) => {
         const control = node.parentElement?.querySelector("input") ?? null
         return {
           controlMatches: node.control === control,

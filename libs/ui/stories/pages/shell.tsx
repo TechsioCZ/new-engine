@@ -7,12 +7,14 @@
  */
 import type { ReactNode } from "react"
 import { useState } from "react"
+
 import { Badge } from "../../src/atoms/badge"
 import { Button } from "../../src/atoms/button"
 import { Icon } from "../../src/atoms/icon"
 import { Dialog } from "../../src/molecules/dialog"
 import type { MenuItem } from "../../src/molecules/menu"
-import { type TreeNode, TreeView } from "../../src/molecules/tree-view"
+import { TreeView } from "../../src/molecules/tree-view"
+import type { TreeNode } from "../../src/molecules/tree-view"
 import { DemoMenu } from "./demo-boundary"
 import { DemoUtilities, GlobalSearch } from "./frame"
 

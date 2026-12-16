@@ -9,13 +9,9 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the color-select-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentPropsWithoutRef,
-  type KeyboardEvent,
-  useId,
-  useMemo,
-  useState,
-} from "react"
+import { useId, useMemo, useState } from "react"
+import type { ComponentPropsWithoutRef, KeyboardEvent } from "react"
+
 import { Icon } from "../atoms/icon"
 import { Label } from "../atoms/label"
 import { StatusText } from "../atoms/status-text"
@@ -191,7 +187,7 @@ export const ColorSelect = ({
   helpText,
   validateStatus = "default",
   ...props
-  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: the swatch group keeps its label, selection and keyboard handling together.
+  // the swatch group keeps its label, selection and keyboard handling together.
 }: ColorSelectProps) => {
   const { size = "md" } = useUIDefaults(
     "ColorSelect",
@@ -286,7 +282,7 @@ export const ColorSelect = ({
           {resolvedLabel}
         </Label>
       )}
-      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both conditional group roles support names. */}
+      {/* Both conditional group roles support names. */}
       <div
         {...props}
         aria-describedby={describedBy}
@@ -306,7 +302,7 @@ export const ColorSelect = ({
       >
         {colors.map((colorItem) => (
           <div className={cell()} key={colorItem.id || colorItem.color}>
-            {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: Both radio and checkbox roles support aria-checked. */}
+            {/* Both radio and checkbox roles support aria-checked. */}
             <button
               aria-checked={!!colorItem.selected}
               aria-describedby={describedBy}

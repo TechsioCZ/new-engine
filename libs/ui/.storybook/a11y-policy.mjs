@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noMisplacedAssertion: Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
+/** Runtime validators and awaited node:test helpers intentionally assert outside test callbacks. */
 import assert from "node:assert/strict"
 
 export const calibrationLabels = [
@@ -54,9 +54,14 @@ export function assertSupportedTheme(brand, mode) {
  */
 export function a11yBrand(tags) {
   const declared = tags.filter((tag) => tag.startsWith("a11y-brand:"))
-  assert.ok(declared.length <= 1, "A story cannot declare multiple accessibility brands")
+  assert.ok(
+    declared.length <= 1,
+    "A story cannot declare multiple accessibility brands"
+  )
   const brand = declared[0]?.slice("a11y-brand:".length)
-  if (brand !== undefined) assertSupportedTheme(brand, "light")
+  if (brand !== undefined) {
+    assertSupportedTheme(brand, "light")
+  }
   return brand
 }
 
@@ -65,8 +70,11 @@ export function a11yBrand(tags) {
  * @param {unknown} brandLock
  */
 export function assertA11yBrand(tags, brandLock) {
-  assert.equal(a11yBrand(tags), brandLock ?? undefined,
-    "Accessibility brand metadata must match the story's brandLock")
+  assert.equal(
+    a11yBrand(tags),
+    brandLock ?? undefined,
+    "Accessibility brand metadata must match the story's brandLock"
+  )
 }
 
 /** Exact calibration contracts, never a blanket contrast-rule exclusion.

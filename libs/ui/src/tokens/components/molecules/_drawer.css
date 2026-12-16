@@ -142,8 +142,7 @@
 @utility drawer-backdrop-motion {
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
   transition-duration: calc(
-    var(--duration-drawer-backdrop-enter) *
-    var(--drawer-swipe-strength, 1)
+    var(--duration-drawer-backdrop-enter) * var(--drawer-swipe-strength, 1)
   );
   transition-property: opacity;
   transition-timing-function: ease-out;
@@ -151,8 +150,7 @@
   &[data-state="open"] {
     animation: drawer-enter-presence
       calc(
-        var(--duration-drawer-backdrop-enter) *
-        var(--drawer-swipe-strength, 1)
+        var(--duration-drawer-backdrop-enter) * var(--drawer-swipe-strength, 1)
       )
       linear;
   }
@@ -160,8 +158,7 @@
   &[data-state="closed"] {
     animation: drawer-backdrop-out
       calc(
-        var(--duration-drawer-backdrop-exit) *
-        var(--drawer-swipe-strength, 1)
+        var(--duration-drawer-backdrop-exit) * var(--drawer-swipe-strength, 1)
       )
       var(--ease-in-out) both;
   }
@@ -185,8 +182,7 @@
 @utility drawer-content-motion {
   translate: 0 0;
   transition-duration: calc(
-    var(--duration-drawer-enter) *
-    var(--drawer-swipe-strength, 1)
+    var(--duration-drawer-enter) * var(--drawer-swipe-strength, 1)
   );
   transition-property: transform, translate;
   transition-timing-function: ease-out;
@@ -328,14 +324,13 @@
 
   &[data-active] {
     border-radius: calc(
-      var(--radius-drawer-content) *
-      (1 - var(--drawer-indent-progress))
+      var(--radius-drawer-content) * (1 - var(--drawer-indent-progress))
     );
     transform: scale(calc(0.97 + 0.03 * var(--drawer-indent-progress)))
       translateY(
         calc(
           var(--spacing-drawer-indent-offset) *
-          (1 - var(--drawer-indent-progress))
+            (1 - var(--drawer-indent-progress))
         )
       );
   }

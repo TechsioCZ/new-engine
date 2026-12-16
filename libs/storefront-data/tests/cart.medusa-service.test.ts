@@ -1,4 +1,6 @@
 import type { HttpTypes } from "@medusajs/types"
+import { vi, describe, expect, it } from "vitest"
+
 import { createMedusaCartService } from "../src/cart/medusa-service"
 
 type SdkLike = {
@@ -27,17 +29,15 @@ function createSdkMock(
 ): SdkLike {
   return {
     client: {
-      fetch: vi
-        .fn()
-        .mockImplementation(
-          fetchImpl ??
-            ((path: string) =>
-              Promise.resolve({
-                cart: {
-                  id: path.replace("/store/carts/", ""),
-                } as HttpTypes.StoreCart,
-              }))
-        ),
+      fetch: vi.fn().mockImplementation(
+        fetchImpl ??
+          ((path: string) =>
+            Promise.resolve({
+              cart: {
+                id: path.replace("/store/carts/", ""),
+              } as HttpTypes.StoreCart,
+            }))
+      ),
     },
     store: {
       cart: {
@@ -54,7 +54,7 @@ function createSdkMock(
   }
 }
 
-describe("createMedusaCartService", () => {
+describe(createMedusaCartService, () => {
   it("returns cart when retrieve succeeds", async () => {
     const sdk = createSdkMock()
     const service = createMedusaCartService(sdk as never)
@@ -199,7 +199,10 @@ describe("createMedusaCartService", () => {
       "item_1",
       {}
     )
-    expect(sdk.store.cart.deleteLineItem).toHaveBeenCalledWith("cart_1", "item_1")
+    expect(sdk.store.cart.deleteLineItem).toHaveBeenCalledWith(
+      "cart_1",
+      "item_1"
+    )
     expect(sdk.store.cart.transferCart).toHaveBeenCalledWith("cart_1")
     expect(sdk.store.cart.complete).toHaveBeenCalledWith("cart_1")
   })

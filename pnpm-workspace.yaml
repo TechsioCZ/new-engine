@@ -112,7 +112,6 @@ syncInjectedDepsAfterScripts:
 
 allowBuilds:
   '@nubjs/nub': true
-  '@biomejs/biome': true
   '@parcel/watcher': true
   '@swc/core': true
   '@tailwindcss/oxide': true

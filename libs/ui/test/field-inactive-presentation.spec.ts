@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Functional regression for the inactive field presentation batch. Every
 // expected value is resolved through the live cascade: the NumericInput

@@ -7,9 +7,11 @@ import {
   resetLocalTimeZone,
   toCalendar,
 } from "@internationalized/date"
-import { type ComponentType, createElement, Fragment } from "react"
+import { createElement, Fragment } from "react"
+import type { ComponentType } from "react"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it, test, vi } from "vitest"
+
 import {
   canConfirmDatePickerDraft,
   createDatePickerCoordinatorState,
@@ -23,10 +25,10 @@ import {
   normalizeDatePickerDigits,
   normalizeDatePickerTimeZone,
 } from "../../src/internal/date-picker-dom"
-import {
-  DatePicker,
-  type DatePickerDayRootProps,
-  type DatePickerTimedRootProps,
+import { DatePicker } from "../../src/molecules/date-picker"
+import type {
+  DatePickerDayRootProps,
+  DatePickerTimedRootProps,
 } from "../../src/molecules/date-picker"
 
 const POPUP_HOUR = /aria-label="Hour"[^>]*value="23"/
@@ -71,6 +73,7 @@ describe("DatePicker timezone-consistent calendar labels", () => {
       expect("hour" in panel).toBe(false)
     }
   )
+
   it.each([
     ["2026-03-28T00:30[Europe/Prague]", "March 2026", "2026-03-27"],
     ["2026-03-01T00:30[Europe/Prague]", "February 2026", "2026-02-28"],
@@ -88,7 +91,7 @@ describe("DatePicker timezone-consistent calendar labels", () => {
           timeZone: "UTC",
           defaultOpen: true,
           defaultValue: instant,
-          // biome-ignore lint/correctness/noChildrenProp: createElement's typed overload requires mandatory children in props.
+          // createElement's typed overload requires mandatory children in props.
           children: createElement(
             Fragment,
             null,
@@ -113,6 +116,7 @@ describe("DatePicker timezone-consistent calendar labels", () => {
       expect(submission).toContain(`value="${instant.toString()}"`)
     }
   )
+
   it("leaves floating dates and times floating", () => {
     const floating = new CalendarDateTime(2026, 3, 1, 0, 30)
     expect(normalizeDatePickerTimeZone(floating, "UTC")).toBe(floating)
@@ -120,6 +124,7 @@ describe("DatePicker timezone-consistent calendar labels", () => {
       "2026-03-01"
     )
   })
+
   it("keeps a non-Gregorian calendar during formatting", () => {
     const date = toCalendar(new CalendarDate(2026, 10, 2), new HebrewCalendar())
     const options = { day: "numeric", month: "long", year: "numeric" } as const
@@ -133,6 +138,7 @@ describe("DatePicker timezone-consistent calendar labels", () => {
       }).format(date.toDate("Europe/Prague"))
     )
   })
+
   it("preserves the value calendar identifier", () => {
     const date = toCalendar(
       new CalendarDate(2026, 10, 2),
@@ -172,6 +178,7 @@ describe("React 19 ref composition", () => {
     expect(cleanup).toHaveBeenCalledOnce()
     expect(object.current).toBeNull()
   })
+
   it("calls legacy callback refs with null on detach", () => {
     const callback = vi.fn()
     const detach = composeDatePickerRefs(callback)({})
@@ -183,6 +190,7 @@ describe("React 19 ref composition", () => {
 describe("shared DatePicker commit constraints", () => {
   const min = new CalendarDateTime(2026, 8, 31, 10)
   const max = new CalendarDateTime(2026, 8, 31, 17)
+
   it.each([9, 10, 16, 17, 23])(
     "checks inclusive time bounds at hour %s",
     (hour) => {
@@ -192,6 +200,7 @@ describe("shared DatePicker commit constraints", () => {
       )
     }
   )
+
   it("validates each range endpoint and availability index", () => {
     const unavailable = vi.fn((_value, index) => index === 1)
     expect(
@@ -204,6 +213,7 @@ describe("shared DatePicker commit constraints", () => {
       isDatePickerCandidateAllowed([min, max.set({ hour: 23 })], { min, max })
     ).toBe(false)
   })
+
   it("includes the full day for a date-only upper bound", () => {
     expect(
       isDatePickerCandidateAllowed(
@@ -212,6 +222,7 @@ describe("shared DatePicker commit constraints", () => {
       )
     ).toBe(true)
   })
+
   it("rechecks changed constraints at confirmation", () => {
     const opened = datePickerCoordinatorReducer(
       createDatePickerCoordinatorState(),
@@ -228,7 +239,7 @@ describe("shared DatePicker commit constraints", () => {
   })
 })
 
-it("renders identical calendar markup across server host timezones", () => {
+test("renders identical calendar markup across server host timezones", () => {
   const previous = process.env.TZ
   const Picker = DatePicker as ComponentType<DatePickerDayRootProps>
   const render = () => {
@@ -240,7 +251,7 @@ it("renders identical calendar markup across server host timezones", () => {
         timeZone: "Europe/Prague",
         name: "delivery",
         defaultValue: new CalendarDate(2026, 10, 2),
-        // biome-ignore lint/correctness/noChildrenProp: React createElement requires mandatory children in the typed props argument.
+        // React createElement requires mandatory children in the typed props argument.
         children: createElement(
           Fragment,
           null,

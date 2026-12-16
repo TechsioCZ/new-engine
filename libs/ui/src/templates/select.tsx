@@ -10,12 +10,9 @@
  * the select-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
-import {
-  Select,
-  type SelectItem,
-  type SelectProps,
-  type SelectSize,
-} from "../molecules/select"
+
+import { Select } from "../molecules/select"
+import type { SelectItem, SelectProps, SelectSize } from "../molecules/select"
 
 type SelectTemplateLabelProps = Omit<
   ComponentPropsWithoutRef<"label">,

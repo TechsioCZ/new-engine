@@ -108,7 +108,10 @@ const EDGE_DASHES = /^-+|-+$/g
 const PASS_THROUGH_LINK = /^(?:https?:|mailto:|#|\?)/
 
 export const toStoryId = (title: string) =>
-  title.toLowerCase().replace(NON_ID_CHARACTERS, "-").replace(EDGE_DASHES, "")
+  title
+    .toLowerCase()
+    .replaceAll(NON_ID_CHARACTERS, "-")
+    .replaceAll(EDGE_DASHES, "")
 
 const COMPONENT_LINK = /(?:^|\/)([a-z0-9-]+)-usage\/references\/ux\.md(#.*)?$/
 const TOPIC_LINK = /(?:^|\/)([a-z0-9-]+)\.md(#.*)?$/
@@ -139,8 +142,8 @@ export function toStorybookHref(href: string): string | null {
 /** Rewrite skill-relative links and drop source comments; exported for tests. */
 export function toStorybookMarkdown(source: string): string {
   return source
-    .replace(HTML_COMMENT, "")
-    .replace(MARKDOWN_LINK, (_match, text: string, href: string) => {
+    .replaceAll(HTML_COMMENT, "")
+    .replaceAll(MARKDOWN_LINK, (_match, text: string, href: string) => {
       const target = toStorybookHref(href)
       return target ? `[${text}](${target})` : text
     })

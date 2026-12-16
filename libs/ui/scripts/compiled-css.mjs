@@ -1,5 +1,6 @@
 import { glob, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
+
 import tailwind from "@tailwindcss/postcss"
 import postcss from "postcss"
 
@@ -18,7 +19,7 @@ export const compiledCssPath = path.join(uiRoot, "dist/ui-kit.css")
 export async function kitUtilityNames() {
   const names = new Set()
   for await (const file of glob("**/*.css", { cwd: tokensDir })) {
-    const css = await readFile(path.join(tokensDir, file), "utf8")
+    const css = await readFile(path.join(tokensDir, file), "utf-8")
     for (const [, name] of css.matchAll(/@utility\s+([\w-]+)\s*\{/g)) {
       names.add(name)
     }
@@ -34,7 +35,7 @@ const palette = new Set(
 
 /** Names declared as `--<namespace>-<name>:` in a token file. */
 async function tokenNames(file, namespace, name = "[\\w-]+") {
-  const css = await readFile(path.join(tokensDir, file), "utf8")
+  const css = await readFile(path.join(tokensDir, file), "utf-8")
   const declaration = new RegExp(`^\\s*--${namespace}-(${name})\\s*:`, "gm")
   return [
     ...new Set(Array.from(css.matchAll(declaration), ([, match]) => match)),
@@ -83,7 +84,7 @@ function expand(pattern) {
  * render. Kept literal and visible so each one is a known item to replace with a kit component or token.
  */
 const consumerSafelist = (
-  await readFile(path.join(uiRoot, "scripts/consumer-safelist.txt"), "utf8")
+  await readFile(path.join(uiRoot, "scripts/consumer-safelist.txt"), "utf-8")
 )
   .split("\n")
   .map((line) => line.replace(/#.*$/, "").trim())
@@ -222,7 +223,7 @@ export async function consumerVocabulary() {
  * Run after rslib has emitted dist JS.
  */
 export async function writeCompiledCss() {
-  const source = await readFile(entry, "utf8")
+  const source = await readFile(entry, "utf-8")
   const tailwindImport = '@import "tailwindcss";'
   if (!source.includes(tailwindImport)) {
     throw new Error(`${entry} no longer contains ${tailwindImport}`)

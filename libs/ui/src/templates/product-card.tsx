@@ -10,10 +10,14 @@
  * the product-card-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { ElementType, ReactNode } from "react"
-import { Badge, type BadgeProps } from "../atoms/badge"
-import { Link, type LinkProps } from "../atoms/link"
+
+import { Badge } from "../atoms/badge"
+import type { BadgeProps } from "../atoms/badge"
+import { Link } from "../atoms/link"
+import type { LinkProps } from "../atoms/link"
 import { useUiMessages } from "../messages/ui-messages-provider"
-import { ProductCard, type ProductCardProps } from "../molecules/product-card"
+import { ProductCard } from "../molecules/product-card"
+import type { ProductCardProps } from "../molecules/product-card"
 import { tv } from "../utils"
 
 const styles = tv({
@@ -64,7 +68,7 @@ export type ProductCardTemplateProps<T extends ElementType = "a"> = Pick<
   className?: string
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: each catalog fallback text adds one branch to the template.
+// each catalog fallback text adds one branch to the template.
 export function ProductCardTemplate<T extends ElementType = "a">({
   image,
   name,

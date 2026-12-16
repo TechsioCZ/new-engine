@@ -11,9 +11,11 @@
  */
 import type { HTMLAttributes, ReactNode, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
-import { Icon, type IconType } from "./icon"
+import { Icon } from "./icon"
+import type { IconType } from "./icon"
 
 const statusTextVariants = tv({
   slots: {

@@ -9,18 +9,14 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the breadcrumb-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ElementType,
-  Fragment,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
-} from "react"
+import { Fragment } from "react"
+import type { ElementType, ReactElement, ReactNode, Ref } from "react"
+
 import type { IconProps, IconType } from "../atoms/icon"
-import {
-  Breadcrumb,
-  type BreadcrumbLinkProps,
-  type BreadcrumbRootProps,
+import { Breadcrumb } from "../molecules/breadcrumb"
+import type {
+  BreadcrumbLinkProps,
+  BreadcrumbRootProps,
 } from "../molecules/breadcrumb"
 
 export type BreadcrumbTemplateLinkProps<T extends ElementType> = Omit<
@@ -108,7 +104,9 @@ export function BreadcrumbTemplate<T extends ElementType = "a">({
   // Trim before collapsing, otherwise a hidden current ancestor becomes a false
   // current descendant (and two different pages can be announced as current).
   const pathItems =
-    explicitCurrentIndex < 0 ? items : items.slice(0, explicitCurrentIndex + 1)
+    explicitCurrentIndex === -1
+      ? items
+      : items.slice(0, explicitCurrentIndex + 1)
   const itemLimit = Number.isFinite(maxItems)
     ? Math.max(0, Math.floor(maxItems))
     : 0

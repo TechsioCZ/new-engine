@@ -3,6 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
+import { vi, describe, expect, it } from "vitest"
+
 import { createCartHooks } from "../src/cart/hooks"
 import { createCartQueryKeys } from "../src/cart/query-keys"
 import { StorefrontDataProvider } from "../src/client/provider"
@@ -11,7 +13,7 @@ import { createLocalStorageValueStore } from "../src/shared/storage-value-store"
 type Cart = {
   id: string
   region_id?: string | null
-  items?: Array<{ quantity?: number }>
+  items?: { quantity?: number }[]
 }
 
 const createMemoryStorage = (): Storage => {
@@ -28,7 +30,7 @@ const createMemoryStorage = (): Storage => {
     clear: () => {
       store.clear()
     },
-    key: (index) => Array.from(store.keys())[index] ?? null,
+    key: (index) => [...store.keys()][index] ?? null,
     get length() {
       return store.size
     },
@@ -149,7 +151,7 @@ describe("createCartHooks reactive storage and cache sync", () => {
         <CartProbe />
       </Wrapper>
     )
-    document.body.appendChild(container)
+    document.body.append(container)
 
     let root: ReturnType<typeof hydrateRoot> | null = null
 
@@ -230,7 +232,10 @@ describe("createCartHooks reactive storage and cache sync", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const wrapper = createWrapper(queryClient)
 
@@ -491,7 +496,7 @@ describe("createCartHooks reactive storage and cache sync", () => {
     )
 
     await waitFor(() => {
-      expect(retrieveCart).toHaveBeenCalledTimes(1)
+      expect(retrieveCart).toHaveBeenCalledOnce()
     })
 
     await act(async () => {
@@ -566,7 +571,7 @@ describe("createCartHooks reactive storage and cache sync", () => {
     )
 
     await waitFor(() => {
-      expect(retrieveCart).toHaveBeenCalledTimes(1)
+      expect(retrieveCart).toHaveBeenCalledOnce()
     })
 
     await act(async () => {

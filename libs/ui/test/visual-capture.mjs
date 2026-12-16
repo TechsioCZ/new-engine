@@ -25,9 +25,9 @@ export function visualCaptureTiles(bounds) {
   const right = Math.ceil(x + width)
   const bottom = Math.ceil(y + height)
   const tiles = []
-  for (let tileY = top, row = 1; tileY < bottom; tileY += limit, row += 1) {
+  for (let row = 1, tileY = top; tileY < bottom; tileY += limit, row += 1) {
     for (
-      let tileX = left, column = 1;
+      let column = 1, tileX = left;
       tileX < right;
       tileX += limit, column += 1
     ) {

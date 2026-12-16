@@ -6,17 +6,15 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query"
+
 import type { CartQueryKeys } from "../cart/types"
 import {
-  type CacheConfig,
-  type CacheStrategy,
   createCacheConfig,
   getPrefetchCacheOptions,
 } from "../shared/cache-config"
-import {
-  type ActiveCartQueryKeyMatcher,
-  syncCartCaches,
-} from "../shared/cart-cache-sync"
+import type { CacheConfig, CacheStrategy } from "../shared/cache-config"
+import { syncCartCaches } from "../shared/cart-cache-sync"
+import type { ActiveCartQueryKeyMatcher } from "../shared/cart-cache-sync"
 import { toErrorMessage } from "../shared/error-utils"
 import type { QueryResult } from "../shared/hook-result-types"
 import type {
@@ -24,7 +22,8 @@ import type {
   ReadQueryOptions,
   SuspenseQueryOptions,
 } from "../shared/hook-types"
-import { type PrefetchSkipMode, shouldSkipPrefetch } from "../shared/prefetch"
+import { shouldSkipPrefetch } from "../shared/prefetch"
+import type { PrefetchSkipMode } from "../shared/prefetch"
 import type { QueryNamespace } from "../shared/query-keys"
 import type { StorageValueStore } from "../shared/storage-value-store"
 import { useDelayedPrefetchController } from "../shared/use-delayed-prefetch-controller"
@@ -399,7 +398,7 @@ export function createProductListHooks<
       queryKey: resolvedQueryKeys.list(buildListKey(input, listParams)),
       queryFn: ({ signal }) => service.listProductLists(listParams, signal),
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     }
   }
 
@@ -421,7 +420,7 @@ export function createProductListHooks<
         return service.getProductList(detailParams, signal)
       },
       ...resolvedCacheConfig.userData,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     }
   }
 

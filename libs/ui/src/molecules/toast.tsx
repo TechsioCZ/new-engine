@@ -13,16 +13,16 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import * as toast from "@zag-js/toast"
 import {
   createContext,
-  type PropsWithChildren,
-  type ReactNode,
   useContext,
   useEffect,
   useId,
   useLayoutEffect,
   useState,
 } from "react"
+import type { PropsWithChildren, ReactNode } from "react"
 import { createPortal } from "react-dom"
 import type { VariantProps } from "tailwind-variants"
+
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
 import { useActiveModalContainer } from "../internal/overlay-portal"
@@ -289,14 +289,14 @@ export function Toaster({
     host.setAttribute("data-live-announcer", "")
     host.popover = "manual"
     host.className = toastVariants().viewport()
-    document.body.appendChild(host)
+    document.body.append(host)
     setPortalHost(host)
     return () => host.remove()
   }, [])
   useLayoutEffect(() => {
     if (portalHost) {
       const parent = modalContainer ?? portalHost.ownerDocument.body
-      parent.appendChild(portalHost)
+      parent.append(portalHost)
       // Keep DOM membership in the focus scope, but escape transformed drawer
       // containing blocks. Manual popovers do not light-dismiss or consume Escape.
       showToastPortalHost(portalHost)

@@ -4,6 +4,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, it } from "node:test"
+
 import { visualStories } from "../test/visual-completion.mjs"
 import {
   affectedStoriesFromDisk,
@@ -234,7 +235,7 @@ describe("gitChangedFiles", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "visual-changed-"))
     try {
       const git = (args) =>
-        execFileSync("git", args, { cwd: dir, encoding: "utf8" })
+        execFileSync("git", args, { cwd: dir, encoding: "utf-8" })
       git(["init", "-q"])
       git(["config", "user.email", "test@example.com"])
       git(["config", "user.name", "test"])
@@ -757,7 +758,7 @@ describe("affectedStoriesFromDisk indexPath", () => {
 describe("affectedStoriesFromDisk (real tree)", () => {
   it("selects a subset for a button atom change", { skip: REAL_SKIP }, () => {
     const total = visualStories(
-      JSON.parse(fs.readFileSync(REAL_INDEX, "utf8")).entries
+      JSON.parse(fs.readFileSync(REAL_INDEX, "utf-8")).entries
     ).length
     const result = affectedStoriesFromDisk({
       repoRoot: REAL_REPO,

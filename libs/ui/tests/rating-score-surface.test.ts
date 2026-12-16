@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { createElement as h } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Rating } from "../src/atoms/rating"
 
 const ROOT = /^<div\b[^>]*>/
@@ -16,7 +18,7 @@ const SCORE =
 const ratingCss = postcss.parse(
   readFileSync(
     new URL("../src/tokens/components/atoms/_rating.css", import.meta.url),
-    "utf8"
+    "utf-8"
   )
 )
 

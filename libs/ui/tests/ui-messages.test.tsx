@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
-import { act, type ReactNode } from "react"
-import { createRoot, type Root } from "react-dom/client"
+import { act } from "react"
+import type { ReactNode } from "react"
+import { createRoot } from "react-dom/client"
+import type { Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
+
 import { Label } from "../src/atoms/label"
 import { enUiMessages, mergeUiMessages } from "../src/messages/ui-messages"
 import {

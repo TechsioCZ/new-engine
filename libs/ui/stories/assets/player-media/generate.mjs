@@ -1,12 +1,10 @@
 import { spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
-import { dirname } from "node:path"
-import { fileURLToPath } from "node:url"
 
 // Version and digest pin the encoder, libraries and container filesystem.
 const image =
   "jrottenberg/ffmpeg@sha256:8ec1ee1f6a0fcd37c97725827b6b7832795c9596e3439b8da56d7700d61ae778"
-const directory = dirname(fileURLToPath(import.meta.url))
+const directory = import.meta.dirname
 
 function ffmpeg(args) {
   const result = spawnSync(
@@ -153,8 +151,8 @@ for (const name of ["master.m3u8", "media_0.m3u8", "media_1.m3u8"]) {
   const file = new URL(name, import.meta.url)
   writeFileSync(
     file,
-    `${readFileSync(file, "utf8")
-      .replace(/^#EXT-X-PROGRAM-DATE-TIME:.*\r?\n/gm, "")
+    `${readFileSync(file, "utf-8")
+      .replaceAll(/^#EXT-X-PROGRAM-DATE-TIME:.*\r?\n/gm, "")
       .trimEnd()}\n`
   )
 }

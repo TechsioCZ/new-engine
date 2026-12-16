@@ -1,10 +1,8 @@
-import {
-  type ComponentProps,
-  type ComponentType,
-  createElement as h,
-} from "react"
+import { createElement as h } from "react"
+import type { ComponentProps, ComponentType } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, test } from "vitest"
+
 import { Input } from "../src/atoms/input"
 import { NumericInput } from "../src/atoms/numeric-input"
 import { StatusText } from "../src/atoms/status-text"
@@ -63,7 +61,7 @@ describe.each([
   })
 })
 
-it("preserves caller and generated helper descriptions in the error state", () => {
+test("preserves caller and generated helper descriptions in the error state", () => {
   const html = renderToStaticMarkup(
     h(FormInput, {
       id: "email",
@@ -84,7 +82,7 @@ it("preserves caller and generated helper descriptions in the error state", () =
   expect(input).toContain("consumer-input-marker")
 })
 
-it("keeps small field padding independent of the viewport", () => {
+test("keeps small field padding independent of the viewport", () => {
   const html = renderToStaticMarkup(
     h(FormInput, { label: "Contact name", size: "sm" })
   )
@@ -94,7 +92,7 @@ it("keeps small field padding independent of the viewport", () => {
   expect(input).toContain("h-form-control-sm")
 })
 
-it("consumes hideSearchClear and respects false instead of emitting the hidden pseudo-element", () => {
+test("consumes hideSearchClear and respects false instead of emitting the hidden pseudo-element", () => {
   const html = renderToStaticMarkup(
     h(Input, {
       type: "search",
@@ -122,7 +120,7 @@ const feedbackFields: ComponentType<{
   "aria-describedby": string
 }>[] = [FormInput, FormInputRaw, FormTextarea, FormTextareaRaw]
 
-it.each(feedbackFields)(
+test.each(feedbackFields)(
   "associates error messages and retains validation icons",
   (Component) => {
     const html = renderToStaticMarkup(
@@ -143,7 +141,7 @@ it.each(feedbackFields)(
   }
 )
 
-it("supports native readOnly and the legacy textarea readonly alias equally", () => {
+test("supports native readOnly and the legacy textarea readonly alias equally", () => {
   for (const props of [{ readOnly: true }, { readonly: true }]) {
     const html = renderToStaticMarkup(
       h(Textarea, { ...props, defaultValue: "Confirmed delivery instructions" })
@@ -155,7 +153,7 @@ it("supports native readOnly and the legacy textarea readonly alias equally", ()
   }
 })
 
-it("auto-generates unique IDs across multiple unlabeled-ID fields", () => {
+test("auto-generates unique IDs across multiple unlabeled-ID fields", () => {
   const html = renderToStaticMarkup(
     h(
       "div",
@@ -175,7 +173,7 @@ it("auto-generates unique IDs across multiple unlabeled-ID fields", () => {
   }
 })
 
-it("keeps a precomposed Raw status message unique and associated", () => {
+test("keeps a precomposed Raw status message unique and associated", () => {
   const html = renderToStaticMarkup(
     h(FormInputRaw, {
       label: "Contact name",
@@ -245,7 +243,7 @@ describe.each(callerErrorFields)(
   }
 )
 
-it.each([{ invalid: true }, { "aria-invalid": true as const }])(
+test.each([{ invalid: true }, { "aria-invalid": true as const }])(
   "preserves caller-owned errors on the numeric input for %o",
   (state) => {
     const html = renderToStaticMarkup(
@@ -265,7 +263,7 @@ it.each([{ invalid: true }, { "aria-invalid": true as const }])(
   }
 )
 
-it("leaves the lifecycle of explicit numeric error references with their caller", () => {
+test("leaves the lifecycle of explicit numeric error references with their caller", () => {
   const html = renderToStaticMarkup(
     h(
       NumericInput,

@@ -1,8 +1,8 @@
-import {
-  createPrefetchPagesPlan,
-} from "../src/shared/prefetch-pages-plan"
+import { expect, describe, it } from "vitest"
 
-describe("createPrefetchPagesPlan", () => {
+import { createPrefetchPagesPlan } from "../src/shared/prefetch-pages-plan"
+
+describe(createPrefetchPagesPlan, () => {
   it("creates priority plan with immediate, medium, and low buckets", () => {
     const plan = createPrefetchPagesPlan({
       mode: "priority",

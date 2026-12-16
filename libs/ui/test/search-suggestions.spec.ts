@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 // Embed mode disables Storybook autoplay: this suite owns all user input.
 // Story play functions remain covered independently by visual.spec.ts.
@@ -241,10 +242,10 @@ test("dialog shows full first result and Escape closes one layer at a time", asy
       const listBounds = await page.getByRole("listbox").boundingBox()
       return Boolean(
         optionBounds &&
-          listBounds &&
-          optionBounds.y >= listBounds.y &&
-          optionBounds.y + optionBounds.height <=
-            listBounds.y + listBounds.height + 1
+        listBounds &&
+        optionBounds.y >= listBounds.y &&
+        optionBounds.y + optionBounds.height <=
+          listBounds.y + listBounds.height + 1
       )
     })
     .toBe(true)

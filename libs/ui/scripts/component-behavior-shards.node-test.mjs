@@ -4,20 +4,20 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test from "node:test"
+
+import { shardVisualStories } from "../test/visual-projects.mjs"
+import costs from "../test/visual-shard-costs.json" with { type: "json" }
 import {
   assertBehaviorCompletion,
   behaviorShardPlan,
 } from "./component-behavior-shards.mjs"
-
-import costs from "../test/visual-shard-costs.json" with { type: "json" }
-import { shardVisualStories } from "../test/visual-projects.mjs"
 
 const runner = path.join(import.meta.dirname, "run-component-tests.mjs")
 const root = path.resolve(import.meta.dirname, "../test")
 
 function plan(group, shard, release = true) {
   const result = spawnSync(process.execPath, [runner, "--print-plan"], {
-    encoding: "utf8",
+    encoding: "utf-8",
     env: {
       ...process.env,
       PLAYWRIGHT_GROUP: group,
@@ -41,15 +41,13 @@ function expectedBehaviorFiles(testRoot) {
     )
     .filter((file) => path.basename(file) !== "visual.spec.ts")
     .sort()
-  const mobileNames = [
+  const mobileNames = new Set([
     "cascade-select.behavior.spec.ts",
     "drawer.behavior.spec.ts",
     "player.spec.ts",
     "search-suggestions.spec.ts",
-  ]
-  const mobile = desktop.filter((file) =>
-    mobileNames.includes(path.basename(file))
-  )
+  ])
+  const mobile = desktop.filter((file) => mobileNames.has(path.basename(file)))
   return { desktop, mobile }
 }
 
@@ -73,10 +71,7 @@ test("release and changed shards preserve the full behavior file multiset at bot
         const p = plan(group, `${index}/${total}`, release)
         assert.deepEqual(p.projects, [group])
         assert.ok(!p.testArgs.some((arg) => arg.startsWith("--shard")))
-        if (!p.testFiles.length) {
-          assert.equal(p.emptyAllocation, true)
-          assert.deepEqual(p.testArgs, ["$^", "--pass-with-no-tests"])
-        } else {
+        if (p.testFiles.length) {
           assert.equal(p.testArgs.length, p.testFiles.length)
           for (const file of desktop) {
             assert.equal(
@@ -87,6 +82,9 @@ test("release and changed shards preserve the full behavior file multiset at bot
               `${group} shard ${index}: ${file}`
             )
           }
+        } else {
+          assert.equal(p.emptyAllocation, true)
+          assert.deepEqual(p.testArgs, ["$^", "--pass-with-no-tests"])
         }
         selected.push(...p.testFiles)
       }
@@ -97,27 +95,30 @@ test("release and changed shards preserve the full behavior file multiset at bot
 })
 
 test("an unmeasured nested behavior spec runs exactly once instead of disappearing", (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "behavior-shard-"))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  fs.mkdirSync(path.join(root, "new"))
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "behavior-shard-"))
+  t.after(() => fs.rmSync(fixtureRoot, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(fixtureRoot, "new"))
   for (const file of [
     "new/unmeasured.spec.ts",
     "visual-extra.spec.mjs",
     "visual.spec.ts",
   ]) {
-    fs.writeFileSync(path.join(root, file), "")
+    fs.writeFileSync(path.join(fixtureRoot, file), "")
   }
   const selected = Array.from(
     { length: 6 },
     (_, index) =>
-      behaviorShardPlan("desktop", { index: index + 1, total: 6 }, root)
+      behaviorShardPlan("desktop", { index: index + 1, total: 6 }, fixtureRoot)
         .testFiles
   ).flat()
   assert.deepEqual(selected.sort(), [
     "new/unmeasured.spec.ts",
     "visual-extra.spec.mjs",
   ])
-  assert.deepEqual(behaviorShardPlan("mobile", undefined, root).testFiles, [])
+  assert.deepEqual(
+    behaviorShardPlan("mobile", undefined, fixtureRoot).testFiles,
+    []
+  )
 })
 
 function report(file, projectName = "mobile") {

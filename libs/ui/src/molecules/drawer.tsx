@@ -9,37 +9,34 @@
 "use client"
 
 import type * as drawer from "@zag-js/drawer"
-import { mergeProps, type PortalProps } from "@zag-js/react"
-import {
-  type ComponentPropsWithoutRef,
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
-import { Button, type ButtonProps } from "../atoms/button"
+import { mergeProps } from "@zag-js/react"
+import type { PortalProps } from "@zag-js/react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
+
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import type { IconType } from "../atoms/icon"
 import {
-  type DrawerApi,
-  type DrawerPresenceProps,
   DrawerProvider,
   DrawerStackProvider,
-  type DrawerStackProviderProps,
   getDrawerPresenceProps,
-  type UseDrawerProps,
   useComposedRefs,
   useDrawerContext,
   useDrawer as useDrawerMachine,
   useDrawerPresence,
   useDrawerStackContext,
 } from "../internal/molecules/drawer.context"
-import {
-  type DrawerSize,
-  drawerVariants,
-} from "../internal/molecules/drawer.styles"
+import type {
+  DrawerApi,
+  DrawerPresenceProps,
+  DrawerStackProviderProps,
+  UseDrawerProps,
+} from "../internal/molecules/drawer.context"
+import { drawerVariants } from "../internal/molecules/drawer.styles"
+import type { DrawerSize } from "../internal/molecules/drawer.styles"
 import {
   OverlayContainerProvider,
   BodyPortal as Portal,

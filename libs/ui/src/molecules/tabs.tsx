@@ -12,11 +12,7 @@
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as tabs from "@zag-js/tabs"
 import {
-  type ComponentPropsWithoutRef,
-  type CSSProperties,
   createContext,
-  type Ref,
-  type RefObject,
   useContext,
   useEffect,
   useId,
@@ -24,8 +20,16 @@ import {
   useRef,
   useState,
 } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  CSSProperties,
+  Ref,
+  RefObject,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
-import { Button, type ButtonProps } from "../atoms/button"
+
+import { Button } from "../atoms/button"
+import type { ButtonProps } from "../atoms/button"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
@@ -354,11 +358,11 @@ export function Tabs({
       return
     }
     const reconcile = () => {
-      const triggers = Array.from(
-        root.querySelectorAll<HTMLButtonElement>(
+      const triggers = [
+        ...root.querySelectorAll<HTMLButtonElement>(
           '[data-scope="tabs"][data-part="trigger"]'
-        )
-      ).filter(
+        ),
+      ].filter(
         (trigger) =>
           trigger.closest('[data-scope="tabs"][data-part="root"]') === root
       )
@@ -601,9 +605,9 @@ type TabsIndicatorRect = {
 }
 
 function measureTabIndicator(indicator: HTMLElement, list: HTMLElement) {
-  const selected = Array.from(
-    list.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]')
-  ).find((trigger) => trigger.closest('[role="tablist"]') === list)
+  const selected = [
+    ...list.querySelectorAll<HTMLElement>('[role="tab"][aria-selected="true"]'),
+  ].find((trigger) => trigger.closest('[role="tablist"]') === list)
   if (!selected) {
     return null
   }

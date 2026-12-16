@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 const unknownPropWarning = /Unknown event handler|does not recognize.*prop/i
 

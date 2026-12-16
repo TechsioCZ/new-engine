@@ -14,6 +14,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { performance } from "node:perf_hooks"
 import { fileURLToPath, pathToFileURL } from "node:url"
+
 import {
   COLOR_PREFIXES,
   CORNER_SHAPE_PREFIXES,
@@ -232,9 +233,9 @@ function buildTokenIndices() {
       continue
     }
     try {
-      indexTokenFile(file, readFileSync(abs, "utf8"), indices)
-    } catch (err) {
-      console.error(`💥 Failed to process ${file}:`, err?.message || err)
+      indexTokenFile(file, readFileSync(abs, "utf-8"), indices)
+    } catch (error) {
+      console.error(`💥 Failed to process ${file}:`, error?.message || error)
     }
   }
   return indices
@@ -285,7 +286,7 @@ function buildComponentUsage(classToTokens, knownTokens) {
   for (const file of files) {
     let content
     try {
-      content = readFileSync(path.join(ROOT, file), "utf8")
+      content = readFileSync(path.join(ROOT, file), "utf-8")
     } catch {
       continue // ignore missing or unreadable files
     }
@@ -354,9 +355,9 @@ const RUNTIME_TOKENS = new Set([
 ])
 
 function reportCycles(definitions, add) {
-  const stack = [],
-    visited = new Set(),
-    visiting = new Set()
+  const stack = []
+  const visited = new Set()
+  const visiting = new Set()
   function visit(name) {
     if (visiting.has(name)) {
       add(definitions.get(name), name, "cycle", [
@@ -468,7 +469,7 @@ function validateReferences() {
   // Tailwind provides primitive defaults (font-mono, container widths, etc.).
   const tailwind = readFileSync(
     path.join(ROOT, "node_modules/tailwindcss/theme.css"),
-    "utf8"
+    "utf-8"
   )
   const defaults = new Set(
     Array.from(
@@ -482,7 +483,7 @@ function validateReferences() {
     ...findUndefinedReferences(
       [
         ...files,
-        [optionalTheme, readFileSync(path.join(ROOT, optionalTheme), "utf8")],
+        [optionalTheme, readFileSync(path.join(ROOT, optionalTheme), "utf-8")],
       ],
       defaults,
       ["src/tokens/_tokens-base.css", optionalTheme]
@@ -520,13 +521,13 @@ function validateTokenDefinitions({
   }
   execFileSync(
     process.execPath,
-    [fileURLToPath(new URL("./validate-token-scopes.js", import.meta.url))],
+    [fileURLToPath(new URL("validate-token-scopes.js", import.meta.url))],
     { stdio: "inherit" }
   )
 
   // 1) Token indices
   const { defs, dependencyGraph, cssUsage } = timed("tokens", buildTokenIndices)
-  const allTokens = Array.from(defs.keys())
+  const allTokens = [...defs.keys()]
   console.log(`📋 Found ${allTokens.length} total tokens\n`)
 
   // 2) Class maps from tokens
@@ -589,10 +590,10 @@ if (
     process.env.VALIDATE_TOKEN_DEFINITIONS_FAIL_ON_UNUSED === "1"
   try {
     process.exit(validateTokenDefinitions({ profile, failOnUnused }) ? 0 : 1)
-  } catch (err) {
-    console.error("💥 Validation failed:", err?.message || err)
-    if (err?.stack) {
-      console.error(err.stack)
+  } catch (error) {
+    console.error("💥 Validation failed:", error?.message || error)
+    if (error?.stack) {
+      console.error(error.stack)
     }
     process.exit(1)
   }

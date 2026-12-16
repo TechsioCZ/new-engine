@@ -1,6 +1,8 @@
-import { type ComponentProps, createElement, createRef, type Ref } from "react"
+import { createElement, createRef } from "react"
+import type { ComponentProps, Ref } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, expectTypeOf, it } from "vitest"
+
 import type { Image } from "../src/atoms/image"
 import { ProductCard } from "../src/molecules/product-card"
 import { Gallery } from "../src/organisms/gallery"
@@ -78,15 +80,18 @@ describe("ProductCard public contracts", () => {
     expect(html).not.toContain('tabindex="0"')
     expect(html).not.toContain('type="hidden"')
   })
+
   it("exposes React 19 gallery DOM ref and cleanup contracts", () => {
     expectTypeOf(galleryRefTypeCases).toBeFunction()
   })
+
   it("preserves required default and adapter image props", () => {
     expectTypeOf(imageTypeCases).toBeFunction()
     type NativeProps = ComponentProps<typeof ProductCard.Image<typeof Image>>
     expectTypeOf<NativeProps["alt"]>().toEqualTypeOf<string>()
     expectTypeOf<NativeProps["src"]>().toEqualTypeOf<string>()
   })
+
   it("inherits Button loading, native events, attributes and ref", () => {
     const props: ComponentProps<typeof ProductCard.Button> = {
       isLoading: true,
@@ -105,6 +110,7 @@ describe("ProductCard public contracts", () => {
     expect(html).toContain('aria-busy="true"')
     expect(html).toContain("Adding product")
   })
+
   it("forwards ordinary and dynamic badge attributes and styles", () => {
     const html = renderToStaticMarkup(
       createElement(ProductCardTemplate, {
@@ -143,6 +149,7 @@ describe("ProductCard public contracts", () => {
     expect(html).not.toContain("ignored")
     expect(html).toContain("text-badge-lg")
   })
+
   it("forwards router adapter props to the name link", () => {
     function RouterLink({
       href,
@@ -167,6 +174,7 @@ describe("ProductCard public contracts", () => {
     expect(html).toContain('href="/products/m8"')
     expect(html).toContain('data-tracking="related-item"')
   })
+
   it("keeps localized price meanings and name navigation without actions", () => {
     const html = renderToStaticMarkup(
       createElement(ProductCardTemplate, {

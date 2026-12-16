@@ -6,7 +6,7 @@
 // Never truncate the imported cost configuration before measurement succeeds.
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+
 import {
   assertVisualCompletion,
   visualStories,
@@ -16,17 +16,15 @@ import {
   assertBehaviorCompletion,
   behaviorShardPlan,
 } from "./component-behavior-shards.mjs"
-
 import { readExpectedComponents } from "./verify-component-shards.mjs"
 
 function find(directory, name) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(directory, entry.name)
-    return entry.isDirectory()
-      ? find(file, name)
-      : entry.name === name
-        ? [file]
-        : []
+    if (entry.isDirectory()) {
+      return find(file, name)
+    }
+    return entry.name === name ? [file] : []
   })
 }
 
@@ -44,13 +42,14 @@ export function measureFiles(roots) {
     for (const reportPath of find(root, "all.json").filter((file) =>
       /ui-visual-shard-\d+/.test(file)
     )) {
-      const report = JSON.parse(fs.readFileSync(reportPath, "utf8"))
+      const report = JSON.parse(fs.readFileSync(reportPath, "utf-8"))
       const text = fs.readFileSync(
         path.join(path.dirname(reportPath), "index.json"),
-        "utf8"
+        "utf-8"
       )
-      if (indexText !== undefined && text !== indexText)
+      if (indexText !== undefined && text !== indexText) {
         throw new Error("Screenshot indexes disagree")
+      }
       indexText = text
       const { entries } = JSON.parse(text)
       reports.push(report)
@@ -65,7 +64,9 @@ export function measureFiles(roots) {
       const tests = []
       const visit = (suites) => {
         for (const suite of suites) {
-          for (const spec of suite.specs ?? []) tests.push(...spec.tests)
+          for (const spec of suite.specs ?? []) {
+            tests.push(...spec.tests)
+          }
           visit(suite.suites ?? [])
         }
       }
@@ -100,7 +101,9 @@ export function measureFiles(roots) {
         files.set(file, measured)
       }
     }
-    if (!files.size) throw new Error(`No visual reports in ${root}`)
+    if (!files.size) {
+      throw new Error(`No visual reports in ${root}`)
+    }
     assertVisualCompletion(
       reports,
       visualStories(JSON.parse(indexText).entries),
@@ -130,11 +133,13 @@ export function measureBehaviorFiles(roots) {
   const result = {}
   for (const root of roots) {
     const manifests = find(root, "expected.json")
-    if (manifests.length !== 1)
+    if (manifests.length !== 1) {
       throw new Error(`Expected exactly one expected.json matrix in ${root}`)
+    }
     const { scope, groups } = readExpectedComponents(manifests[0])
-    if (scope !== "full" || !groups.desktop || !groups.mobile)
+    if (scope !== "full" || !groups.desktop || !groups.mobile) {
       throw new Error(`Expected a full desktop/mobile shard matrix in ${root}`)
+    }
     const missing = new Set(
       ["desktop", "mobile"].flatMap((group) =>
         Array.from(
@@ -149,18 +154,22 @@ export function measureBehaviorFiles(roots) {
       const match = /(?:^|\/)[^/]*-(desktop|mobile)-shard-(\d+)\//.exec(
         reportPath.replaceAll("\\", "/")
       )
-      if (!match) continue
+      if (!match) {
+        continue
+      }
       const [, group, index] = match
       const shard = `${group}/${Number(index)}`
-      if (!missing.delete(shard))
+      if (!missing.delete(shard)) {
         throw new Error(`Repeated or undeclared behavior shard: ${shard}`)
-      const report = JSON.parse(fs.readFileSync(reportPath, "utf8"))
+      }
+      const report = JSON.parse(fs.readFileSync(reportPath, "utf-8"))
       const tests = []
       const visit = (suites) => {
         for (const suite of suites ?? []) {
           for (const spec of suite.specs ?? []) {
-            for (const test of spec.tests ?? [])
+            for (const test of spec.tests ?? []) {
               tests.push({ file: spec.file, test })
+            }
           }
           visit(suite.suites)
         }
@@ -172,8 +181,8 @@ export function measureBehaviorFiles(roots) {
         (sum, { test }) =>
           sum +
           test.results.reduce(
-            (sum, item) =>
-              sum +
+            (testSum, item) =>
+              testSum +
               (item.status === "passed" && Number.isFinite(item.duration)
                 ? item.duration
                 : 0),
@@ -184,20 +193,27 @@ export function measureBehaviorFiles(roots) {
       const onlySkipped = tests.every(({ test }) =>
         test.results.every((item) => item.status === "skipped")
       )
-      if (!total && files.length && !onlySkipped)
+      if (!total && files.length && !onlySkipped) {
         throw new Error(`No measured behavior work in ${reportPath}`)
+      }
       const scale = total ? (4 * report.stats.duration) / total : 0
       for (const { file, test } of tests) {
         const identity = `${group}/${file}`
-        if (owners.has(identity) && owners.get(identity) !== reportPath)
+        if (owners.has(identity) && owners.get(identity) !== reportPath) {
           throw new Error(`Repeated behavior file: ${identity}`)
+        }
         owners.set(identity, reportPath)
         const duration = test.results.reduce((sum, item) => {
-          if (item.retry) throw new Error(`Retried behavior test: ${identity}`)
-          if (item.status !== "passed") return sum
+          if (item.retry) {
+            throw new Error(`Retried behavior test: ${identity}`)
+          }
+          if (item.status !== "passed") {
+            return sum
+          }
           // One timed result must not vouch for an untimed one: its file would weigh too little.
-          if (!(Number.isFinite(item.duration) && item.duration > 0))
+          if (!(Number.isFinite(item.duration) && item.duration > 0)) {
             throw new Error(`Unmeasured passing behavior test: ${identity}`)
+          }
           return sum + item.duration
         }, 0)
         observation.set(
@@ -206,17 +222,19 @@ export function measureBehaviorFiles(roots) {
         )
       }
     }
-    if (missing.size)
+    if (missing.size) {
       throw new Error(
         `Missing behavior shard reports: ${[...missing].join(", ")}`
       )
+    }
     for (const group of ["desktop", "mobile"]) {
       if (
         ![...observation.keys()].some((identity) =>
           identity.startsWith(`${group}/`)
         )
-      )
+      ) {
         throw new Error(`No ${group} reports in ${root}`)
+      }
     }
     for (const [identity, cost] of observation) {
       result[identity] = {
@@ -240,9 +258,8 @@ export function componentCosts(roots, { bundles = 10 } = {}) {
     medianCost: median(Object.values(behaviorFiles).map(({ cost }) => cost)),
     // Keep bundle 2's accessibility/install allowance. Ten bundles leave room
     // for the observed 1.65x browser slowdown, not just a balanced fast run.
-    cohostedCosts: Array.from(
-      { length: bundles },
-      (_, index) => index === 1 ? 225000 * 4 : 0
+    cohostedCosts: Array.from({ length: bundles }, (_, index) =>
+      index === 1 ? 225_000 * 4 : 0
     ),
     files: behaviorFiles,
   }
@@ -268,7 +285,7 @@ export function componentCosts(roots, { bundles = 10 } = {}) {
     sources: roots.map((root) => path.basename(path.resolve(root))),
     measurement:
       "Four-worker milliseconds: distribute each clean Playwright report's wall duration across passing test durations; keep the slower observation per file. Behavior is allocated first; screenshots reserve that allocation plus bundle 2's existing accessibility allowance.",
-    maxVisualCost: 354000 * 4,
+    maxVisualCost: 354_000 * 4,
     storyCount: Object.values(files).reduce(
       (sum, file) => sum + file.storyCount,
       0
@@ -282,12 +299,10 @@ export function componentCosts(roots, { bundles = 10 } = {}) {
   }
 }
 
-if (
-  process.argv[1] &&
-  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
-) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   const roots = process.argv.slice(2)
-  if (!roots.length)
+  if (!roots.length) {
     throw new Error("Expected downloaded component-report directories")
+  }
   console.log(JSON.stringify(componentCosts(roots), null, 2))
 }

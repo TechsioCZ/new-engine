@@ -7,7 +7,9 @@
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
 import type { ComponentPropsWithoutRef, Ref } from "react"
-import { type HotkeyFormatOptions, useFormatHotkey } from "../hotkeys"
+
+import { useFormatHotkey } from "../hotkeys"
+import type { HotkeyFormatOptions } from "../hotkeys"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 

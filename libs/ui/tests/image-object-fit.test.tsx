@@ -1,6 +1,7 @@
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Image, ImageWithFallback } from "../src/atoms/image"
 
 const src = "photo.jpg"

@@ -153,7 +153,7 @@ Source: ../../references/consumer_app_usage_rules.md
 ## Validation Commands
 
 ```sh
-bunx biome check --write apps/<app>/src
+bunx ultracite fix apps/<app>/src
 ```
 
 Use the audit `rg` commands above before formatting.

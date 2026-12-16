@@ -21,7 +21,10 @@
 
 @layer components {
   .status-text-neutral-prefix:not(:has(> [aria-hidden="true"])) {
-    padding-inline-start: var(--padding-status-text-neutral, var(--dimension-0));
+    padding-inline-start: var(
+      --padding-status-text-neutral,
+      var(--dimension-0)
+    );
   }
 }
 

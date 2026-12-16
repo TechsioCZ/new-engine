@@ -6,12 +6,12 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
+
 import {
-  type CacheConfig,
-  type CacheStrategy,
   createCacheConfig,
   getPrefetchCacheOptions,
 } from "../shared/cache-config"
+import type { CacheConfig, CacheStrategy } from "../shared/cache-config"
 import { toErrorMessage } from "../shared/error-utils"
 import type {
   InfiniteQueryOptions,
@@ -20,9 +20,11 @@ import type {
   SuspenseQueryOptions,
 } from "../shared/hook-types"
 import { resolvePagination } from "../shared/pagination"
-import { type PrefetchSkipMode, shouldSkipPrefetch } from "../shared/prefetch"
+import { shouldSkipPrefetch } from "../shared/prefetch"
+import type { PrefetchSkipMode } from "../shared/prefetch"
 import { createPrefetchPagesPlan } from "../shared/prefetch-pages-plan"
-import { appendQueryKey, type QueryNamespace } from "../shared/query-keys"
+import { appendQueryKey } from "../shared/query-keys"
+import type { QueryNamespace } from "../shared/query-keys"
 import { useRegionContext } from "../shared/region-context"
 import { useDelayedPrefetchController } from "../shared/use-delayed-prefetch-controller"
 import {
@@ -564,7 +566,7 @@ export function createProductHooks<
       },
       enabled,
       ...resolvedCacheConfig.semiStatic,
-      ...(options?.queryOptions ?? {}),
+      ...options?.queryOptions,
     })
     const {
       data,

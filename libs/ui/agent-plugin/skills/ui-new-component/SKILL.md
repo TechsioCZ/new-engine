@@ -49,4 +49,4 @@ Data attributes only: `data-disabled:` (boolean shorthand), `data-[state=open]:`
 
 Run `$ui-validate` (or spawn the `ui-qa-validator` agent):
 `bunx nx run ui-kit:build` → `pnpm --dir libs/ui validate:tokens` →
-`bunx biome check --write <files>` → stories render in `bunx nx run ui-kit:storybook`.
+`bunx ultracite fix <files>` → stories render in `bunx nx run ui-kit:storybook`.

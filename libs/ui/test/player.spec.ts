@@ -1,4 +1,6 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
 import { installPlayerMediaFixture } from "./player-media-fixture.mjs"
 
 const PLAY_LABEL = /^(Play|Pause)$/
@@ -796,7 +798,7 @@ test("audio loading and errors fit a narrow cover layout and keep retry usable",
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  let failRequest: () => void = () => undefined
+  let failRequest: () => void = () => {}
   const pendingResponse = new Promise<void>((resolve) => {
     failRequest = resolve
   })
@@ -882,7 +884,7 @@ test("control tooltips remain inside the fullscreen player", async ({
   await page.goto(
     "/iframe.html?id=molecules-videoplayer--playground&viewMode=story"
   )
-  // biome-ignore lint/suspicious/noSkippedTests: Hover tooltips require a mouse and native element fullscreen.
+  // Hover tooltips require a mouse and native element fullscreen.
   test.skip(
     isMobile || !(await page.evaluate(() => document.fullscreenEnabled)),
     "Hover requires desktop element fullscreen"
@@ -1359,12 +1361,12 @@ test("subtitle settings select actual cues and keep Off idempotent", async ({
           const box = await item.boundingBox()
           return Boolean(
             box &&
-              box.width >= 24 &&
-              box.height >= 24 &&
-              box.x >= 0 &&
-              box.y >= 0 &&
-              box.x + box.width <= viewport.width &&
-              box.y + box.height <= viewport.height
+            box.width >= 24 &&
+            box.height >= 24 &&
+            box.x >= 0 &&
+            box.y >= 0 &&
+            box.x + box.width <= viewport.width &&
+            box.y + box.height <= viewport.height
           )
         })
         .toBe(true)
@@ -1474,7 +1476,7 @@ test("playback settings menus remain inside native fullscreen", async ({
   await page.goto(
     "/iframe.html?id=molecules-videoplayer--settings&viewMode=story"
   )
-  // biome-ignore lint/suspicious/noSkippedTests: Native element fullscreen requires the desktop project.
+  // Native element fullscreen requires the desktop project.
   test.skip(
     isMobile || !(await page.evaluate(() => document.fullscreenEnabled)),
     "Settings overlay containment requires desktop element fullscreen"
@@ -1647,7 +1649,7 @@ test("picture-in-picture follows native support and enters and exits when availa
       (document.pictureInPictureEnabled &&
         typeof element.requestPictureInPicture === "function" &&
         !element.disablePictureInPicture) ||
-        nativeVideo.webkitSupportsPresentationMode?.("picture-in-picture")
+      nativeVideo.webkitSupportsPresentationMode?.("picture-in-picture")
     )
   })
   const enter = page.getByRole("button", {
@@ -2084,7 +2086,7 @@ test("audio slider values keep 3:1 contrast against the card and track", async (
       color
         .map((value) => {
           const channel = value / 255
-          return channel <= 0.040_45
+          return channel <= 0.04045
             ? channel / 12.92
             : ((channel + 0.055) / 1.055) ** 2.4
         })

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import {
   emailTemplates,
   emailVariables,
@@ -34,6 +35,7 @@ describe("Page composition invariants", () => {
       expect(cardExpiryValid(value, now)).toBe(true)
     }
   })
+
   it("reconciles tax-exclusive lines, capture and the refund ceiling in cents", () => {
     const order = orders[0]
     if (!order) {
@@ -53,6 +55,7 @@ describe("Page composition invariants", () => {
       amounts.capturedMinor - amounts.taxMinor - amounts.deliveryMinor
     ).toBe(amounts.subtotalMinor)
   })
+
   it("never resolves eligibility for a partial, empty, zero or nonfinite parcel", () => {
     for (let index = 0; index < 4; index++) {
       for (const invalid of [
@@ -70,6 +73,7 @@ describe("Page composition invariants", () => {
     expect(parcelComplete([10, 20, 30, 1])).toBe(true)
     expect(parcelComplete([])).toBe(false)
   })
+
   it("uses all four parcel measurements for CMS completeness", () => {
     expect(
       missingCmsFields({
@@ -83,6 +87,7 @@ describe("Page composition invariants", () => {
       } as Parameters<typeof missingCmsFields>[0])
     ).toEqual(["shipping dimensions"])
   })
+
   it("normalizes commits and enforces SKU uniqueness while allowing the record's own SKU", () => {
     const rows = [
       { id: "a", sku: "TS-CORE-BLK" },
@@ -113,6 +118,7 @@ describe("Page composition invariants", () => {
       errors: {},
     })
   })
+
   it("requires an enabled payment for each shipping audience on every configuration mutation", () => {
     expect(paymentPathError(shippingMethods, paymentConfigs)).toBeUndefined()
     expect(
@@ -137,6 +143,7 @@ describe("Page composition invariants", () => {
       paymentPathError([{ ...method, payments: [] }], paymentConfigs)
     ).toContain("enabled payment")
   })
+
   it("renders every built-in subject and detects unknown tokens without removing them", () => {
     for (const template of emailTemplates) {
       expect(templateText(template.subject, emailVariables).unknown).toEqual([])
@@ -150,6 +157,7 @@ describe("Page composition invariants", () => {
       unknown: ["{{unknown.token}}"],
     })
   })
+
   it("keeps shoe sizing shared, unsized goods unsized, and unrelated imagery out of the shoe gallery", () => {
     expect(
       storefrontProducts.find((product) => product.id === "sf-2")?.sizes

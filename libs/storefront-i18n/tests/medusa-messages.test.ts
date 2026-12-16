@@ -1,5 +1,6 @@
 import type { Client, FetchArgs, FetchInput } from "@medusajs/js-sdk"
 import { describe, expect, it } from "vitest"
+
 import { loadMedusaStorefrontMessages } from "../src/medusa/messages"
 
 const createClient = (response: unknown) => {
@@ -17,7 +18,7 @@ const createClient = (response: unknown) => {
   }
 }
 
-describe("loadMedusaStorefrontMessages", () => {
+describe(loadMedusaStorefrontMessages, () => {
   it("loads the exact market and locale without caching", async () => {
     const signal = AbortSignal.timeout(1000)
     const { calls, client } = createClient({

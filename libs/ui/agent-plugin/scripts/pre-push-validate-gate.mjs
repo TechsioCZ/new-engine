@@ -18,6 +18,7 @@
  */
 import { execFileSync } from "node:child_process"
 import { basename, dirname, resolve } from "node:path"
+
 import { isUiKitSourceRepo } from "./lib/is-ui-kit-source-repo.mjs"
 
 // Boundaries include quotes and `=`, not just whitespace: an alias definition inlined into the
@@ -173,7 +174,7 @@ function resolveTargetWorktree({ dir, gitDir }) {
       ["--git-dir", gitDir, "rev-parse", "--absolute-git-dir"],
       {
         cwd: dir,
-        encoding: "utf8",
+        encoding: "utf-8",
         stdio: ["ignore", "pipe", "ignore"],
       }
     ).trim()
@@ -285,7 +286,7 @@ const gitConfig = (key, cwd) => {
   try {
     return execFileSync("git", ["config", "--get", key], {
       cwd,
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim()
   } catch {

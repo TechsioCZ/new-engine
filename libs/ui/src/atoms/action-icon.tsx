@@ -11,9 +11,11 @@
  */
 import type { ButtonHTMLAttributes, Ref } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
-import { Icon, type IconType } from "./icon"
+import { Icon } from "./icon"
+import type { IconType } from "./icon"
 
 /*
  * ActionIcon — the single icon-only "sub-button" used inside larger controls

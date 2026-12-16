@@ -247,30 +247,22 @@
       2rem,
       calc(
         max(1lh, var(--line-height-form-control-sm)) +
-        var(--padding-form-control-block-sm) *
-        2 +
-        var(--border-width-form-control) *
-        2
+          var(--padding-form-control-block-sm) * 2 +
+          var(--border-width-form-control) * 2
       )
     );
     --height-form-control-md: max(
       2.75rem,
       calc(
-        1lh +
-        var(--padding-form-control-block-md) *
-        2 +
-        var(--border-width-form-control) *
-        2
+        1lh + var(--padding-form-control-block-md) * 2 +
+          var(--border-width-form-control) * 2
       )
     );
     --height-form-control-lg: max(
       3.5rem,
       calc(
-        1lh +
-        var(--padding-form-control-block-lg) *
-        2 +
-        var(--border-width-form-control) *
-        2
+        1lh + var(--padding-form-control-block-lg) * 2 +
+          var(--border-width-form-control) * 2
       )
     );
     --color-popup-checked: light-dark(
@@ -346,11 +338,10 @@
     --padding-button-md: var(--padding-button-y-md) var(--padding-button-x-md);
     --padding-button-lg: calc(
         var(--padding-form-control-block-lg) -
-        max(
-          0px,
-          var(--border-width-button-lg) -
-          var(--border-width-form-control)
-        )
+          max(
+            0px,
+            var(--border-width-button-lg) - var(--border-width-form-control)
+          )
       )
       var(--padding-button-x-lg);
     --padding-status-text-neutral-sm: var(--dimension-0);
@@ -359,18 +350,15 @@
     --color-checkbox-readonly: var(--color-form-control-fg-readonly);
     --color-checkbox-fg-readonly: var(--color-checkbox-readonly);
     --spacing-form-checkbox-description-sm: calc(
-      var(--size-form-checkbox-control-sm) +
-      var(--spacing-form-checkbox-gap)
+      var(--size-form-checkbox-control-sm) + var(--spacing-form-checkbox-gap)
     );
     --size-form-checkbox-control-sm: var(--dimension-18);
     --spacing-form-checkbox-description-md: calc(
-      var(--size-form-checkbox-control-md) +
-      var(--spacing-form-checkbox-gap)
+      var(--size-form-checkbox-control-md) + var(--spacing-form-checkbox-gap)
     );
     --size-form-checkbox-control-md: var(--dimension-24);
     --spacing-form-checkbox-description-lg: calc(
-      var(--size-form-checkbox-control-lg) +
-      var(--spacing-form-checkbox-gap)
+      var(--size-form-checkbox-control-lg) + var(--spacing-form-checkbox-gap)
     );
     --size-form-checkbox-control-lg: var(--dimension-30);
     --text-checkbox-glyph-sm: calc(var(--size-form-checkbox-control-sm) * 0.8);
@@ -550,12 +538,10 @@
       --color-textarea-border-warning-base
     );
     --color-textarea-placeholder-danger: --alpha(
-      var(--color-textarea-border-danger-base) /
-      var(--opacity-placeholder)
+      var(--color-textarea-border-danger-base) / var(--opacity-placeholder)
     );
     --color-textarea-bg-borderless: --alpha(
-      var(--color-textarea-bg) /
-      var(--opacity-borderless)
+      var(--color-textarea-bg) / var(--opacity-borderless)
     );
     --color-textarea-bg-borderless-hover: var(--color-textarea-bg);
     --color-textarea-bg-borderless-focus: var(--color-textarea-bg);
@@ -612,8 +598,7 @@
     --color-audio-player-fg: var(--color-audio-player-content);
     --color-audio-player-border: var(--color-audio-player-outline);
     --color-audio-player-track-bg: --alpha(
-      var(--color-audio-player-track) /
-      75%
+      var(--color-audio-player-track) / 75%
     );
     --color-audio-player-track-progress-bg: var(--color-audio-player-track);
     --padding-audio-player-root: var(--spacing-200);
@@ -634,8 +619,7 @@
     --spacing-availability-status-icon-base: var(--spacing-250);
     --spacing-availability-status-pending-line-base: var(--spacing-250);
     --spacing-availability-status-pending-width-base: calc(
-      var(--spacing-950) *
-      2
+      var(--spacing-950) * 2
     );
     --color-availability-status-fg-available: var(
       --color-availability-status-available
@@ -997,11 +981,8 @@
     --height-date-picker-day-timed: var(--size-date-picker-day-timed);
     --width-date-picker-content: calc(var(--dimension-40) * 7);
     --width-date-picker-content-range: calc(
-      var(--width-date-picker-content) *
-      2 +
-      var(--gap-date-picker-calendar) +
-      var(--padding-date-picker-content) *
-      2
+      var(--width-date-picker-content) * 2 + var(--gap-date-picker-calendar) +
+        var(--padding-date-picker-content) * 2
     );
     --container-date-picker-viewport: calc(100vw - var(--spacing-250) * 2);
     --size-date-picker-segment: var(--dimension-24);
@@ -1195,8 +1176,7 @@
     --outline-form-error-summary-focus-width: var(--default-ring-width);
     --outline-form-error-summary-focus-offset: var(--default-ring-offset);
     --color-pagination-border-hover: --alpha(
-      var(--color-pagination-border-active) /
-      var(--opacity-pagination-hover)
+      var(--color-pagination-border-active) / var(--opacity-pagination-hover)
     );
     --border-pagination-width: var(--border-width-pagination);
     --text-underline-offset-pagination-marker: var(--spacing-50);
@@ -1220,19 +1200,16 @@
     --color-player-control-bg-active: var(--color-fill-active);
     --color-player-overlay-control-fg: var(--color-player-media-content);
     --color-player-overlay-control-bg-hover: --alpha(
-      var(--color-player-media-content) /
-      20%
+      var(--color-player-media-content) / 20%
     );
     --color-player-overlay-control-bg-active: --alpha(
-      var(--color-player-media-content) /
-      30%
+      var(--color-player-media-content) / 30%
     );
     --color-player-video-bg: var(--color-player-media-surface);
     --color-player-feedback-bg: var(--color-player-surface);
     --color-player-feedback-fg: var(--color-player-content);
     --color-player-video-feedback-bg: --alpha(
-      var(--color-player-media-surface) /
-      90%
+      var(--color-player-media-surface) / 90%
     );
     --color-player-video-feedback-fg: var(--color-player-media-content);
     --color-player-caption-bg: --alpha(var(--color-player-media-surface) / 90%);
@@ -1246,12 +1223,10 @@
     --color-player-thumb-bg: var(--color-player-content);
     --color-player-thumb-border: var(--color-border-primary);
     --color-player-overlay-track-bg: --alpha(
-      var(--color-player-media-content) /
-      30%
+      var(--color-player-media-content) / 30%
     );
     --color-player-overlay-track-progress-bg: --alpha(
-      var(--color-player-media-content) /
-      50%
+      var(--color-player-media-content) / 50%
     );
     --color-player-overlay-track-fill-bg: var(--color-player-media-content);
     --color-player-focus-ring: var(--default-ring-color);
@@ -1275,11 +1250,8 @@
     --size-player-thumb: var(--spacing-200);
     --size-player-cover: var(--spacing-600);
     --size-player-caption-area: calc(
-      var(--text-player-caption) *
-      var(--leading-normal) *
-      3 +
-      var(--padding-player-caption) *
-      2
+      var(--text-player-caption) * var(--leading-normal) * 3 +
+        var(--padding-player-caption) * 2
     );
     --spacing-player-volume: var(--spacing-750);
     --spacing-player-preview: var(--spacing-950);
@@ -1471,9 +1443,7 @@
       minmax(0, 1fr);
     --aspect-product-card-image: var(--aspect-product-card-media);
     --spacing-product-card-name: calc(
-      2 *
-      var(--text-product-card-name-size) *
-      var(--leading-normal)
+      2 * var(--text-product-card-name-size) * var(--leading-normal)
     );
     --color-product-card-button-cart-bg-active: var(
       --color-product-card-button-cart-bg-hover
@@ -1517,8 +1487,7 @@
     --spacing-switch-track-md: var(--dimension-30);
     --spacing-switch-track-lg: var(--dimension-36);
     --spacing-switch-translate-track: calc(
-      var(--spacing-switch-track-width) -
-      var(--spacing-switch-track-height)
+      var(--spacing-switch-track-width) - var(--spacing-switch-track-height)
     );
     --color-switch-thumb-contrast: var(--color-fg-primary);
     --color-switch-danger-ink: var(--color-black);
@@ -4388,16 +4357,13 @@
       --spacing-numeric-input-lg: var(--dimension-8);
       --spacing-status-text-lg: var(--dimension-8);
       --padding-status-text-neutral-sm: calc(
-        1em +
-        var(--spacing-status-text-sm)
+        1em + var(--spacing-status-text-sm)
       );
       --padding-status-text-neutral-md: calc(
-        1em +
-        var(--spacing-status-text-md)
+        1em + var(--spacing-status-text-md)
       );
       --padding-status-text-neutral-lg: calc(
-        1em +
-        var(--spacing-status-text-lg)
+        1em + var(--spacing-status-text-lg)
       );
       --text-rating-sm: var(--dimension-20);
       --text-rating-md: var(--dimension-24);

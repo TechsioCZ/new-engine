@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { globSync, readFileSync } from "node:fs"
 import test from "node:test"
+
 import { compile } from "tailwindcss"
+
 import { analyzeUnusedTokens } from "./check-unused-tokens.js"
 import { tokenInventory } from "./validate-token-graph.js"
 
@@ -74,11 +76,11 @@ test("declarations outside @theme do not register Tailwind utilities", async () 
 test("copyable authoring guidance agrees with the canonical names", () => {
   const guide = readFileSync(
     new URL("../token-contribution.md", import.meta.url),
-    "utf8"
+    "utf-8"
   )
   const skill = readFileSync(
     new URL("../skills/tailwind-token-authoring/SKILL.md", import.meta.url),
-    "utf8"
+    "utf-8"
   )
   assert.ok(guide.includes("AGENTS.md#naming-rules"))
   assert.ok(skill.includes("AGENTS.md#naming-rules"))
@@ -92,7 +94,7 @@ test("the representative comparison maps every public component family", () => {
   const root = new URL("../", import.meta.url)
   const source = readFileSync(
     new URL("stories/overview/component-comparison.stories.tsx", root),
-    "utf8"
+    "utf-8"
   )
   const normalize = (value) => value.replaceAll(/[^a-z0-9]/gi, "").toLowerCase()
   const compact = normalize(source)

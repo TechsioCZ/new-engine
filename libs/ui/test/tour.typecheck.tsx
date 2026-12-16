@@ -1,5 +1,7 @@
 import { createRef } from "react"
-import { Tour, type TourApi, type TourStep } from "../src/molecules/tour"
+
+import { Tour } from "../src/molecules/tour"
+import type { TourApi, TourStep } from "../src/molecules/tour"
 
 export const tourSteps: TourStep[] = [
   {

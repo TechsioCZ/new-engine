@@ -10,14 +10,11 @@
  * the audio-player-usage skill's component_version and a changelog entry. Bump all three together.
  */
 import type { CSSProperties } from "react"
+
 import { Image } from "../atoms/image"
 import { tv } from "../utils"
-import {
-  Player,
-  type PlayerPresetSlots,
-  type PlayerProps,
-  type PlayerTextTrack,
-} from "./player"
+import { Player } from "./player"
+import type { PlayerPresetSlots, PlayerProps, PlayerTextTrack } from "./player"
 
 const audioPlayerStyles = tv({
   slots: {

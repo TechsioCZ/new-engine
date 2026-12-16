@@ -18,10 +18,9 @@
 
 import { execFileSync } from "node:child_process"
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join, resolve } from "node:path"
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
+const __dirname = import.meta.dirname
 const REPO_ROOT = resolve(__dirname, "..", "..", "..", "..")
 const COMP_DIR_ATOMS = join(REPO_ROOT, "libs/ui/src/tokens/components/atoms")
 const FRAG_DIR_LIGHT = join(REPO_ROOT, "libs/ui/src/tokens/figma/light")
@@ -58,39 +57,15 @@ function assertSafeComponentName(name) {
   }
 }
 
-function findClosingBrace(text, openIdx) {
-  // openIdx points to '{'
-  let depth = 0
-  for (let i = openIdx; i < text.length; i++) {
-    const ch = text[i]
-    if (ch === "{") depth++
-    else if (ch === "}") {
-      depth--
-      if (depth === 0) return i
-    }
-  }
-  return -1
-}
-
-function removeFirstBlock(text, startRegex) {
-  const m = text.match(startRegex)
-  if (!m) return { text, removed: false }
-  const start = m.index
-  const open = text.indexOf("{", start)
-  const close = findClosingBrace(text, open)
-  if (close === -1) return { text, removed: false }
-  // Also gobble the trailing newline(s)
-  let end = close + 1
-  while (end < text.length && text[end] === "\n") end++
-  return { text: text.slice(0, start) + text.slice(end), removed: true }
-}
-
 function stripFragmentHeader(fragText) {
   const closing = fragText.indexOf("*/")
-  if (closing === -1) return fragText
+  if (closing === -1) {
+    return fragText
+  }
   let i = closing + 2
-  while (i < fragText.length && (fragText[i] === "\n" || fragText[i] === " "))
-    i++
+  while (i < fragText.length && (fragText[i] === "\n" || fragText[i] === " ")) {
+    i += 1
+  }
   return fragText.slice(i)
 }
 
@@ -113,19 +88,14 @@ function processComponent(component) {
   }
 
   const fragText = stripFragmentHeader(
-    readFileSync(darkFragPath, "utf8")
+    readFileSync(darkFragPath, "utf-8")
   ).trim()
 
-  let comp = readFileSync(compFile, "utf8")
+  let comp = readFileSync(compFile, "utf-8")
 
   // Remove every existing class-based dark block AND any reverse-related
   // blocks left over from earlier runs; we will reinsert from the fragment.
   // Order matters: collect insertion point, then strip, then insert.
-  const darkStartRegex =
-    /:is\(\.dark, \.always-dark\)(?:,\s*\n:is\(\.light, \.always-light\) \.reverse)? \{/
-  let insertionIdx = -1
-  const firstDarkMatch = comp.match(darkStartRegex)
-  if (firstDarkMatch) insertionIdx = firstDarkMatch.index
 
   // If a previous FIGMA-GENERATED region exists, REPLACE it (markers and
   // all) with the fresh fragText. Splicing the stripped inner back used
@@ -149,7 +119,7 @@ function processComponent(component) {
 
   // Normalise overall (used by the @utility-heuristic fallback only; the
   // string-capture path normalises its prefix/suffix independently below).
-  comp = comp.replace(/\n{3,}/g, "\n\n").trimEnd() + "\n"
+  comp = `${comp.replaceAll(/\n{3,}/g, "\n\n").trimEnd()}\n`
 
   // Insertion: prefer the captured strings around the removed region.
   // Otherwise fall back to the heuristic — insert before the first
@@ -157,35 +127,33 @@ function processComponent(component) {
   // stay at the file end), or append at EOF when nothing matches.
   let out
   if (preferredPrefix !== null) {
-    out =
-      preferredPrefix.replace(/\n{3,}/g, "\n\n").trimEnd() +
-      "\n\n" +
-      fragText +
-      "\n\n" +
-      preferredSuffix.replace(/^\n+/, "")
+    out = `${preferredPrefix.replaceAll(/\n{3,}/g, "\n\n").trimEnd()}\n\n${
+      fragText
+    }\n\n${preferredSuffix.replace(/^\n+/, "")}`
   } else {
     const insertAtMatch = comp.match(/^(@utility|@keyframes|@layer)/m)
     if (insertAtMatch) {
       const insertAt = insertAtMatch.index
-      out =
-        comp.slice(0, insertAt).trimEnd() +
-        "\n\n" +
-        fragText +
-        "\n\n" +
-        comp.slice(insertAt)
+      out = `${comp.slice(0, insertAt).trimEnd()}\n\n${
+        fragText
+      }\n\n${comp.slice(insertAt)}`
     } else {
-      out = comp.trimEnd() + "\n\n" + fragText + "\n"
+      out = `${comp.trimEnd()}\n\n${fragText}\n`
     }
   }
   // Collapse 3+ blank lines
-  out = out.replace(/\n{3,}/g, "\n\n")
+  out = out.replaceAll(/\n{3,}/g, "\n\n")
 
   writeFileSync(compFile, out)
   console.log(`✓ patched ${compFile}`)
 
   // Clean up scratch fragments
-  if (existsSync(lightFragPath)) unlinkSync(lightFragPath)
-  if (existsSync(darkFragPath)) unlinkSync(darkFragPath)
+  if (existsSync(lightFragPath)) {
+    unlinkSync(lightFragPath)
+  }
+  if (existsSync(darkFragPath)) {
+    unlinkSync(darkFragPath)
+  }
 }
 
 function main() {
@@ -194,7 +162,9 @@ function main() {
     console.error("usage: apply-reverse-blocks.mjs <comp> [<comp> ...]")
     process.exit(1)
   }
-  for (const c of args) processComponent(c)
+  for (const c of args) {
+    processComponent(c)
+  }
 }
 
 main()

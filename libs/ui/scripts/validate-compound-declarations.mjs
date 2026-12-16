@@ -1,6 +1,7 @@
 import { glob, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+
 import ts from "typescript"
 
 const sourceExtension = /\.tsx?$/
@@ -23,12 +24,10 @@ function collectComponentMembers(source) {
   const componentMembers = new Map()
 
   for (const statement of source.statements) {
-    if (
-      !(
-        ts.isExpressionStatement(statement) &&
-        ts.isBinaryExpression(statement.expression)
-      )
-    ) {
+    if (!(
+      ts.isExpressionStatement(statement) &&
+      ts.isBinaryExpression(statement.expression)
+    )) {
       continue
     }
 
@@ -55,7 +54,7 @@ function collectComponentMembers(source) {
  * @param {ts.Program} program
  */
 function isRequiredPublicProperty(property, program) {
-  // biome-ignore lint/suspicious/noBitwiseOperators: TypeScript symbol flags are a bitmask.
+  // TypeScript symbol flags are a bitmask.
   if (property.flags & ts.SymbolFlags.Optional) {
     return false
   }
@@ -74,7 +73,7 @@ function isRequiredPublicProperty(property, program) {
       ts.ModifierFlags.Private,
       ts.ModifierFlags.Protected,
     ]) {
-      // biome-ignore lint/suspicious/noBitwiseOperators: TypeScript modifier flags are a bitmask.
+      // TypeScript modifier flags are a bitmask.
       if (flags & modifier) {
         return false
       }
@@ -118,17 +117,15 @@ function getRuntimePropertyKey(property) {
     return name
   }
   for (const declaration of property.declarations ?? []) {
-    if (
-      !(
-        (ts.isPropertySignature(declaration) ||
-          ts.isMethodSignature(declaration) ||
-          ts.isPropertyDeclaration(declaration) ||
-          ts.isMethodDeclaration(declaration) ||
-          ts.isGetAccessorDeclaration(declaration) ||
-          ts.isSetAccessorDeclaration(declaration)) &&
-        ts.isComputedPropertyName(declaration.name)
-      )
-    ) {
+    if (!(
+      (ts.isPropertySignature(declaration) ||
+        ts.isMethodSignature(declaration) ||
+        ts.isPropertyDeclaration(declaration) ||
+        ts.isMethodDeclaration(declaration) ||
+        ts.isGetAccessorDeclaration(declaration) ||
+        ts.isSetAccessorDeclaration(declaration)) &&
+      ts.isComputedPropertyName(declaration.name)
+    )) {
       continue
     }
     const expression = declaration.name.expression
@@ -282,7 +279,7 @@ export async function validateCompoundDeclarations(
 
     const source = ts.createSourceFile(
       file,
-      await readFile(resolve(packageRoot, file), "utf8"),
+      await readFile(resolve(packageRoot, file), "utf-8"),
       ts.ScriptTarget.Latest
     )
     for (const [name, members] of collectComponentMembers(source)) {

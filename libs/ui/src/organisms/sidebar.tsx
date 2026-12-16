@@ -16,18 +16,22 @@ import type {
   Ref,
 } from "react"
 import { useId } from "react"
-import { ActionIcon, type ActionIconProps } from "../atoms/action-icon"
+
+import { ActionIcon } from "../atoms/action-icon"
+import type { ActionIconProps } from "../atoms/action-icon"
 import type { IconType } from "../atoms/icon"
 import { Tooltip } from "../atoms/tooltip"
 import {
-  type SidebarApi,
   SidebarPanelProvider,
   SidebarProvider,
-  type SidebarSide,
-  type SidebarStateProps,
   useSidebarContext,
   useSidebarPanelContext,
   useSidebarState,
+} from "../internal/organisms/sidebar.context"
+import type {
+  SidebarApi,
+  SidebarSide,
+  SidebarStateProps,
 } from "../internal/organisms/sidebar.context"
 import { useSidebarPanelFocusTransfer } from "../internal/organisms/sidebar.focus"
 import { sidebarVariants } from "../internal/organisms/sidebar.styles"

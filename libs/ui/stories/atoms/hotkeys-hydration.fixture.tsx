@@ -1,6 +1,8 @@
-import { type ReactNode, StrictMode, useEffect, useRef, useState } from "react"
+import { StrictMode, useEffect, useRef, useState } from "react"
+import type { ReactNode } from "react"
 import { createRoot, hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
+
 import { Hotkeys } from "../../src/atoms/hotkeys"
 
 export function HotkeysHydrationFixture() {

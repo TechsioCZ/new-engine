@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 const themes = [
   ["n1", "light"],
@@ -45,7 +46,7 @@ function paint(locator: Locator) {
     context.fillStyle = style.backgroundColor
     context.fillRect(0, 0, 1, 1)
     return {
-      rgba: Array.from(context.getImageData(0, 0, 1, 1).data),
+      rgba: [...context.getImageData(0, 0, 1, 1).data],
       border: style.borderColor,
       borderWidth: Number.parseFloat(style.borderTopWidth),
       color: style.color,

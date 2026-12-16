@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 
@@ -9,7 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url))
 function readStory(path: string) {
   return ts.createSourceFile(
     path,
-    readFileSync(`${root}stories/${path}.stories.tsx`, "utf8"),
+    readFileSync(`${root}stories/${path}.stories.tsx`, "utf-8"),
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX
@@ -131,7 +132,7 @@ describe("shared Storybook documentation contracts", () => {
   })
 
   it("uses the shared spacing scale for variant galleries", () => {
-    const source = readFileSync(`${root}.storybook/decorator.tsx`, "utf8")
+    const source = readFileSync(`${root}.storybook/decorator.tsx`, "utf-8")
     for (const token of ["space-y-200", "gap-400", "space-y-800"]) {
       expect(source).toContain(token)
     }

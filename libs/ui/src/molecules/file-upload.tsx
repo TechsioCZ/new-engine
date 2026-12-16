@@ -11,20 +11,19 @@
  */
 import {
   connect as connectFileUpload,
-  type FileChangeDetails,
-  type FileRejection,
-  type Api as FileUploadApi,
-  type ItemType as FileUploadItemType,
-  type Machine as FileUploadMachine,
-  type Props as FileUploadMachineProps,
   machine as fileUploadMachine,
+} from "@zag-js/file-upload"
+import type {
+  FileChangeDetails,
+  FileRejection,
+  Api as FileUploadApi,
+  ItemType as FileUploadItemType,
+  Machine as FileUploadMachine,
+  Props as FileUploadMachineProps,
 } from "@zag-js/file-upload"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
-  type ComponentPropsWithoutRef,
   createContext,
-  type ReactNode,
-  type Ref,
   useContext,
   useEffect,
   useId,
@@ -33,18 +32,22 @@ import {
   useRef,
   useState,
 } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
+
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
-import { Icon, type IconType } from "../atoms/icon"
+import { Icon } from "../atoms/icon"
+import type { IconType } from "../atoms/icon"
 import { Image } from "../atoms/image"
 import { Label } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
 import {
-  type DescribedBy,
   joinDescribedBy,
   useDescribedBy,
   useRegisterDescription,
 } from "../internal/described-by"
+import type { DescribedBy } from "../internal/described-by"
 import { subscribeOwnerFormReset } from "../internal/form-control-lifecycle"
 import { useEffectiveDisabled } from "../internal/use-effective-disabled"
 import { definedEntries } from "../messages/ui-messages"
@@ -743,7 +746,7 @@ FileUpload.HiddenInput = function FileUploadHiddenInput({
     }
   }
   useLayoutEffect(syncSubmission)
-  const reset = useRef<() => void>(() => undefined)
+  const reset = useRef<() => void>(() => {})
   reset.current = () => {
     cancelPendingFiles()
     syncSubmission(resetFiles())
@@ -1077,11 +1080,11 @@ FileUpload.ItemDeleteTrigger = function FileUploadItemDeleteTrigger({
           const root = button.closest<HTMLElement>(
             '[data-scope="file-upload"][data-part="root"]'
           )
-          const buttons = Array.from(
-            root?.querySelectorAll<HTMLButtonElement>(
+          const buttons = [
+            ...(root?.querySelectorAll<HTMLButtonElement>(
               '[data-part="item-delete-trigger"]:not(:disabled)'
-            ) ?? []
-          )
+            ) ?? []),
+          ]
           const index = buttons.indexOf(button)
           const next = buttons[index + 1] ?? buttons[index - 1]
           const restoreFocus = button.ownerDocument.activeElement === button

@@ -9,10 +9,14 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the form-input-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import { cloneElement, isValidElement, type ReactNode, useId } from "react"
-import { Input, type InputProps } from "../atoms/input"
+import { cloneElement, isValidElement, useId } from "react"
+import type { ReactNode } from "react"
+
+import { Input } from "../atoms/input"
+import type { InputProps } from "../atoms/input"
 import { Label } from "../atoms/label"
-import { StatusText, type StatusTextProps } from "../atoms/status-text"
+import { StatusText } from "../atoms/status-text"
+import type { StatusTextProps } from "../atoms/status-text"
 import { joinDescribedBy } from "../internal/described-by"
 import { useUIDefaults } from "../theme/ui-provider"
 

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Tooltip } from "../src/atoms/tooltip"
 
 const describedBy = (markup: string, id: string) =>

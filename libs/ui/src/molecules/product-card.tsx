@@ -9,21 +9,23 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the product-card-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type ComponentProps,
-  type ComponentPropsWithoutRef,
-  type ComponentPropsWithRef,
-  createContext,
-  type ElementType,
-  type HTMLAttributes,
-  type ReactNode,
-  type Ref,
-  useContext,
+import { createContext, useContext } from "react"
+import type {
+  ComponentProps,
+  ComponentPropsWithoutRef,
+  ComponentPropsWithRef,
+  ElementType,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
 } from "react"
 import type { VariantProps } from "tailwind-variants"
+
 import { Button as ButtonComponent } from "../atoms/button"
-import { Image, type ImageProps, ImageWithFallback } from "../atoms/image"
-import { Rating as RatingComponent, type RatingProps } from "../atoms/rating"
+import { Image, ImageWithFallback } from "../atoms/image"
+import type { ImageProps } from "../atoms/image"
+import { Rating as RatingComponent } from "../atoms/rating"
+import type { RatingProps } from "../atoms/rating"
 import { tv } from "../utils"
 
 const productCardVariants = tv({

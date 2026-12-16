@@ -9,13 +9,9 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the scroll-region-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import {
-  type HTMLAttributes,
-  type Ref,
-  useEffect,
-  useRef,
-  useState,
-} from "react"
+import { useEffect, useRef, useState } from "react"
+import type { HTMLAttributes, Ref } from "react"
+
 import { useComposedRefs } from "../internal/molecules/drawer.context"
 import { tv } from "../utils"
 

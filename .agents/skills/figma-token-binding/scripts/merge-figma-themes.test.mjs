@@ -4,6 +4,7 @@ import fs from "node:fs"
 import { syncBuiltinESMExports } from "node:module"
 import { join } from "node:path"
 import { test } from "node:test"
+
 import {
   buildExports,
   isSingleColor,
@@ -37,7 +38,7 @@ const modes = (entries) => ({
 })
 
 test("importing the exporter performs no token reads or writes", () => {
-  const url = new URL("./merge-figma-themes.mjs", import.meta.url).href
+  const url = new URL("merge-figma-themes.mjs", import.meta.url).href
   const child = spawnSync(
     process.execPath,
     [
@@ -56,7 +57,7 @@ test("importing the exporter performs no token reads or writes", () => {
     await import(${JSON.stringify(url)});
   `,
     ],
-    { encoding: "utf8" }
+    { encoding: "utf-8" }
   )
   assert.equal(child.status, 0, child.stderr)
 })

@@ -2130,7 +2130,7 @@ function InlineCode({ text }: { text: string }) {
   return text.split(/(`[^`]+`)/g).map((part, index) =>
     part.startsWith("`") && part.endsWith("`") ? (
       // The segments are immutable, positional tokens, not reorderable data.
-      // biome-ignore lint/suspicious/noArrayIndexKey: repeated inline code needs a positional key.
+      // repeated inline code needs a positional key.
       <code
         className="break-all rounded-sm bg-base px-50 font-mono"
         key={index}
@@ -2197,11 +2197,11 @@ function Changelog({ source = CHANGELOG }: { source?: string }) {
               )
             }
             if (block.kind === "list") {
-              // biome-ignore lint/suspicious/noArrayIndexKey: source blocks and bullets retain their authored order.
+              // source blocks and bullets retain their authored order.
               return (
                 <ul className="list-disc space-y-100 pl-400" key={index}>
                   {block.items.map((item, itemIndex) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: identical bullet text is legal in different entries.
+                    // identical bullet text is legal in different entries.
                     <li key={itemIndex}>
                       <InlineCode text={item} />
                     </li>
@@ -2209,7 +2209,7 @@ function Changelog({ source = CHANGELOG }: { source?: string }) {
                 </ul>
               )
             }
-            // biome-ignore lint/suspicious/noArrayIndexKey: immutable source order.
+            // immutable source order.
             return (
               <p key={index}>
                 <InlineCode text={block.text} />

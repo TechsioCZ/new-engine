@@ -1,10 +1,10 @@
-import {
-  type CommandDefinition,
-  formatHotkey,
-  type HotkeyCommand,
-  type HotkeyFormatOptions,
-  type HotkeyOptions,
-  type HotkeyStore,
+import { formatHotkey } from "@zag-js/hotkeys"
+import type {
+  CommandDefinition,
+  HotkeyCommand,
+  HotkeyFormatOptions,
+  HotkeyOptions,
+  HotkeyStore,
 } from "@zag-js/hotkeys"
 import {
   useEffect,
@@ -24,7 +24,7 @@ export type {
   HotkeyStore,
   HotkeyStoreOptions,
 } from "@zag-js/hotkeys"
-// biome-ignore lint/performance/noBarrelFile: This behavior entrypoint also exposes its native store factory.
+// This behavior entrypoint also exposes its native store factory.
 export { createHotkeyStore } from "@zag-js/hotkeys"
 
 export type UseHotkeyProps = Omit<CommandDefinition, "id"> & {

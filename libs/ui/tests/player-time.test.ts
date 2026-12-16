@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { formatPlayerTime } from "../src/internal/player-time"
 
 describe("spoken player time", () => {
@@ -25,7 +26,7 @@ describe("spoken player time", () => {
   })
 
   it("joins multiple Czech units as a localized list", () => {
-    expect(formatPlayerTime(3725, "cs").replaceAll("\u00a0", " ")).toBe(
+    expect(formatPlayerTime(3725, "cs").replaceAll("\u00A0", " ")).toBe(
       "1 hodina, 2 minuty a 5 sekund"
     )
   })

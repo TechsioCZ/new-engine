@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs"
+
 import postcss from "postcss"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
+
 import { Button } from "../src/atoms/button"
 import { LinkButton } from "../src/atoms/link-button"
 
 const css = readFileSync(
   new URL("../src/tokens/components/atoms/_button.css", import.meta.url),
-  "utf8"
+  "utf-8"
 )
 
 const VAR_REFERENCE_LIST_RE = /^(var\(--[\w-]+\)\s*)+$/

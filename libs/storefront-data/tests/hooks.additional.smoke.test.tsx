@@ -1,18 +1,18 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
-import { StorefrontDataProvider } from "../src/client/provider"
+import { vi, describe, expect, it } from "vitest"
+
 import { createAuthHooks } from "../src/auth/hooks"
 import { createAuthQueryKeys } from "../src/auth/query-keys"
 import { createCartQueryKeys } from "../src/cart/query-keys"
 import { createCategoryHooks } from "../src/categories/hooks"
 import { createCategoryQueryKeys } from "../src/categories/query-keys"
 import { createCheckoutHooks } from "../src/checkout/hooks"
+import { StorefrontDataProvider } from "../src/client/provider"
 import { createCollectionHooks } from "../src/collections/hooks"
 import { createCollectionQueryKeys } from "../src/collections/query-keys"
-import {
-  createProductHooks,
-} from "../src/products/hooks"
+import { createProductHooks } from "../src/products/hooks"
 import { createProductQueryKeys } from "../src/products/query-keys"
 import type { ProductListInputBase } from "../src/products/types"
 import { createRegionHooks } from "../src/regions/hooks"
@@ -20,7 +20,8 @@ import { createCacheConfig } from "../src/shared/cache-config"
 import { shouldSkipPrefetch } from "../src/shared/prefetch"
 import { createQueryKey } from "../src/shared/query-keys"
 
-const createWrapper = (client: QueryClient) =>
+const createWrapper =
+  (client: QueryClient) =>
   ({ children }: { children: ReactNode }) => (
     <StorefrontDataProvider client={client}>{children}</StorefrontDataProvider>
   )
@@ -65,7 +66,8 @@ describe("storefront-data missing hook coverage", () => {
           queryKeyNamespace: "test-categories",
         })
         return {
-          useListHook: () => useCategories({ page: 1, limit: 2, enabled: true }),
+          useListHook: () =>
+            useCategories({ page: 1, limit: 2, enabled: true }),
           useDetailHook: () => useCategory({ id: "cat_1", enabled: true }),
         }
       },
@@ -108,7 +110,8 @@ describe("storefront-data missing hook coverage", () => {
           queryKeyNamespace: "test-collections",
         })
         return {
-          useListHook: () => useCollections({ page: 1, limit: 1, enabled: true }),
+          useListHook: () =>
+            useCollections({ page: 1, limit: 1, enabled: true }),
           useDetailHook: () => useCollection({ id: "col_1", enabled: true }),
         }
       },
@@ -184,7 +187,9 @@ describe("storefront-data missing hook coverage", () => {
       })
       const wrapper = createWrapper(queryClient)
 
-      const { result: listResult } = renderHook(() => useListHook(), { wrapper })
+      const { result: listResult } = renderHook(() => useListHook(), {
+        wrapper,
+      })
       await waitFor(() => {
         expect(listResult.current.isSuccess).toBe(true)
       })
@@ -207,7 +212,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => customer,
       login: async () => null,
       register: async () => null,
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const { useAuth } = createAuthHooks({
@@ -235,7 +240,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => ({ id: "cus_1" }),
       login: async () => null,
       register: async () => null,
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const queryKeyNamespace = "test-auth-logout"
@@ -246,7 +251,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const wrapper = createWrapper(queryClient)
 
@@ -267,9 +275,11 @@ describe("storefront-data missing hook coverage", () => {
   it("invalidates customer and order domains on login", async () => {
     const service = {
       getCustomer: async () => ({ id: "cus_1" }),
-      login: async (_input: { email: string; password: string }) => ({ ok: true }),
+      login: async (_input: { email: string; password: string }) => ({
+        ok: true,
+      }),
       register: async () => ({ ok: true }),
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const queryKeyNamespace = "test-auth-invalidation"
@@ -281,7 +291,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries")
     const wrapper = createWrapper(queryClient)
@@ -314,7 +327,7 @@ describe("storefront-data missing hook coverage", () => {
       getCustomer: async () => ({ id: "cus_1" }),
       login,
       register: async () => ({ ok: true }),
-      logout: async () => undefined,
+      logout: async () => {},
     }
 
     const { useLogin } = createAuthHooks({
@@ -340,7 +353,7 @@ describe("storefront-data missing hook coverage", () => {
       ).rejects.toThrow("Invalid email or password")
     })
 
-    expect(login).toHaveBeenCalledTimes(1)
+    expect(login).toHaveBeenCalledOnce()
   })
 
   it("calculates checkout shipping prices and writes cart updates", async () => {
@@ -392,7 +405,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const wrapper = createWrapper(queryClient)
 
@@ -489,7 +505,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries")
     const wrapper = createWrapper(queryClient)
@@ -534,7 +553,9 @@ describe("storefront-data missing hook coverage", () => {
         ...cart,
         payment_collection: { id: "pay_col_1" },
       })
-      expect(queryClient.getQueryData<Cart>(cartQueryKeys.detail(cart.id))).toEqual({
+      expect(
+        queryClient.getQueryData<Cart>(cartQueryKeys.detail(cart.id))
+      ).toEqual({
         ...cart,
         payment_collection: { id: "pay_col_1" },
       })
@@ -572,7 +593,9 @@ describe("storefront-data missing hook coverage", () => {
       initiatePaymentSession: async () => ({ id: "pay_col_1" }),
     }
 
-    const cartQueryKeys = createCartQueryKeys("test-checkout-payment-cached-cart")
+    const cartQueryKeys = createCartQueryKeys(
+      "test-checkout-payment-cached-cart"
+    )
     const { useCheckoutPayment } = createCheckoutHooks<
       Cart,
       ShippingOption,
@@ -586,7 +609,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const wrapper = createWrapper(queryClient)
 
@@ -670,7 +696,10 @@ describe("storefront-data missing hook coverage", () => {
     })
 
     const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     })
     const wrapper = createWrapper(queryClient)
 
@@ -751,10 +780,9 @@ describe("storefront-data missing hook coverage", () => {
       count: 0,
     })
 
-    const { result: freshResult } = renderHook(
-      () => usePrefetchCategories(),
-      { wrapper }
-    )
+    const { result: freshResult } = renderHook(() => usePrefetchCategories(), {
+      wrapper,
+    })
     const { result: anyResult } = renderHook(
       () => usePrefetchCategories({ skipMode: "any" }),
       { wrapper }
@@ -829,10 +857,9 @@ describe("storefront-data missing hook coverage", () => {
       count: 0,
     })
 
-    const { result: freshResult } = renderHook(
-      () => usePrefetchCollections(),
-      { wrapper }
-    )
+    const { result: freshResult } = renderHook(() => usePrefetchCollections(), {
+      wrapper,
+    })
     const { result: anyResult } = renderHook(
       () => usePrefetchCollections({ skipMode: "any" }),
       { wrapper }

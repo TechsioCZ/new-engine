@@ -11,6 +11,7 @@ import { createRequire } from "node:module"
 import net from "node:net"
 import os from "node:os"
 import path from "node:path"
+
 import { visualStories } from "../test/visual-completion.mjs"
 import { createVisualMatrix } from "../test/visual-projects.mjs"
 import {
@@ -533,7 +534,7 @@ export function pruneCandidates({
  */
 function readJson(file, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"))
+    return JSON.parse(fs.readFileSync(file, "utf-8"))
   } catch {
     return fallback
   }
@@ -545,7 +546,7 @@ function readJson(file, fallback) {
  */
 function readText(file) {
   try {
-    return fs.readFileSync(file, "utf8")
+    return fs.readFileSync(file, "utf-8")
   } catch {
     return ""
   }
@@ -829,7 +830,7 @@ function readIndexEntries(dir) {
       `Storybook index not found: ${indexPath}. Build Storybook first.`
     )
   }
-  return JSON.parse(fs.readFileSync(indexPath, "utf8")).entries
+  return JSON.parse(fs.readFileSync(indexPath, "utf-8")).entries
 }
 
 /**
@@ -900,7 +901,7 @@ function buildStorybook(uiDir, outputDir) {
   const manifest = createRequire(path.join(uiDir, "package.json")).resolve(
     "storybook/package.json"
   )
-  const bin = JSON.parse(fs.readFileSync(manifest, "utf8")).bin
+  const bin = JSON.parse(fs.readFileSync(manifest, "utf-8")).bin
   const binPath = typeof bin === "string" ? bin : bin?.storybook
   run(
     process.execPath,
@@ -918,7 +919,7 @@ function readPlaywrightVersion() {
   const manifest = createRequire(path.join(uiRoot, "package.json")).resolve(
     "@playwright/test/package.json"
   )
-  return JSON.parse(fs.readFileSync(manifest, "utf8")).version
+  return JSON.parse(fs.readFileSync(manifest, "utf-8")).version
 }
 
 /** @returns {string} */
@@ -1082,7 +1083,7 @@ function mergeBase(ref) {
   try {
     return execFileSync("git", ["merge-base", "HEAD", ref], {
       cwd: repoRoot,
-      encoding: "utf8",
+      encoding: "utf-8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim()
   } catch (error) {
@@ -1464,18 +1465,17 @@ if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
       })
       process.exitCode = 0
     } else {
-      main(options).then(
-        (status) => {
+      main(options)
+        .then((status) => {
           process.exitCode = status
-        },
-        (error) => {
+        })
+        .catch((error) => {
           console.error(
             "Error:",
             error instanceof Error ? error.message : error
           )
           process.exitCode = 1
-        }
-      )
+        })
     }
   } catch (error) {
     console.error("Error:", error instanceof Error ? error.message : error)
