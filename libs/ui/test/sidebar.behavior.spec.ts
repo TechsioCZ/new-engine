@@ -397,7 +397,7 @@ test.describe("Sidebar responsive behavior", () => {
     await expect(drawer).toHaveAttribute("dir", "rtl")
   })
 
-  test("keeps the site header outside the sidebar row", async ({
+  test("keeps the site header outside the sidebar row and the footer in view", async ({
     page,
   }, testInfo) => {
     // Run this viewport-specific scenario only in its matching Playwright project.
@@ -437,5 +437,8 @@ test.describe("Sidebar responsive behavior", () => {
           ((rootBox?.x ?? 0) + (rootBox?.width ?? 0))
       )
     ).toBeLessThan(1)
+    await expect(
+      page.getByRole("link", { name: "Account settings" })
+    ).toBeInViewport({ ratio: 1 })
   })
 })

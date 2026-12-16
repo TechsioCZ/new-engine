@@ -3,7 +3,7 @@ import { tv } from "../../utils"
 export const sidebarVariants = tv({
   slots: {
     root: [
-      "relative flex min-h-sidebar-viewport w-full min-w-0",
+      "sidebar-viewport-offset relative flex min-h-sidebar-viewport w-full min-w-0",
       "bg-sidebar-root-bg text-sidebar-root-fg",
     ],
     breakpoint:

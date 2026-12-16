@@ -84,6 +84,11 @@
   outline-width: var(--outline-sidebar-focus-width);
 }
 
+@utility sidebar-viewport-offset {
+  /* Resolve the height where consumers set the header offset. */
+  --height-sidebar-viewport: calc(100dvh - var(--spacing-sidebar-offset));
+}
+
 @utility sidebar-group-label-typography {
   font-size: var(--text-sidebar-group-label);
 }
