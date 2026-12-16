@@ -2,7 +2,7 @@
  * Accordion — @techsio/ui-kit molecule.
  *
  * @component Accordion
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill accordion-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -172,6 +172,12 @@ export type AccordionProps = Omit<
 
 export type AccordionAppearance = "outline" | "ghost"
 
+/**
+ * Consumer contract, read by systomic (`@techsio/ui-kit/systomic.json`): every
+ * item renders its header and content, and the surface comes from `appearance`.
+ * @systomic-parts Accordion.Item Accordion.Header Accordion.Content
+ * @systomic-disallow className bg-* text-* border border-* p-* px-* py-*
+ */
 export function Accordion({
   id,
   defaultValue,

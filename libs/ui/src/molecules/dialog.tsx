@@ -2,7 +2,7 @@
  * Dialog — @techsio/ui-kit molecule.
  *
  * @component Dialog
- * @componentVersion v1.4.1
+ * @componentVersion v1.4.2
  * @skill dialog-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -241,6 +241,13 @@ export type DialogProps = VariantProps<typeof dialogVariants> & {
   portal?: boolean
 }
 
+/**
+ * Consumer contract, read by systomic (`@techsio/ui-kit/systomic.json`): the
+ * dialog needs an accessible name, and its size, padding, radius and surface come
+ * from `size` and the dialog tokens.
+ * @systomic-parts title|aria-label
+ * @systomic-disallow className w-* h-* min-w-* min-h-* max-w-* max-h-* p-* px-* py-* rounded rounded-* bg-*
+ */
 export function Dialog({
   "aria-label": ariaLabel,
   id,

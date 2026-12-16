@@ -2,7 +2,7 @@
  * Input — @techsio/ui-kit atom.
  *
  * @component Input
- * @componentVersion v2.0.1
+ * @componentVersion v2.0.2
  * @skill input-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -115,6 +115,11 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> &
     ref?: Ref<HTMLInputElement>
   }
 
+/**
+ * Consumer contract, read by systomic (`@techsio/ui-kit/systomic.json`): border,
+ * fill, text and padding come from `validateStatus` and `size`.
+ * @systomic-disallow className border border-* bg-* text-* px-* py-*
+ */
 export function Input({
   size: sizeProp,
   validateStatus,

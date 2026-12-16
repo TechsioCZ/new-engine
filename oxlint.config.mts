@@ -143,7 +143,8 @@ export default defineConfig({
     "func-style": "off",
     "react/function-component-definition": "off",
     "func-name-matching": "off",
-    // Kit metadata tags read by the agent plugin and the docs build.
+    // Kit metadata tags read by the agent plugin and the docs build, and the
+    // systomic consumer contracts (`@techsio/ui-kit/systomic.json`).
     "jsdoc/check-tag-names": [
       "error",
       {
@@ -154,6 +155,10 @@ export default defineConfig({
           "remarks",
           "skill",
           "stability",
+          "systomic-allow",
+          "systomic-disallow",
+          "systomic-inside",
+          "systomic-parts",
         ],
       },
     ],

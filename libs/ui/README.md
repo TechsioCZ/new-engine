@@ -256,6 +256,26 @@ never rewrites data such as stored settings).
 Run your type checker afterwards; story `args`, wrapper components and
 data objects are reported there. The full table is in
 `codemods/unified-style-props/README.md`.
+## Lint app call sites with systomic
+
+Kit components declare in JSDoc which classes a call site may pass and which parts they need. The comments ship in the `.d.ts` files, and the [systomic](https://github.com/iduuck/systomic) oxlint plugin reads them from `node_modules`. Install it (an optional peer dependency) and extend the kit preset after systomic's own config, which loads the plugin:
+
+```sh
+pnpm add -D systomic@~0.5.0
+```
+
+```jsonc
+// .oxlintrc.json
+{
+  "extends": [
+    "./node_modules/systomic/configs/recommended.json",
+    "./node_modules/@techsio/ui-kit/systomic.json"
+  ]
+}
+```
+
+The preset reports, for example, `<Input className="border-red-500" />` (use `validateStatus`), a `Dialog` without `title` or `aria-label`, and `Tabs` without `Tabs.List`. The `systomic-contracts` skill lists every contract and how to fix each finding.
+
 ## Shape utilities (`corner-shape`, `border-shape`)
 
 The kit ships utilities for two CSS properties that Tailwind and Figma do not

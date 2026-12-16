@@ -97,6 +97,7 @@ const isConsumerSkill = (name) =>
     "component-usage-ux",
     "ux-guidelines",
     "framework-consumer-integration",
+    "systomic-contracts",
   ].includes(name)
 
 export const SPEC_KEYS = [
