@@ -47,11 +47,10 @@
       "warn",
       { "limits": { "default": 300, "dropdown": 200, "tooltip": 150 } }
     ],
-    // Warn first. Rating's score is a known false positive: the <bdi> inherits
-    // tabular-nums from its span, and the rule doesn't follow inheritance.
+    // Warnings until tv() slot calls are resolved (iduuck/systomic#52): the
+    // remaining findings already set tabular-nums or a cursor in their slot.
     "systomic/tabular-nums": "warn",
-    // Waiting on a kit cursor policy (pointer on everything clickable, or the
-    // native arrow); promote to error once decided and fixed.
+    // Kit policy: the pointer cursor on everything clickable.
     "systomic/interactive-cursor": ["warn", { "cursor": "pointer" }],
     "systomic/interactive-select-none": "warn",
     // Date is public API of a published library, and Temporal isn't in every
