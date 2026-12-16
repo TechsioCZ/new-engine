@@ -843,7 +843,6 @@
     --color-date-picker-accent-hover: var(--color-bg-primary-hover);
     --color-date-picker-accent-foreground: var(--color-fg-on-primary-solid-neo);
     --color-date-picker-text: var(--color-fg-primary);
-    --color-date-picker-inverse-text: var(--color-base);
     --color-date-picker-text-muted: var(--color-fg-secondary);
     --color-date-picker-placeholder: var(--color-form-control-fg-placeholder);
     --color-date-picker-disabled: var(--color-form-control-fg-disabled);
@@ -886,17 +885,12 @@
       --color-form-control-border-disabled
     );
     --color-date-picker-control-ring: var(--color-date-picker-ring);
-    --color-date-picker-segment-bg-focus: color-mix(
-      in srgb,
-      var(--color-date-picker-text) 65%,
-      var(--color-date-picker-fill-hover)
-    );
-    --color-date-picker-segment-fg-focus: var(--color-date-picker-inverse-text);
+    --color-date-picker-segment-bg-focus: var(--color-date-picker-fill-hover);
     --color-date-picker-segment-fg-placeholder: var(
       --color-date-picker-placeholder
     );
     --color-date-picker-segment-fg-placeholder-focus: var(
-      --color-date-picker-segment-fg-focus
+      --color-date-picker-text
     );
     --color-date-picker-range-separator-fg: var(--color-date-picker-text-muted);
     --color-date-picker-trigger-bg: var(--color-date-picker-fill);
