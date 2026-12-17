@@ -50,8 +50,8 @@
   --spacing-vertical-navigation-row: var(--spacing-50);
   --spacing-vertical-navigation-group: var(--spacing-100);
   --spacing-vertical-navigation-indent: var(--dimension-12);
-  --spacing-vertical-navigation-label: var(--dimension-8);
-  --spacing-vertical-navigation-item-sm: var(--height-form-control-sm);
+  --spacing-vertical-navigation-label: var(--dimension-0);
+  --spacing-vertical-navigation-item-sm: var(--dimension-32);
   --spacing-vertical-navigation-item-md: var(--height-form-control-md);
   --spacing-vertical-navigation-item-lg: var(--height-form-control-lg);
   --spacing-vertical-navigation-separator: var(--border-width-sm);
@@ -63,12 +63,28 @@
   --padding-vertical-navigation-item-y-lg: var(--padding-popup-item-y-lg);
   --padding-vertical-navigation-group: var(--dimension-0);
 
+  --container-vertical-navigation-flyout: var(--container-3xs);
+
+  /* Counts in the trailing slot: a filled pill instead of the outlined Badge. */
+  --color-vertical-navigation-count: var(--color-bg-light-primary-hover);
+  --color-vertical-navigation-count-bg: var(--color-vertical-navigation-count);
+  --color-vertical-navigation-count-fg: var(
+    --color-vertical-navigation-foreground
+  );
+  --padding-vertical-navigation-count: var(--dimension-0) var(--dimension-6);
+  --radius-vertical-navigation-count: var(--radius-full);
+  --font-weight-vertical-navigation-count: var(--font-weight-semibold);
+  --spacing-vertical-navigation-icon: var(--dimension-8);
+
   /* TYPOGRAPHY */
   --text-vertical-navigation-sm: var(--text-button-sm);
   --text-vertical-navigation-md: var(--text-button-md);
   --text-vertical-navigation-lg: var(--text-button-lg);
   --text-vertical-navigation-label-sm: var(--text-xs);
-  --text-vertical-navigation-icon-sm: var(--text-icon-control-sm);
+  --leading-vertical-navigation-label: var(
+    --line-height-vertical-navigation-label
+  );
+  --text-vertical-navigation-icon-sm: var(--dimension-14);
   --text-vertical-navigation-icon-md: var(--text-icon-control-md);
   --text-vertical-navigation-icon-lg: var(--text-icon-control-lg);
   --font-weight-vertical-navigation-current: var(--font-weight-semibold);
@@ -129,6 +145,29 @@
   &:has(> [data-part="link"][data-current]) {
     background-color: var(--color-vertical-navigation-item-bg-current);
   }
+}
+
+/* A Tooltip wraps its control in an inline span; keep the control full width. */
+@utility vertical-navigation-item {
+  & > [data-scope="tooltip"][data-part="trigger"],
+  & > [data-part="row"] > [data-scope="tooltip"][data-part="trigger"] {
+    display: flex;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@utility vertical-navigation-count {
+  --color-badge-bg-outline: var(--color-vertical-navigation-count-bg);
+  --color-badge-border-outline: transparent;
+  --color-badge-fg-outline: var(--color-vertical-navigation-count-fg);
+  --font-weight-badge-sm: var(--font-weight-vertical-navigation-count);
+  --padding-badge-sm: var(--padding-vertical-navigation-count);
+  --radius-badge: var(--radius-vertical-navigation-count);
+}
+
+@utility vertical-navigation-flyout {
+  min-width: var(--container-vertical-navigation-flyout);
 }
 
 @utility vertical-navigation-control {

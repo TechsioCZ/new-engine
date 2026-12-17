@@ -15,6 +15,8 @@ export const sidebarVariants = tv({
       "focus-visible:sidebar-focus-ring",
       "data-[side=start]:border-e-(length:--border-width-sidebar)",
       "data-[side=end]:border-s-(length:--border-width-sidebar)",
+      // While dragging, the edge must follow the pointer; collapsing still animates.
+      "data-resizing:data-[state=expanded]:transition-none",
     ],
     mobilePanel: [
       "w-full max-w-sidebar-mobile bg-sidebar-panel-bg p-0 text-sidebar-panel-fg",
@@ -33,8 +35,8 @@ export const sidebarVariants = tv({
     header: [
       "flex shrink-0 flex-col gap-sidebar-section p-sidebar-section",
       "border-b-(length:--border-width-sidebar) border-sidebar-panel-border",
-      "group-data-[state=collapsed]/sidebar-panel:p-sidebar-section-compact",
-      "group-data-[size=rail]/sidebar-pane:p-sidebar-section-compact",
+      "group-data-[state=collapsed]/sidebar-panel:px-sidebar-header-compact-x group-data-[state=collapsed]/sidebar-panel:py-sidebar-header-compact-y",
+      "group-data-[size=rail]/sidebar-pane:px-sidebar-header-compact-x group-data-[size=rail]/sidebar-pane:py-sidebar-header-compact-y",
     ],
     content: [
       "flex min-h-0 flex-1 flex-col gap-sidebar-content overflow-y-auto overflow-x-hidden",
@@ -43,10 +45,10 @@ export const sidebarVariants = tv({
       "group-data-[size=rail]/sidebar-pane:p-sidebar-content-compact",
     ],
     footer: [
-      "flex shrink-0 flex-col gap-sidebar-section p-sidebar-section",
+      "flex shrink-0 flex-col gap-sidebar-section p-sidebar-footer",
       "border-t-(length:--border-width-sidebar) border-sidebar-panel-border",
-      "group-data-[state=collapsed]/sidebar-panel:p-sidebar-section-compact",
-      "group-data-[size=rail]/sidebar-pane:p-sidebar-section-compact",
+      "group-data-[state=collapsed]/sidebar-panel:p-sidebar-footer-compact",
+      "group-data-[size=rail]/sidebar-pane:p-sidebar-footer-compact",
     ],
     group: "flex min-w-0 flex-col gap-sidebar-group",
     groupLabel: [
@@ -55,7 +57,12 @@ export const sidebarVariants = tv({
     ],
     groupContent: "flex min-w-0 flex-col gap-sidebar-group-content",
     menu: "flex min-w-0 list-none flex-col gap-sidebar-menu",
-    item: "relative min-w-0",
+    item: [
+      "relative min-w-0",
+      // Rows fill the icon rail, so their icons line up with the header and footer.
+      "group-data-[state=collapsed]/sidebar-panel:flex group-data-[state=collapsed]/sidebar-panel:flex-col",
+      "group-data-[size=rail]/sidebar-pane:flex group-data-[size=rail]/sidebar-pane:flex-col",
+    ],
     separator: [
       "h-sidebar-separator w-full shrink-0 border-0",
       "bg-sidebar-separator-bg",
@@ -64,6 +71,7 @@ export const sidebarVariants = tv({
     label: "min-w-0 truncate whitespace-nowrap",
     paneGroup: "flex min-h-0 min-w-0 flex-1 overflow-hidden",
     pane: "group/sidebar-pane flex min-h-0 min-w-0 flex-col",
+    railBounds: "sidebar-rail-bounds pointer-events-none invisible absolute",
     rail: [
       "sidebar-rail-layer absolute inset-y-sidebar-rail hidden w-sidebar-rail cursor-col-resize items-center justify-center",
       "sidebar-desktop:flex text-sidebar-rail-fg hover:bg-sidebar-rail-bg-hover",
@@ -73,6 +81,9 @@ export const sidebarVariants = tv({
     ],
   },
   variants: {
+    resizable: {
+      true: { rail: "touch-none select-none" },
+    },
     collapsible: {
       icon: {},
       offcanvas: {},

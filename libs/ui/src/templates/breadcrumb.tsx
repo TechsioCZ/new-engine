@@ -2,7 +2,7 @@
  * Breadcrumb — @techsio/ui-kit template.
  *
  * @component Breadcrumb
- * @componentVersion v2.0.0
+ * @componentVersion v2.1.0
  * @skill breadcrumb-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -57,7 +57,13 @@ export type BreadcrumbTemplateProps<T extends ElementType = "a"> = Omit<
   ref?: Ref<HTMLElement>
 }
 
-type BreadcrumbDisplayItem = BreadcrumbTemplateItem | "ellipsis"
+type BreadcrumbDisplayItem =
+  | BreadcrumbTemplateItem
+  | { hidden: BreadcrumbTemplateItem[] }
+
+const isOverflow = (
+  item: BreadcrumbDisplayItem
+): item is { hidden: BreadcrumbTemplateItem[] } => "hidden" in item
 
 function getDisplayItems(
   items: BreadcrumbTemplateItem[],
@@ -74,13 +80,17 @@ function getDisplayItems(
 
   const firstItem = items[0]
   return firstItem
-    ? [firstItem, "ellipsis", ...items.slice(-(maxItems - 1))]
+    ? [
+        firstItem,
+        { hidden: items.slice(1, -(maxItems - 1)) },
+        ...items.slice(-(maxItems - 1)),
+      ]
     : []
 }
 
 function getItemKey(item: BreadcrumbDisplayItem, index: number) {
-  if (item === "ellipsis") {
-    return `ellipsis-${index}`
+  if (isOverflow(item)) {
+    return `overflow-${index}`
   }
 
   return item.value ?? `${index}-${String(item.label)}`
@@ -112,7 +122,33 @@ export function BreadcrumbTemplate<T extends ElementType = "a">({
     : 0
   const displayItems = getDisplayItems(pathItems, itemLimit)
   const hasExplicitCurrent = displayItems.some(
-    (item) => item !== "ellipsis" && item.isCurrent
+    (item) => !isOverflow(item) && item.isCurrent
+  )
+
+  const renderContent = (item: BreadcrumbTemplateItem) => (
+    <>
+      {item.icon && (
+        <Breadcrumb.Icon icon={item.icon} size={item.iconSize ?? iconSize} />
+      )}
+      <span
+        className={
+          breadcrumbProps.truncate
+            ? "min-w-0 truncate"
+            : "wrap-anywhere min-w-0"
+        }
+      >
+        {item.label}
+      </span>
+    </>
+  )
+  const renderLink = (item: BreadcrumbTemplateItem) => (
+    <BreadcrumbTemplateLink
+      {...(linkProps as BreadcrumbTemplateLinkProps<ElementType> | undefined)}
+      as={linkAs}
+      href={item.href || "#"}
+    >
+      {renderContent(item)}
+    </BreadcrumbTemplateLink>
   )
 
   return (
@@ -121,10 +157,16 @@ export function BreadcrumbTemplate<T extends ElementType = "a">({
         {displayItems.map((item, index) => {
           const isLastItem = index === displayItems.length - 1
 
-          if (item === "ellipsis") {
+          if (isOverflow(item)) {
             return (
               <Fragment key={getItemKey(item, index)}>
-                <Breadcrumb.Ellipsis iconSize={ellipsisIconSize} />
+                <Breadcrumb.Overflow iconSize={ellipsisIconSize}>
+                  {item.hidden.map((hiddenItem, hiddenIndex) => (
+                    <Breadcrumb.Item key={getItemKey(hiddenItem, hiddenIndex)}>
+                      {renderLink(hiddenItem)}
+                    </Breadcrumb.Item>
+                  ))}
+                </Breadcrumb.Overflow>
                 {!isLastItem && (
                   <Breadcrumb.Separator
                     icon={separatorIcon}
@@ -138,33 +180,16 @@ export function BreadcrumbTemplate<T extends ElementType = "a">({
           }
 
           const isCurrent = hasExplicitCurrent ? item.isCurrent : isLastItem
-          const itemContent = (
-            <>
-              {item.icon && (
-                <Breadcrumb.Icon
-                  icon={item.icon}
-                  size={item.iconSize ?? iconSize}
-                />
-              )}
-              <span className="wrap-anywhere min-w-0">{item.label}</span>
-            </>
-          )
 
           return (
             <Fragment key={getItemKey(item, index)}>
               <Breadcrumb.Item>
                 {isCurrent ? (
-                  <Breadcrumb.CurrentLink>{itemContent}</Breadcrumb.CurrentLink>
+                  <Breadcrumb.CurrentLink>
+                    {renderContent(item)}
+                  </Breadcrumb.CurrentLink>
                 ) : (
-                  <BreadcrumbTemplateLink
-                    {...(linkProps as
-                      | BreadcrumbTemplateLinkProps<ElementType>
-                      | undefined)}
-                    as={linkAs}
-                    href={item.href || "#"}
-                  >
-                    {itemContent}
-                  </BreadcrumbTemplateLink>
+                  renderLink(item)
                 )}
               </Breadcrumb.Item>
 

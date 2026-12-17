@@ -34,8 +34,10 @@
   /* VIEWPORT AND WIDTHS */
   --spacing-sidebar-offset: 0rem;
   --height-sidebar-viewport: calc(100dvh - var(--spacing-sidebar-offset));
-  --width-sidebar-expanded: var(--container-3xs);
-  --width-sidebar-icon: var(--dimension-56);
+  --width-sidebar-expanded: var(--dimension-272);
+  --width-sidebar-icon: var(--dimension-76);
+  --width-sidebar-min: var(--dimension-240);
+  --width-sidebar-max: var(--container-xs);
   --container-sidebar-mobile: var(--container-2xs);
   --width-sidebar-rail: var(--dimension-12);
   --width-sidebar-rail-indicator: var(--dimension-2);
@@ -43,13 +45,17 @@
   --height-sidebar-separator: var(--dimension-1);
 
   /* SPACING */
-  --padding-sidebar-section: var(--dimension-16);
+  --padding-sidebar-section: var(--dimension-12);
   --padding-sidebar-section-compact: var(--dimension-8);
-  --padding-sidebar-content: var(--dimension-12);
+  --padding-sidebar-header-compact-x: var(--dimension-6);
+  --padding-sidebar-header-compact-y: var(--dimension-12);
+  --padding-sidebar-footer: var(--dimension-8);
+  --padding-sidebar-footer-compact: var(--dimension-8);
+  --padding-sidebar-content: var(--dimension-8);
   --padding-sidebar-content-compact: var(--dimension-8);
   --padding-sidebar-group-label: var(--dimension-8);
-  --gap-sidebar-section: var(--dimension-8);
-  --gap-sidebar-content: var(--dimension-16);
+  --gap-sidebar-section: var(--spacing-sidebar-section);
+  --gap-sidebar-content: var(--spacing-sidebar-content);
   --gap-sidebar-group: var(--dimension-8);
   --gap-sidebar-group-content: var(--dimension-4);
   --gap-sidebar-menu: var(--dimension-4);
@@ -86,6 +92,12 @@
 
 @utility sidebar-group-label-typography {
   font-size: var(--text-sidebar-group-label);
+}
+
+/* Read by the resizable rail, which needs the bounds in pixels. */
+@utility sidebar-rail-bounds {
+  min-width: var(--width-sidebar-min);
+  max-width: var(--width-sidebar-max);
 }
 
 @utility sidebar-rail-layer {

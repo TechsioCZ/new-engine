@@ -256,12 +256,16 @@ test("Sizes shares compact typography, flat groups and catalog width", async ({
     const link = navigation.getByRole("link", { name: "All products" })
     // The overhaul deliberately aligns navigation with the shared control
     // typography. Rows have a minimum height and may grow with their line box.
+    // Small rows are denser than small form controls: a fixed 32px from Figma.
     const geometry = await link.evaluate((element, controlSize) => {
       const style = getComputedStyle(element)
       const probe = document.createElement("span")
       probe.style.position = "absolute"
       probe.style.fontSize = `var(--text-button-${controlSize})`
-      probe.style.minHeight = `var(--height-form-control-${controlSize})`
+      probe.style.minHeight =
+        controlSize === "sm"
+          ? "2rem"
+          : `var(--height-form-control-${controlSize})`
       element.append(probe)
       const expected = getComputedStyle(probe)
       const result = {
@@ -477,4 +481,53 @@ test("Akros catalog keeps a 280px catalog readable and separates navigation from
   await expect(selected).toBeVisible()
   await navigation.getByRole("link", { name: "DIN 933", exact: true }).click()
   await expect(toggle).toHaveAttribute("aria-expanded", "true")
+})
+
+test("keeps nested branches open across the icon rail and its popover", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const storyId = "app-navigation-menu--playground"
+  await page.goto(`/iframe.html?id=${storyId}&viewMode=story&embed=true`)
+  const reports = page.getByRole("button", { name: "Reports" })
+  const deals = page.getByRole("button", { name: "Deals" })
+  // Story args change the prop in place, as a Sidebar does; a reload would reset the state.
+  const setCollapsed = (collapsed: boolean) =>
+    page.evaluate(
+      (updatedArgs) => {
+        const { __STORYBOOK_ADDONS_CHANNEL__: channel } =
+          window as unknown as Window & {
+            __STORYBOOK_ADDONS_CHANNEL__: {
+              emit: (name: string, value: unknown) => void
+            }
+          }
+        channel.emit("updateStoryArgs", {
+          storyId: "app-navigation-menu--playground",
+          updatedArgs,
+        })
+      },
+      { collapsed }
+    )
+
+  await reports.click()
+  await expect(page.getByRole("link", { name: "By quarter" })).toBeVisible()
+
+  await setCollapsed(true)
+  await expect(reports).toBeHidden()
+  await deals.click()
+  // Props of the content reach the popover too.
+  const popover = page.getByRole("dialog", { name: "Deals" })
+  await expect(popover).toHaveAttribute("data-testid", "deals-content")
+  await expect(reports).toHaveAttribute("aria-expanded", "true")
+  await reports.click()
+  await expect(reports).toHaveAttribute("aria-expanded", "false")
+  await page.keyboard.press("Escape")
+  await expect(popover).toBeHidden()
+  await deals.click()
+  await expect(reports).toHaveAttribute("aria-expanded", "false")
+  await reports.click()
+  await page.keyboard.press("Escape")
+
+  await setCollapsed(false)
+  await expect(reports).toHaveAttribute("aria-expanded", "true")
 })

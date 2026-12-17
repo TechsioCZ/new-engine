@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test"
 
 const desktopViewport = { height: 800, width: 1280 }
 const mobileViewport = { height: 800, width: 768 }
+const phoneViewport = { height: 800, width: 390 }
 
 async function openStory(page: Page, storyId: string) {
   await page.emulateMedia({ reducedMotion: "reduce" })
@@ -437,5 +438,565 @@ test.describe("Sidebar responsive behavior", () => {
           ((rootBox?.x ?? 0) + (rootBox?.width ?? 0))
       )
     ).toBeLessThan(1)
+  })
+})
+
+async function openAppStory(
+  page: Page,
+  name: string,
+  viewport = desktopViewport,
+  args = ""
+) {
+  await page.setViewportSize(viewport)
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto(
+    `/iframe.html?id=app-navigation-application-shell--${name}&viewMode=story&embed=true&args=${args}`
+  )
+  await expect(
+    page.locator('[data-scope="sidebar"][data-part="root"]')
+  ).toBeVisible()
+}
+
+const appSwitch = (page: Page) =>
+  page.getByRole("combobox", { name: /Application/ })
+
+test.describe("Sidebar app switch", () => {
+  test("switches the content below the app switch", async ({ page }) => {
+    await openAppStory(page, "playground")
+    await expect(
+      page.getByRole("navigation", { name: "Sales and CRM" })
+    ).toBeVisible()
+
+    await appSwitch(page).click()
+    await page.getByRole("option", { name: "Finance" }).click()
+    await expect(
+      page.getByRole("navigation", { name: "Finance" })
+    ).toBeVisible()
+    await expect(
+      page.getByRole("navigation", { name: "Sales and CRM" })
+    ).toHaveCount(0)
+
+    await appSwitch(page).click()
+    await page.getByRole("option", { name: "Code review" }).click()
+    await expect(
+      page.getByRole("region", { name: "Changed files" })
+    ).toBeVisible()
+  })
+
+  test("lets each app fill the menu with its own content", async ({ page }) => {
+    await openAppStory(page, "playground")
+    const choose = async (name: string) => {
+      await appSwitch(page).click()
+      await page.getByRole("option", { name }).click()
+    }
+    const heading = page.getByRole("heading", { level: 1 })
+
+    await choose("Code review")
+    await page.getByRole("link", { name: /vat-rates\.ts/ }).click()
+    await expect(heading).toHaveText("vat-rates.ts")
+
+    await choose("Messages")
+    await page
+      .getByRole("searchbox", { name: "Find a conversation" })
+      .fill("petra")
+    await expect(page.getByRole("link", { name: /Warehouse/ })).toHaveCount(0)
+    await page.getByRole("link", { name: /Petra Novak/ }).click()
+    await expect(heading).toHaveText("Petra Novak")
+
+    await choose("Documents")
+    await page.getByRole("treeitem", { name: "Supplier terms.pdf" }).click()
+    await expect(heading).toHaveText("Supplier terms.pdf")
+
+    await choose("Invoice report")
+    await page.getByRole("button", { name: "Clear filters" }).click()
+    await expect(page.getByRole("checkbox", { name: "Sent" })).not.toBeChecked()
+
+    await choose("Finance")
+    await expect(page.getByRole("combobox", { name: /Period/ })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Payments" })).toBeVisible()
+  })
+
+  test("keeps the switch usable when the content of an app fails", async ({
+    page,
+  }) => {
+    await openAppStory(page, "failed-content")
+    await expect(appSwitch(page)).toBeEnabled()
+    await page.getByRole("button", { name: "Try again" }).click()
+    await expect(page.getByRole("link", { name: /Petra Novak/ })).toBeVisible()
+  })
+
+  test("reaches the footer of the switch by keyboard and closes from it", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground")
+    const footerLink = page.getByRole("link", { name: "Manage applications" })
+
+    await appSwitch(page).focus()
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await expect(page.getByRole("listbox").getByRole("link")).toHaveCount(0)
+
+    await page.keyboard.press("Tab")
+    await expect(footerLink).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(footerLink).toBeHidden()
+
+    await appSwitch(page).click()
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Escape")
+    await expect(footerLink).toBeHidden()
+    await expect(appSwitch(page)).toBeFocused()
+
+    // Back in the list after visiting the footer, closing still returns to the switch.
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(footerLink).toBeHidden()
+    await expect(appSwitch(page)).toBeFocused()
+
+    // An outside click keeps the focus the user gave it.
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Tab")
+    const toggle = page.getByRole("button", { name: "Toggle navigation" })
+    await toggle.click()
+    await expect(footerLink).toBeHidden()
+    await expect(toggle).toBeFocused()
+  })
+
+  test("hides the value of a collapsed switch without a caption", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/iframe.html?id=app-navigation-app-switch--trigger-appearances&viewMode=story"
+    )
+    const card = page.getByRole("combobox", { name: /^Collapsed card/ })
+    await expect(card).toBeVisible()
+    // Screen-reader-only text keeps a 1px box.
+    expect(
+      (await card.locator('[data-part="value-text"]').boundingBox())?.width
+    ).toBeLessThanOrEqual(1)
+  })
+
+  test("opens sublinks in a popover on the icon rail", async ({ page }) => {
+    await openAppStory(page, "icon-rail")
+    const trigger = page.getByRole("button", { name: "Deals" })
+    const popover = page.getByRole("dialog", { name: "Deals" })
+
+    await expect(page.getByRole("link", { name: "Customers" })).toBeVisible()
+    await expect(page.getByRole("link", { name: "Quotes" })).toBeHidden()
+
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    await expect(popover).toBeVisible()
+    await expect(
+      popover.getByRole("heading", { name: "Archive" })
+    ).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(popover).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await popover.getByRole("link", { name: /Quotes/ }).click()
+    await expect(popover).toBeHidden()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Quotes" })
+    ).toBeVisible()
+    await expect(trigger).toHaveAttribute("data-current-path", "true")
+  })
+
+  test("keeps an open branch open across collapsing the panel", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground")
+    const toggle = page.getByRole("button", { name: "Toggle navigation" })
+    const branch = page.getByRole("button", { name: "Catalog" })
+
+    await branch.click()
+    await expect(branch).toHaveAttribute("aria-expanded", "true")
+    await toggle.click()
+    await expect(page.getByRole("link", { name: "Products" })).toBeHidden()
+    await toggle.click()
+    await expect(page.getByRole("link", { name: "Products" })).toBeVisible()
+  })
+
+  test("names every control of the icon rail in a tooltip", async ({
+    page,
+  }) => {
+    await openAppStory(page, "icon-rail")
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    const controls = panel.locator("a, button:not([data-part=rail])")
+    // App switch, four recent apps, four menu items and two shared links.
+    await expect(controls).toHaveCount(11)
+
+    for (const control of await controls.all()) {
+      await control.hover()
+      await expect(page.getByRole("tooltip")).toHaveCount(1)
+      await expect(page.getByRole("tooltip")).not.toBeEmpty()
+      await page.mouse.move(900, 600)
+      await expect(page.getByRole("tooltip")).toHaveCount(0)
+    }
+  })
+
+  test("resizes by dragging the edge and remembers the width per user", async ({
+    page,
+  }) => {
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    const rail = page.getByRole("button", {
+      name: "Resize or collapse navigation",
+    })
+    const width = async () => (await panel.boundingBox())?.width
+    const dragTo = async (x: number) => {
+      const box = await rail.boundingBox()
+      await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+      await page.mouse.down()
+      await page.mouse.move(x, 500, { steps: 8 })
+      await page.mouse.up()
+    }
+
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    await expect.poll(width).toBe(272)
+    await dragTo(700)
+    await expect.poll(width).toBe(320)
+
+    await openAppStory(page, "playground", desktopViewport, "user:petr")
+    await expect.poll(width).toBe(272)
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    await expect.poll(width).toBe(320)
+
+    await dragTo(40)
+    await expect(panel).toHaveAttribute("data-state", "collapsed")
+    // Collapsing by drag keeps the width chosen before.
+    await rail.click()
+    await expect.poll(width).toBe(320)
+    await dragTo(40)
+    await expect(panel).toHaveAttribute("data-state", "collapsed")
+    await dragTo(300)
+    await expect(panel).toHaveAttribute("data-state", "expanded")
+
+    // A click without dragging still toggles, and arrow keys resize.
+    await rail.click()
+    await expect(panel).toHaveAttribute("data-state", "collapsed")
+    await rail.press("ArrowRight")
+    await expect(panel).toHaveAttribute("data-state", "expanded")
+    const before = (await width()) ?? 0
+    await rail.press("ArrowLeft")
+    await expect.poll(width).toBeLessThan(before)
+  })
+
+  test("finishes an interrupted resize and follows a held arrow key", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    const rail = page.getByRole("button", {
+      name: "Resize or collapse navigation",
+    })
+    const width = async () => (await panel.boundingBox())?.width
+    const startDrag = async () => {
+      const box = await rail.boundingBox()
+      await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+      await page.mouse.down()
+      await page.mouse.move(300, 500, { steps: 4 })
+      await expect(panel).toHaveAttribute("data-resizing", "true")
+    }
+
+    // The rail unmounts mid-drag when the layout turns mobile.
+    await startDrag()
+    await page.setViewportSize(phoneViewport)
+    await expect(rail).toHaveCount(0)
+    await page.setViewportSize(desktopViewport)
+    await expect(panel).toBeVisible()
+    await expect(panel).not.toHaveAttribute("data-resizing")
+    await page.mouse.up()
+    const kept = (await width()) ?? 0
+    expect(kept).toBeGreaterThan(290)
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    await expect.poll(width).toBe(kept)
+
+    // Each press counts, also while the panel still animates from the last one.
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await rail.focus()
+    for (const _ of [1, 2, 3]) {
+      await page.keyboard.press("ArrowLeft")
+    }
+    await expect.poll(width).toBe(kept - 48)
+  })
+
+  test("lines up the icons of the collapsed rail", async ({ page }) => {
+    for (const story of ["icon-collapse-sidebar-07", "two-pane-sidebar-09"]) {
+      await page.setViewportSize(desktopViewport)
+      await openStory(page, `organisms-sidebar--${story}`)
+      const centre = async (name: string) => {
+        const box = await page
+          .getByRole("link", { name })
+          .locator('[class*="icon-["]')
+          .first()
+          .boundingBox()
+        return (box?.x ?? 0) + (box?.width ?? 0) / 2
+      }
+      const item = story.startsWith("icon") ? "Orders" : "Projects"
+      const header = await centre("Commerce workspace")
+      expect(Math.abs((await centre(item)) - header)).toBeLessThan(1)
+    }
+  })
+
+  test("keeps an interrupted drag with the user who started it", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    const width = async () => (await panel.boundingBox())?.width ?? 0
+    const switchUser = (user: string) =>
+      page.evaluate((name) => {
+        const { __STORYBOOK_ADDONS_CHANNEL__: channel } =
+          window as unknown as Window & {
+            __STORYBOOK_ADDONS_CHANNEL__: {
+              emit: (event: string, value: unknown) => void
+            }
+          }
+        channel.emit("updateStoryArgs", {
+          storyId: "app-navigation-application-shell--playground",
+          updatedArgs: { user: name },
+        })
+      }, user)
+    const box = await page
+      .getByRole("button", { name: "Resize or collapse navigation" })
+      .boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+    await page.mouse.down()
+    await page.mouse.move(290, 500, { steps: 4 })
+    await expect(panel).toHaveAttribute("data-resizing", "true")
+    const reached = await width()
+    expect(reached).toBeGreaterThan(272)
+
+    await switchUser("petr")
+    await expect.poll(width).toBe(272)
+    await expect(panel).not.toHaveAttribute("data-resizing")
+
+    // Back with the first user and the button still held, the old drag must not resume.
+    await switchUser("anna")
+    await expect.poll(width).toBe(reached)
+    await page.mouse.move(250, 500, { steps: 4 })
+    await page.mouse.up()
+    await expect(panel).not.toHaveAttribute("data-resizing")
+    expect(await width()).toBe(reached)
+    expect(
+      await page.evaluate(() => [
+        localStorage.getItem("storybook-app-shell-width:petr"),
+        localStorage.getItem("storybook-app-shell-width:anna"),
+      ])
+    ).toEqual([null, JSON.stringify({ start: reached })])
+  })
+
+  test("resizes one panel at a time", async ({ page }) => {
+    await page.setViewportSize(desktopViewport)
+    await openStory(page, "organisms-sidebar--resizable-panels")
+    const start = page.getByRole("complementary", {
+      name: "Primary navigation",
+    })
+    const end = page.getByRole("complementary", { name: "Context navigation" })
+    const startRail = page.getByRole("button", {
+      name: "Toggle primary navigation",
+    })
+    const endRail = page.getByRole("button", {
+      name: "Toggle context navigation",
+    })
+    const box = await startRail.boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+    await page.mouse.down()
+    await page.mouse.move(290, 500, { steps: 4 })
+    await expect(start).toHaveAttribute("data-resizing", "true")
+
+    // A second finger, on the other rail or on this one, neither takes over nor ends the drag.
+    for (const rail of [endRail, startRail]) {
+      for (const [type, clientX] of [
+        ["pointerdown", 900],
+        ["pointermove", 840],
+        ["pointerup", 840],
+      ] as const) {
+        await rail.dispatchEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX,
+          pointerId: 99,
+          pointerType: "touch",
+        })
+      }
+      await expect(start).toHaveAttribute("data-resizing", "true")
+      await expect(end).not.toHaveAttribute("data-resizing")
+    }
+    expect((await end.boundingBox())?.width).toBe(272)
+
+    await page.mouse.move(310, 500, { steps: 4 })
+    await page.mouse.up()
+    await expect(start).not.toHaveAttribute("data-resizing")
+    expect((await start.boundingBox())?.width).toBeGreaterThan(300)
+  })
+
+  test("opens the switch on small screens for an app without a menu", async ({
+    page,
+  }) => {
+    await openAppStory(page, "without-menu", phoneViewport)
+    await page.getByRole("button", { name: "Toggle navigation" }).click()
+    await expect(appSwitch(page)).toBeVisible()
+  })
+
+  test("fits narrow screens with the switch open", async ({ page }) => {
+    for (const width of [320, 390, 768]) {
+      await openAppStory(page, "playground", { height: 800, width })
+      await page.getByRole("button", { name: "Toggle navigation" }).click()
+      await appSwitch(page).click()
+      const listbox = page.getByRole("listbox")
+      await expect(listbox).toBeFocused()
+      const box = await listbox.boundingBox()
+      expect(box?.x).toBeGreaterThanOrEqual(0)
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
+      expect(overflow).toBeLessThanOrEqual(0)
+
+      await page.getByRole("option", { name: "Finance" }).click()
+      await page.getByRole("link", { name: "Payments" }).click()
+      await expect(page.getByRole("dialog")).toBeHidden()
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Payments" })
+      ).toBeVisible()
+    }
+  })
+
+  test("returns to a recent app and works without the recent slot", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground")
+    const recent = page.getByRole("navigation", { name: "Recent applications" })
+    await recent.getByRole("button", { name: "Finance" }).click()
+    await expect(appSwitch(page)).toContainText("Finance")
+    await expect(
+      recent.getByRole("button", { name: "Sales and CRM" })
+    ).toBeVisible()
+    await expect(recent.getByRole("button", { name: "Finance" })).toHaveCount(0)
+
+    await openAppStory(
+      page,
+      "playground",
+      desktopViewport,
+      "showRecent:!false;menuContent:review"
+    )
+    await expect(recent).toHaveCount(0)
+    await expect(appSwitch(page)).toContainText("Sales and CRM")
+    await expect(
+      page.getByRole("region", { name: "Changed files" })
+    ).toBeVisible()
+  })
+
+  test("switches a breadcrumb level in place", async ({ page }) => {
+    await openAppStory(page, "playground")
+    const company = page.getByRole("combobox", { name: /Company/ })
+    await company.click()
+    await page.getByRole("option", { name: /Northstar Logistics/ }).click()
+    await expect(company).toContainText("Northstar Logistics")
+  })
+
+  test("shortens breadcrumb labels with an ellipsis", async ({ page }) => {
+    await page.setViewportSize(phoneViewport)
+    await page.goto(
+      "/iframe.html?id=app-navigation-breadcrumb--playground&viewMode=story&args=size:lg"
+    )
+    const label = page.getByText("Customers", { exact: true })
+    await expect(label).toBeVisible()
+    const shortened = await label.evaluate((element) => ({
+      // An ellipsis needs a block that overflows; a flex row only clips.
+      clipped: element.scrollWidth > element.clientWidth,
+      display: getComputedStyle(element).display,
+      overflow: getComputedStyle(element).textOverflow,
+    }))
+    expect(shortened).toEqual({
+      clipped: true,
+      display: "block",
+      overflow: "ellipsis",
+    })
+  })
+
+  test("keeps breadcrumb options at the text size of the trail", async ({
+    page,
+  }) => {
+    await page.setViewportSize(desktopViewport)
+    for (const size of ["sm", "md", "lg"]) {
+      await page.goto(
+        `/iframe.html?id=app-navigation-breadcrumb--playground&viewMode=story&embed=true&args=size:${size}`
+      )
+      const company = page.getByRole("combobox", { name: /Company/ })
+      await company.click()
+      const fontSize = await company.evaluate(
+        (element) => getComputedStyle(element).fontSize
+      )
+      await expect(
+        page
+          .getByRole("option", { name: /Northstar Logistics/ })
+          .locator('[data-part="item-text"]')
+      ).toHaveCSS("font-size", fontSize)
+    }
+  })
+
+  test("keeps collapsed breadcrumb levels reachable on small screens", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", phoneViewport)
+    const overflow = page.getByRole("button", { name: "Show hidden levels" })
+    const company = page.getByRole("combobox", { name: /Company/ })
+    await expect(company).toBeHidden()
+
+    await overflow.click()
+    await company.click()
+    await page.getByRole("option", { name: /Northstar Logistics/ }).click()
+    // The nested listbox must not dismiss the popover it lives in.
+    await expect(company).toContainText("Northstar Logistics")
+
+    await page.getByRole("link", { name: "Sales and CRM" }).click()
+    await expect(company).toBeHidden()
+  })
+
+  test("closes the drawer after choosing a page on small screens", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", phoneViewport)
+    await page.getByRole("button", { name: "Toggle navigation" }).click()
+    await page.getByRole("link", { name: /Customers/ }).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Customers" })
+    ).toBeVisible()
+  })
+
+  test("keeps the disclosure of a split row at its end", async ({ page }) => {
+    await page.setViewportSize(desktopViewport)
+    await page.goto(
+      "/iframe.html?id=app-navigation-menu--playground&viewMode=story&embed=true"
+    )
+    const row = page
+      .locator('[data-part="row"]')
+      .filter({ has: page.getByRole("link", { name: "Customers" }) })
+    const toggle = page.getByRole("button", { name: "More in Customers" })
+    await expect(toggle).toBeVisible()
+    const rowBox = await row.boundingBox()
+    const toggleBox = await toggle.boundingBox()
+    expect((toggleBox?.x ?? 0) + (toggleBox?.width ?? 0)).toBeCloseTo(
+      (rowBox?.x ?? 0) + (rowBox?.width ?? 0),
+      0
+    )
   })
 })

@@ -95,6 +95,7 @@ export const csUiMessages: UiMessages = {
     live: "Živě",
     volume: "Hlasitost",
   },
+  breadcrumb: { showHidden: "Zobrazit skryté úrovně" },
   cascadeSelect: {
     placeholder: "Vyberte možnost",
     clear: "Zrušit výběr",

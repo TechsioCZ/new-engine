@@ -5,7 +5,7 @@ description: >
   page hierarchy navigation with Link/NextLink adapters, current page state,
   separators, ellipsis, icons, size, and underline variant.
 metadata:
-  component_version: "2.0.0"
+  component_version: "2.1.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -62,7 +62,7 @@ where actions and feedback live). This section applies them to `Breadcrumb`.
 **Behaviour (from the UX spec)**
 
 - The trail follows the hierarchy, not the click history: the same record shows the same ancestors however the user reached it.
-- Collapsed levels must stay reachable. `Breadcrumb.Ellipsis` is currently decorative (`aria-hidden`), so keep `maxItems` generous enough that nothing the user needs is hidden.
+- Collapsed levels must stay reachable. `maxItems` (2 or more) and `Breadcrumb.Overflow` put them behind a "…" button; `maxItems={1}` shows only the current page, without one. `Breadcrumb.Ellipsis` is only a decorative glyph (`aria-hidden`); don't use it to hide levels.
 - Pass a localised `aria-label` on the root (the default is `breadcrumb`).
 
 **Figma → code**
@@ -71,7 +71,8 @@ where actions and feedback live). This section applies them to `Breadcrumb`.
 | --- | --- |
 | `size=sm…lg` | same prop |
 | — | `appearance="plain" \| "underline"` (not in Figma) |
-| ellipsis glyph / hidden levels | `Breadcrumb.Ellipsis`, `maxItems` on `BreadcrumbTemplate` |
+| ellipsis glyph / hidden levels | `Breadcrumb.Overflow`, `maxItems` on `BreadcrumbTemplate` |
+| — | `Breadcrumb.Select`, `truncate` (not in Figma yet) |
 
 Full UX page (anatomy, states, behaviour, edge cases): [references/ux.md](references/ux.md). The same page renders in Storybook as *Molecules/Breadcrumb → UX guidelines*.
 
@@ -93,9 +94,11 @@ import { Breadcrumb } from "@techsio/ui-kit/molecules/breadcrumb"
 Supported props:
 
 ```text
-Breadcrumb: size sm | md | lg, variant plain | underline
+Breadcrumb: size sm | md | lg, appearance plain | underline, truncate
 Link: as, href, external, framework link props
 CurrentLink: aria-current page
+Select: label, items, value/defaultValue, onValueChange (a level switched in place)
+Overflow: label, icon; children are the hidden Breadcrumb.Items
 Separator/Ellipsis/Icon: token icon defaults with icon override props
 ```
 
@@ -121,9 +124,36 @@ Do not copy it into application navigation or replace real routes with `#`.
 
 Use BreadcrumbTemplate when an array of page data is enough; use the compound
 Breadcrumb molecule when individual slots need custom content or styling.
-The template's `maxItems` counts visible page items, not the decorative
-ellipsis: `0` shows all, `1` shows the last, and larger limits preserve the root
+The template's `maxItems` counts visible page items, not the "…" button: `0` shows all, `1` shows the last, and larger limits preserve the root
 and the trailing pages. Keep the current page in that visible trailing segment.
+
+### Switch a level in place
+
+Use `Breadcrumb.Select` for a level that is a context rather than a page, such
+as the tenant or company. Its items take the optional `icon` and `description`
+of Select. Restyle it through the `--*-breadcrumb-select-*` tokens.
+
+```tsx
+<Breadcrumb size="sm" truncate aria-label="Location">
+  <Breadcrumb.List>
+    <Breadcrumb.Item>
+      <Breadcrumb.Select label="Company" items={companies} value={[company]} onValueChange={switchCompany} />
+    </Breadcrumb.Item>
+    <Breadcrumb.Separator>/</Breadcrumb.Separator>
+    <Breadcrumb.Item><Breadcrumb.CurrentLink>Customers</Breadcrumb.CurrentLink></Breadcrumb.Item>
+  </Breadcrumb.List>
+</Breadcrumb>
+```
+
+### Collapse levels on small screens
+
+Move the middle levels, `Breadcrumb.Select` included, into
+`Breadcrumb.Overflow`. `truncate` keeps the trail on one line in an app header;
+without it long labels wrap. The value of a `Breadcrumb.Select` always shortens.
+
+Keep the `value` and `onValueChange` state of a `Breadcrumb.Select` above
+`Breadcrumb.Overflow`. Its content unmounts when it closes, so a
+`defaultValue` would come back on the next open.
 
 ### Use separators and ellipsis components
 
@@ -190,7 +220,7 @@ rg -n "<Breadcrumb[^>]*className=.*(gap-|text-|px-|py-)" apps
 
 ## Wave 2 contracts
 
-An explicit isCurrent item terminates the location path: descendant entries after it are not rendered. This happens before maxItems collapse, keeping exactly one current-page marker visible instead of silently making a descendant current. maxItems counts page entries; ellipsis is additional. Canonical sizes are sm/md/lg (default md).
+An explicit isCurrent item terminates the location path: descendant entries after it are not rendered. This happens before maxItems collapse, keeping exactly one current-page marker visible instead of silently making a descendant current. maxItems counts page entries; the overflow button is additional. Canonical sizes are sm/md/lg (default md).
 
 BreadcrumbTemplate sets ancestor links to size="current" so the inherited breadcrumb size matches the current-page text at sm, md and lg. Its link adapter must forward className for this inheritance to apply.
 
@@ -199,4 +229,4 @@ BreadcrumbTemplate sets ancestor links to size="current" so the inherited breadc
 Breadcrumb.Link defaults to size="current", inheriting the trail's sm/md/lg
 typography. Explicit Link size overrides (including template linkProps.size)
 remain supported. Roots/lists are width-bounded and labels wrap anywhere when
-needed for long product codes; the current label is never truncated.
+needed for long product codes; link and current-page labels are shortened only with `truncate`. `Breadcrumb.Select` values always shorten.

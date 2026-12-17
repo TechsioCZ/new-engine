@@ -1,6 +1,6 @@
 /*
  * Design tokens exported from Figma
- * Exported at: 2026-11-16T17:01:16.029Z
+ * Exported at: 2026-12-17T10:38:59.116Z
  * Format: Raw CSS variables grouped by kind
  */
 :root {
@@ -170,6 +170,13 @@
   --color-info: var(--color-bg-info);
   --color-info-disabled: var(--color-bg-disabled);
   --color-link: var(--color-sky-300);
+  --color-media-audio-track-75: var(--color-99a1af-75);
+  --color-media-background: var(--color-030712);
+  --color-media-foreground: var(--color-white);
+  --color-media-scrim-90: var(--color-030712-90);
+  --color-media-white-20: var(--color-ffffff-20);
+  --color-media-white-30: var(--color-ffffff-30);
+  --color-media-white-50: var(--color-ffffff-50);
   --color-mix-vertical-navigation-accent-light: oklch(0.359 0.04 246.369);
   --color-mix-vertical-navigation-indicator-hover: oklch(0.896 0.065 228.044);
   --color-mix-vertical-navigation-item-current: oklch(0.442 0.052 240.328);
@@ -235,6 +242,7 @@
   --color-success-700: oklch(0.527 0.137 150.069);
   --color-success-disabled: var(--color-bg-disabled);
   --color-success-fg: var(--color-fg-accent-success);
+  --color-surface: var(--color-0b121e);
   --color-tertiary: var(--color-bg-tertiary-base);
   --color-tertiary-100: oklch(0.963 0.021 301.149);
   --color-tertiary-200: oklch(0.914 0.051 303.063);
@@ -335,6 +343,7 @@
   --dimension-250-max: var(--dimension-20);
   --dimension-250-min: var(--dimension-18);
   --dimension-26: 1.63rem;
+  --dimension-272: 17rem;
   --dimension-28: 1.75rem;
   --dimension-30: 1.88rem;
   --dimension-300-max: var(--dimension-24);

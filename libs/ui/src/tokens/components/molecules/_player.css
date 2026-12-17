@@ -74,11 +74,16 @@
   --padding-player-caption: var(--spacing-100);
   --padding-player-caption-cue: var(--spacing-50);
   --padding-player-preview: var(--spacing-50);
-  --gap-player-control: var(--spacing-150);
-  --gap-player-video-control: var(--spacing-50);
-  --gap-player-feedback: var(--spacing-100);
-  --gap-player-preview: var(--spacing-50);
-  --gap-player-chapter: var(--spacing-50);
+  --spacing-player-control: var(--spacing-150);
+  --gap-player-control: var(--spacing-player-control);
+  --spacing-player-video-control: var(--spacing-50);
+  --gap-player-video-control: var(--spacing-player-video-control);
+  --spacing-player-feedback: var(--spacing-100);
+  --gap-player-feedback: var(--spacing-player-feedback);
+  --spacing-player-preview: var(--spacing-50);
+  --gap-player-preview: var(--spacing-player-preview);
+  --spacing-player-chapter: var(--spacing-50);
+  --gap-player-chapter: var(--spacing-player-chapter);
   --size-player-slider: var(--spacing-400);
   --size-player-track: var(--spacing-100);
   --size-player-thumb: var(--spacing-200);
@@ -88,8 +93,8 @@
       var(--padding-player-caption) * 2
   );
   --spacing-player-volume: var(--spacing-750);
-  --spacing-player-preview: var(--spacing-950);
-  --spacing-player-preview-wide: calc(var(--spacing-750) * 2);
+  --size-player-preview: var(--dimension-120);
+  --size-player-preview-wide: var(--dimension-160);
   --border-width-player: var(--border-width-sm);
   --text-player-time: var(--text-sm);
   --text-player-title: var(--text-md);
@@ -282,8 +287,8 @@
 }
 
 @utility player-preview {
-  --media-thumbnail-min-width: var(--spacing-player-preview);
-  --media-thumbnail-max-width: var(--spacing-player-preview);
+  --media-thumbnail-min-width: var(--size-player-preview);
+  --media-thumbnail-max-width: var(--size-player-preview);
   --media-thumbnail-border: 0;
   --media-slider-preview-bg: var(--color-player-preview-bg);
   --media-slider-preview-border-radius: var(--radius-player-preview);
@@ -295,7 +300,7 @@
   gap: var(--gap-player-preview);
 
   @container player (width >= 40rem) {
-    --spacing-player-preview: var(--spacing-player-preview-wide);
+    --size-player-preview: var(--size-player-preview-wide);
   }
 }
 

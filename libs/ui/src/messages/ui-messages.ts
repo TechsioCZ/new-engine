@@ -176,6 +176,10 @@ export type UiMessages = {
     live: string
     volume: string
   }
+  breadcrumb: {
+    /** Accessible name of the button that opens the collapsed levels. */
+    showHidden: string
+  }
   cascadeSelect: {
     placeholder: string
     clear: string
@@ -433,6 +437,7 @@ export const enUiMessages: UiMessages = {
     live: "Live",
     volume: "Volume",
   },
+  breadcrumb: { showHidden: "Show hidden levels" },
   cascadeSelect: {
     placeholder: "Select an option",
     clear: "Clear selection",

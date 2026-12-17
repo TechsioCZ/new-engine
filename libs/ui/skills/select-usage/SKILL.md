@@ -6,7 +6,7 @@ description: >
   trigger, value text, clear trigger, item groups, item indicators, validation
   status, size, and multiple mode.
 metadata:
-  component_version: "1.5.1"
+  component_version: "1.6.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -58,7 +58,7 @@ where actions and feedback live). This section applies them to `Select`.
 **Don't**
 
 - Use a Select for yes/no.
-- Trigger navigation or actions on change.
+- Trigger navigation or actions on change. The exception is a context switch that says so: an app switch (`card` trigger) or a breadcrumb level (`Breadcrumb.Select`).
 
 **Copy and states**
 
@@ -100,7 +100,7 @@ Full UX page (anatomy, states, behaviour, edge cases): [references/ux.md](refere
 Supported props:
 
 ```text
-items: { label, value, disabled, displayValue }[]
+items: { label, value, disabled, displayValue, icon, description }[]
 size: xs | sm | md | lg
 validateStatus: default | error | success | warning
 value/defaultValue: string[]
@@ -122,6 +122,38 @@ Zag Select values are arrays, including single-select values.
 ### Use StatusText part for help/error
 
 Use `Select.StatusText` with `validateStatus`, not external paragraphs.
+
+### Show icons and descriptions
+
+Set the optional `icon` and `description` on items. `Select.Item` without
+children renders both, and so does `SelectTemplate`. `Select.ValueIcon` shows
+the selected icon in the trigger. The icon sits on a chip tinted from its own
+text colour, so one class such as `className="text-tag-purple"` recolours it.
+
+### Build an app or workspace switch
+
+```tsx
+<Select items={apps} value={[app.value]} onValueChange={({ value }) => open(value[0])}>
+  <Select.Label className="sr-only">Application</Select.Label>
+  <Select.Control>
+    <Select.Trigger appearance="card" collapsed={railCollapsed} tooltip={app.label}>
+      <Select.ValueIcon />
+      <Select.ValueText caption="Application" />
+    </Select.Trigger>
+  </Select.Control>
+  <Select.Positioner>
+    <Select.Content appearance="subtle" columns={2} footer={<LinkButton href="/apps">Manage applications</LinkButton>}>
+      {/* Select.ItemGroup per section */}
+    </Select.Content>
+  </Select.Positioner>
+</Select>
+```
+
+- `Select.Trigger appearance`: `outline` (default, the form field), `ghost` (inline, no frame) or `card`. Form fields always use `outline`; the other two show no validation.
+- `collapsed` leaves only the icon of a `card` trigger. The name and value stay available to assistive technology; pass `tooltip` so sighted users can read it too.
+- `footer` sits outside the listbox. Tab reaches it, and choosing a link or button in it closes the popup. Never put links or buttons inside options.
+- `Select.Content appearance`: `solid` (default) or `subtle`. Use `subtle` for an app switch whose options have coloured icons.
+- `columns={2}` applies from the `sm` breakpoint. Arrow keys follow the option order, not the columns.
 
 ## Common Mistakes
 

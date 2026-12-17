@@ -2,7 +2,7 @@
  * Select — @techsio/ui-kit molecule.
  *
  * @component Select
- * @componentVersion v1.5.1
+ * @componentVersion v1.6.0
  * @skill select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -21,19 +21,21 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react"
-import type { ComponentPropsWithoutRef, ReactNode, Ref } from "react"
+import type { ComponentPropsWithoutRef, ReactNode, Ref, RefObject } from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { ActionIcon } from "../atoms/action-icon"
 import { Button } from "../atoms/button"
 import { Icon } from "../atoms/icon"
-import type { IconProps } from "../atoms/icon"
+import type { IconProps, IconType } from "../atoms/icon"
 import { Label } from "../atoms/label"
 import { StatusText as StatusTextComponent } from "../atoms/status-text"
+import { Tooltip } from "../atoms/tooltip"
 import {
   joinDescribedBy,
   useDescribedBy,
@@ -95,6 +97,10 @@ export type SelectItem = {
   value: string
   disabled?: boolean
   displayValue?: string
+  /** Leading glyph of the option; `Select.ValueIcon` shows it in the trigger. */
+  icon?: IconType
+  /** Secondary line under the option label. */
+  description?: ReactNode
   [key: string]: unknown
 }
 
@@ -102,7 +108,7 @@ const selectVariants = tv({
   slots: {
     root: ["relative", "flex flex-col gap-select", "w-full"],
     control: [
-      "select-clear-gutter relative flex items-center justify-between",
+      "select-clear-gutter select-control relative flex items-center justify-between",
       "w-full",
     ],
     // Zag sets `min-width: max-content` inline, so this resolves to
@@ -147,8 +153,15 @@ const selectVariants = tv({
       "data-[state=open]:scale-100 data-[state=open]:opacity-100",
       "data-[state=closed]:scale-98 data-[state=closed]:opacity-0",
     ],
+    // With a footer the surface wraps the list, so the footer stays outside the listbox.
+    list: [
+      "min-h-0 w-full flex-1 overflow-y-auto overscroll-contain outline-hidden",
+    ],
+    footer: [
+      "select-footer flex shrink-0 flex-col border-select-footer-border border-t",
+    ],
     item: [
-      "popup-item-base",
+      "group/select-item popup-item-base",
       "hover:bg-popup-item-bg-hover",
       "data-[highlighted]:bg-popup-item-bg-hover",
       "data-[state=checked]:bg-popup-item-bg-selected",
@@ -164,7 +177,14 @@ const selectVariants = tv({
       "size-(--size-popup-indicator) text-popup-item-fg-selected",
     ],
     itemText: ["min-w-0 flex-grow truncate"],
-    itemGroup: [""],
+    itemBody: ["flex min-w-0 flex-grow flex-col"],
+    itemIcon: ["select-icon-chip"],
+    itemDescription: [
+      "truncate text-select-item-description-sm text-select-item-description-fg",
+      "group-hover/select-item:text-inherit group-data-[highlighted]/select-item:text-inherit",
+      "group-data-[state=checked]/select-item:text-inherit",
+    ],
+    itemGroup: ["min-w-0"],
     itemGroupLabel: [
       "px-(--popup-item-x) py-(--popup-item-y)",
       "font-medium text-popup-item-fg-muted",
@@ -172,6 +192,7 @@ const selectVariants = tv({
     valueText: [
       "min-w-0 flex-1 truncate font-normal",
       "data-[placeholder]:font-normal data-[placeholder]:text-select-placeholder",
+      "group-data-collapsed/select-trigger:sr-only",
     ],
   },
   variants: {
@@ -211,6 +232,37 @@ const selectVariants = tv({
   },
 })
 
+/** Triggers that are not a form field: a frameless inline switch and a two-line card. */
+const selectPlainTrigger = tv({
+  base: [
+    "group/select-trigger flex min-w-0 max-w-full items-center text-start font-normal",
+    "text-select-trigger-fg-base",
+    "focus-visible:outline-(style:--default-ring-style) focus-visible:outline-(length:--default-ring-width)",
+    "focus-visible:outline-select-ring",
+    "focus-visible:outline-offset-(length:--default-ring-offset)",
+    "data-[disabled]:cursor-not-allowed data-[disabled]:text-select-fg-disabled",
+    "transition-colors duration-200 motion-reduce:transition-none",
+  ],
+  variants: {
+    appearance: {
+      ghost: [
+        "w-auto gap-select-trigger-ghost rounded-select-sm p-select-trigger-ghost",
+        "hover:bg-select-trigger-bg-ghost-hover data-[state=open]:bg-select-trigger-bg-ghost-hover",
+        "data-[disabled]:bg-transparent",
+      ],
+      card: [
+        "select-trigger-card w-full gap-select-trigger-card rounded-select-md p-select-trigger-card",
+        "border border-select-trigger-border-card bg-select-trigger-bg-card",
+        "hover:border-select-trigger-border-focus data-[state=open]:border-select-trigger-border-focus",
+        "data-[disabled]:border-select-border-disabled data-[disabled]:bg-select-bg-disabled",
+        "data-collapsed:flex-col data-collapsed:gap-0",
+      ],
+    },
+  },
+})
+
+export type SelectTriggerAppearance = "outline" | "ghost" | "card"
+
 type SelectContextValue = {
   api: ReturnType<typeof connectSelect>
   size: SelectSize
@@ -219,6 +271,9 @@ type SelectContextValue = {
   readOnly: boolean
   disabled: boolean
   readOnlyId: string
+  footerRef: RefObject<HTMLDivElement | null>
+  /** Set while an outside interaction closes the popup; focus then stays where the user put it. */
+  dismissedOutside: RefObject<boolean>
   errors: DescribedBy
 } & DescribedBy
 
@@ -278,6 +333,7 @@ export function Select({
   onValueChange,
   onOpenChange,
   onHighlightChange,
+  onInteractOutside,
 
   className,
   children,
@@ -296,6 +352,8 @@ export function Select({
     useState<HTMLInputElement | null>(null)
   const disabled = useEffectiveDisabled(disabledElement, explicitDisabled)
   const hiddenSelectRef = useRef<HTMLSelectElement>(null)
+  const footerRef = useRef<HTMLDivElement>(null)
+  const dismissedOutside = useRef(false)
   const initialValue = useRef(defaultValue ?? [])
   const id = providedId || generatedId
 
@@ -359,6 +417,14 @@ export function Select({
     },
     onOpenChange,
     onHighlightChange,
+    onInteractOutside: (event) => {
+      onInteractOutside?.(event)
+      // The footer belongs to the popup although it sits beside the listbox.
+      if (footerRef.current?.contains(event.detail.target as Node)) {
+        event.preventDefault()
+      }
+      dismissedOutside.current = !event.defaultPrevented
+    },
     translations: {
       clearTriggerLabel: messages.select.clear,
       ...messages.select.translations,
@@ -446,6 +512,8 @@ export function Select({
         readOnly,
         disabled,
         readOnlyId: `${id}-readonly`,
+        footerRef,
+        dismissedOutside,
         errors,
         ...describedBy,
       }}
@@ -558,9 +626,44 @@ Select.Control = function SelectControl({
   )
 }
 
+function SelectTriggerIndicator({
+  icon,
+  iconSize,
+  size,
+}: {
+  icon: IconType
+  iconSize: IconProps["size"]
+  size: SelectSize
+}) {
+  const { api, readOnly } = useSelectContext()
+  if (readOnly) {
+    return null
+  }
+  return (
+    <Icon
+      className={`shrink-0 ${iconSize ? "" : controlGlyphClass[toControlSize(size)]} text-select-trigger-fg-base group-hover:text-select-trigger-fg-hover motion-safe:transition-[transform,color] motion-safe:duration-200 motion-reduce:transition-none ${
+        api.open ? "rotate-180" : "rotate-none"
+      }`}
+      icon={icon}
+      size={iconSize ?? "current"}
+    />
+  )
+}
+
 type SelectTriggerProps = ComponentPropsWithoutRef<"button"> & {
   size?: SelectSize
   iconSize?: IconProps["size"]
+  /**
+   * `outline` (default) is the form field, `ghost` an inline switch without a frame, `card` a two-line switcher.
+   * Not read from `UIProvider`: it changes what the control is, and an app-wide default would unframe form fields.
+   */
+  appearance?: SelectTriggerAppearance
+  /** Show only the icon of a `card` trigger, e.g. in a collapsed Sidebar. The value stays readable to assistive technology. */
+  collapsed?: boolean
+  /** Shown beside a `collapsed` trigger, e.g. the selected value. */
+  tooltip?: ReactNode
+  /** Glyph of the open indicator. */
+  indicatorIcon?: IconType
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -569,6 +672,10 @@ Select.Trigger = function SelectTrigger({
   className,
   size: sizeProp,
   iconSize,
+  appearance = "outline",
+  collapsed = false,
+  indicatorIcon,
+  tooltip,
   ref,
   ...props
 }: SelectTriggerProps) {
@@ -589,9 +696,16 @@ Select.Trigger = function SelectTrigger({
   const validationDataAttrs =
     validateStatus === "default" ? {} : { "data-validation": validateStatus }
 
-  return (
+  const trigger = (
     <Button
-      className={styles.trigger({ className })}
+      className={
+        appearance === "outline"
+          ? styles.trigger({ className })
+          : selectPlainTrigger({ appearance, className })
+      }
+      composition={appearance === "outline" ? undefined : true}
+      data-appearance={appearance}
+      data-collapsed={collapsed || undefined}
       ref={ref}
       size="current"
       unstyled
@@ -619,16 +733,29 @@ Select.Trigger = function SelectTrigger({
       aria-readonly={(readOnly && !disabled) || undefined}
     >
       {children}
-      {!readOnly && (
-        <Icon
-          className={`shrink-0 ${controlGlyphClass[toControlSize(effectiveSize)]} text-select-trigger-fg-base group-hover:text-select-trigger-fg-hover motion-safe:transition-[transform,color] motion-safe:duration-200 motion-reduce:transition-none ${
-            api.open ? "rotate-180" : "rotate-none"
-          }`}
-          icon="token-icon-select-indicator"
-          size={iconSize ?? "current"}
-        />
-      )}
+      <SelectTriggerIndicator
+        icon={
+          indicatorIcon ??
+          (appearance === "outline"
+            ? "token-icon-select-indicator"
+            : "token-icon-select-switch")
+        }
+        iconSize={
+          iconSize ?? (appearance === "card" && !collapsed ? "md" : undefined)
+        }
+        size={effectiveSize}
+      />
     </Button>
+  )
+
+  if (!collapsed || tooltip === undefined) {
+    return trigger
+  }
+
+  return (
+    <Tooltip content={tooltip} disabled={api.open} placement="right">
+      {trigger}
+    </Tooltip>
   )
 }
 
@@ -638,6 +765,8 @@ type SelectValueTextProps = Omit<
 > & {
   placeholder?: string
   size?: SelectSize
+  /** Small line above the value, e.g. what a `card` trigger switches. */
+  caption?: ReactNode
   ref?: Ref<HTMLSpanElement>
   children?: ReactNode | ((items: SelectItem[]) => ReactNode)
 }
@@ -646,6 +775,7 @@ Select.ValueText = function SelectValueText({
   placeholder,
   className,
   size: sizeProp,
+  caption,
   ref,
   children,
   ...props
@@ -681,7 +811,7 @@ Select.ValueText = function SelectValueText({
     ))
   }
 
-  return (
+  const value = (
     <span
       {...api.getValueTextProps()}
       className={styles.valueText({ className })}
@@ -690,6 +820,46 @@ Select.ValueText = function SelectValueText({
       {...props}
     >
       {renderContent()}
+    </span>
+  )
+
+  if (caption === undefined) {
+    return value
+  }
+
+  return (
+    <span className="flex min-w-0 flex-1 flex-col group-data-collapsed/select-trigger:sr-only">
+      <span className="truncate text-select-caption-sm leading-select-caption text-select-caption-fg">
+        {caption}
+      </span>
+      {value}
+    </span>
+  )
+}
+
+export type SelectValueIconProps = Omit<IconProps, "icon"> & {
+  /** Shown while nothing is selected or the selected option has no icon. */
+  fallback?: IconType
+}
+
+Select.ValueIcon = function SelectValueIcon({
+  className,
+  fallback,
+  size = "current",
+  ...props
+}: SelectValueIconProps) {
+  const { api, items } = useSelectContext()
+  const icon =
+    items.find((item) => item.value === api.value[0])?.icon ?? fallback
+  if (!icon) {
+    return null
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={selectVariants().itemIcon({ className })}
+    >
+      <Icon {...props} icon={icon} size={size} />
     </span>
   )
 }
@@ -754,27 +924,103 @@ Select.Positioner = function SelectPositioner({
   )
 }
 
+const SELECT_CONTENT_APPEARANCES = ["solid", "subtle"] as const
+
 type SelectContentProps = ComponentPropsWithoutRef<"ul"> & {
+  /**
+   * How the selected option is marked: a `solid` fill or a `subtle` tint that keeps icon colours.
+   * Falls back to the nearest `UIProvider`, then `solid`.
+   */
+  appearance?: (typeof SELECT_CONTENT_APPEARANCES)[number]
+  /** Lay option groups out side by side from the `sm` breakpoint. Arrow keys keep following the option order. */
+  columns?: 1 | 2
+  /** Links or buttons below the options, outside the listbox. Tab reaches them from the list. */
+  footer?: ReactNode
   ref?: Ref<HTMLUListElement>
 }
 
 Select.Content = function SelectContent({
+  appearance: appearanceProp,
   children,
   className,
+  columns = 1,
+  footer,
   ref,
   ...props
 }: SelectContentProps) {
-  const { api, size } = useSelectContext()
+  const { api, dismissedOutside, footerRef, size } = useSelectContext()
+  const { appearance = "solid" } = useUIDefaults(
+    "Select",
+    { appearance: appearanceProp },
+    { appearance: SELECT_CONTENT_APPEARANCES }
+  )
   const styles = selectVariants({ size })
+  const layout = columns === 2 && "select-columns"
+  const tone = appearance === "subtle" && "select-content-subtle"
 
-  return (
+  const visitedFooter = useRef(false)
+
+  // Choosing a footer action closes the popup, also when a router handles the link.
+  useEffect(() => {
+    const element = footerRef.current
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element).closest("a, button")) {
+        api.setOpen(false)
+      }
+    }
+    const onFocus = () => {
+      visitedFooter.current = true
+    }
+    element?.addEventListener("click", onClick)
+    element?.addEventListener("focusin", onFocus)
+    return () => {
+      element?.removeEventListener("click", onClick)
+      element?.removeEventListener("focusin", onFocus)
+    }
+  }, [api, footerRef])
+
+  // Zag stops restoring focus once it has left the listbox for the footer, so the popup does it here.
+  const { open } = api
+  const triggerId = api.getTriggerProps().id
+  useLayoutEffect(() => {
+    if (open) {
+      dismissedOutside.current = false
+      visitedFooter.current = false
+      return
+    }
+    if (!visitedFooter.current || dismissedOutside.current) {
+      return
+    }
+    // Hiding the list drops its focus to the body. A shadow root keeps its own active element and ids.
+    const surface = footerRef.current?.parentElement
+    const root = surface?.getRootNode() as Document | ShadowRoot | undefined
+    const active = root?.activeElement
+    if (
+      !root ||
+      (active && active.tagName !== "BODY" && !surface?.contains(active))
+    ) {
+      return
+    }
+    root.querySelector<HTMLElement>(`[id="${triggerId}"]`)?.focus()
+  }, [open, dismissedOutside, footerRef, triggerId])
+
+  const list = (
     // Zag supplies role=listbox and tabIndex; the consumer handler must run before its keyboard action.
     <ul
-      className={styles.content({ className })}
+      className={
+        footer
+          ? styles.list({ className: layout })
+          : styles.content({ className: [layout, tone, className] })
+      }
+      data-appearance={footer ? undefined : appearance}
       ref={ref}
       {...mergeProps(api.getContentProps(), props)}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
+        // Zag keeps Tab inside the listbox; with a footer it has somewhere to go.
+        if (footer && event.key === "Tab" && !event.shiftKey) {
+          return
+        }
         if (!event.defaultPrevented) {
           api.getContentProps().onKeyDown?.(event)
         }
@@ -782,6 +1028,33 @@ Select.Content = function SelectContent({
     >
       {children}
     </ul>
+  )
+
+  if (!footer) {
+    return list
+  }
+
+  return (
+    <div
+      className={styles.content({
+        className: ["flex flex-col", tone, className],
+      })}
+      data-appearance={appearance}
+      data-part="surface"
+      data-scope="select"
+      data-state={api.open ? "open" : "closed"}
+      hidden={!api.open}
+    >
+      {list}
+      <div
+        className={styles.footer()}
+        data-part="footer"
+        data-scope="select"
+        ref={footerRef}
+      >
+        {footer}
+      </div>
+    </div>
   )
 }
 
@@ -862,7 +1135,16 @@ Select.Item = function SelectItem({
         ref={ref}
         {...mergeProps(api.getItemProps({ item }), props)}
       >
-        {children}
+        {children ?? (
+          <>
+            {item.icon ? <Select.ItemIcon /> : null}
+            <span className={styles.itemBody()}>
+              <Select.ItemText />
+              {item.description ? <Select.ItemDescription /> : null}
+            </span>
+            <Select.ItemIndicator />
+          </>
+        )}
       </li>
     </SelectItemContext.Provider>
   )
@@ -889,6 +1171,54 @@ Select.ItemText = function SelectItemText({
       {...mergeProps(api.getItemTextProps({ item }), props)}
     >
       {children || item.label}
+    </span>
+  )
+}
+
+export type SelectItemIconProps = Omit<IconProps, "icon"> & { icon?: IconType }
+
+/** The option's `icon` on a chip tinted from its own text colour, e.g. `className="text-tag-purple"`. */
+Select.ItemIcon = function SelectItemIcon({
+  className,
+  icon,
+  size = "current",
+  ...props
+}: SelectItemIconProps) {
+  const { item } = useSelectItemContext()
+  const glyph = icon ?? item.icon
+  if (!glyph) {
+    return null
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={selectVariants().itemIcon({ className })}
+    >
+      <Icon {...props} icon={glyph} size={size} />
+    </span>
+  )
+}
+
+type SelectItemDescriptionProps = ComponentPropsWithoutRef<"span"> & {
+  ref?: Ref<HTMLSpanElement>
+}
+
+Select.ItemDescription = function SelectItemDescription({
+  children,
+  className,
+  ref,
+  ...props
+}: SelectItemDescriptionProps) {
+  const { item } = useSelectItemContext()
+  return (
+    <span
+      {...props}
+      className={selectVariants().itemDescription({ className })}
+      data-part="item-description"
+      data-scope="select"
+      ref={ref}
+    >
+      {children ?? item.description}
     </span>
   )
 }
