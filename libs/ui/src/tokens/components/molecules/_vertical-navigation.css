@@ -66,8 +66,11 @@
   --container-vertical-navigation-flyout: var(--container-3xs);
 
   /* Counts in the trailing slot: a filled pill instead of the outlined Badge. */
-  --color-vertical-navigation-count-bg: var(--color-bg-light-primary-hover);
-  --color-vertical-navigation-count-fg: var(--color-fg-primary);
+  --color-vertical-navigation-count: var(--color-bg-light-primary-hover);
+  --color-vertical-navigation-count-bg: var(--color-vertical-navigation-count);
+  --color-vertical-navigation-count-fg: var(
+    --color-vertical-navigation-foreground
+  );
   --padding-vertical-navigation-count: var(--dimension-0) var(--dimension-6);
   --radius-vertical-navigation-count: var(--radius-full);
   --font-weight-vertical-navigation-count: var(--font-weight-semibold);

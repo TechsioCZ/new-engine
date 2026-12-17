@@ -547,6 +547,39 @@ test.describe("Sidebar app switch", () => {
     await page.keyboard.press("Escape")
     await expect(footerLink).toBeHidden()
     await expect(appSwitch(page)).toBeFocused()
+
+    // Back in the list after visiting the footer, closing still returns to the switch.
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(footerLink).toBeHidden()
+    await expect(appSwitch(page)).toBeFocused()
+
+    // An outside click keeps the focus the user gave it.
+    await page.keyboard.press("Enter")
+    await expect(page.getByRole("listbox")).toBeFocused()
+    await page.keyboard.press("Tab")
+    const toggle = page.getByRole("button", { name: "Toggle navigation" })
+    await toggle.click()
+    await expect(footerLink).toBeHidden()
+    await expect(toggle).toBeFocused()
+  })
+
+  test("hides the value of a collapsed switch without a caption", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/iframe.html?id=app-navigation-app-switch--trigger-appearances&viewMode=story"
+    )
+    const card = page.getByRole("combobox", { name: /^Collapsed card/ })
+    await expect(card).toBeVisible()
+    // Screen-reader-only text keeps a 1px box.
+    expect(
+      (await card.locator('[data-part="value-text"]').boundingBox())?.width
+    ).toBeLessThanOrEqual(1)
   })
 
   test("opens sublinks in a popover on the icon rail", async ({ page }) => {
@@ -659,6 +692,108 @@ test.describe("Sidebar app switch", () => {
     await expect.poll(width).toBeLessThan(before)
   })
 
+  test("finishes an interrupted resize and follows a held arrow key", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    const rail = page.getByRole("button", {
+      name: "Resize or collapse navigation",
+    })
+    const width = async () => (await panel.boundingBox())?.width
+    const startDrag = async () => {
+      const box = await rail.boundingBox()
+      await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+      await page.mouse.down()
+      await page.mouse.move(300, 500, { steps: 4 })
+      await expect(panel).toHaveAttribute("data-resizing", "true")
+    }
+
+    // The rail unmounts mid-drag when the layout turns mobile.
+    await startDrag()
+    await page.setViewportSize(phoneViewport)
+    await expect(rail).toHaveCount(0)
+    await page.setViewportSize(desktopViewport)
+    await expect(panel).toBeVisible()
+    await expect(panel).not.toHaveAttribute("data-resizing")
+    await page.mouse.up()
+    const kept = (await width()) ?? 0
+    expect(kept).toBeGreaterThan(290)
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    await expect.poll(width).toBe(kept)
+
+    // Each press counts, also while the panel still animates from the last one.
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await rail.focus()
+    for (const _ of [1, 2, 3]) {
+      await page.keyboard.press("ArrowLeft")
+    }
+    await expect.poll(width).toBe(kept - 48)
+  })
+
+  test("lines up the icons of the collapsed rail", async ({ page }) => {
+    for (const story of ["icon-collapse-sidebar-07", "two-pane-sidebar-09"]) {
+      await page.setViewportSize(desktopViewport)
+      await openStory(page, `organisms-sidebar--${story}`)
+      const centre = async (name: string) => {
+        const box = await page
+          .getByRole("link", { name })
+          .locator('[class*="icon-["]')
+          .first()
+          .boundingBox()
+        return (box?.x ?? 0) + (box?.width ?? 0) / 2
+      }
+      const item = story.startsWith("icon") ? "Orders" : "Projects"
+      const header = await centre("Commerce workspace")
+      expect(Math.abs((await centre(item)) - header)).toBeLessThan(1)
+    }
+  })
+
+  test("never saves a drag under another user's key", async ({ page }) => {
+    await openAppStory(page, "playground", desktopViewport, "user:anna")
+    const rail = page.getByRole("button", {
+      name: "Resize or collapse navigation",
+    })
+    const box = await rail.boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+    await page.mouse.down()
+    await page.mouse.move(310, 500, { steps: 4 })
+    await page.evaluate(() => {
+      const { __STORYBOOK_ADDONS_CHANNEL__: channel } =
+        window as unknown as Window & {
+          __STORYBOOK_ADDONS_CHANNEL__: {
+            emit: (name: string, value: unknown) => void
+          }
+        }
+      channel.emit("updateStoryArgs", {
+        storyId: "app-navigation-application-shell--playground",
+        updatedArgs: { user: "petr" },
+      })
+    })
+    const panel = page.getByRole("complementary", {
+      name: "Application navigation",
+    })
+    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(272)
+    await page.mouse.move(318, 500, { steps: 4 })
+    await page.mouse.up()
+    await expect(panel).not.toHaveAttribute("data-resizing")
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("storybook-app-shell-width:petr")
+      )
+    ).toBeNull()
+  })
+
+  test("opens the switch on small screens for an app without a menu", async ({
+    page,
+  }) => {
+    await openAppStory(page, "without-menu", phoneViewport)
+    await page.getByRole("button", { name: "Toggle navigation" }).click()
+    await expect(appSwitch(page)).toBeVisible()
+  })
+
   test("fits narrow screens with the switch open", async ({ page }) => {
     for (const width of [320, 390, 768]) {
       await openAppStory(page, "playground", { height: 800, width })
@@ -714,6 +849,26 @@ test.describe("Sidebar app switch", () => {
     await company.click()
     await page.getByRole("option", { name: /Northstar Logistics/ }).click()
     await expect(company).toContainText("Northstar Logistics")
+  })
+
+  test("shortens breadcrumb labels with an ellipsis", async ({ page }) => {
+    await page.setViewportSize(phoneViewport)
+    await page.goto(
+      "/iframe.html?id=app-navigation-breadcrumb--playground&viewMode=story&args=size:lg"
+    )
+    const label = page.getByText("Customers", { exact: true })
+    await expect(label).toBeVisible()
+    const shortened = await label.evaluate((element) => ({
+      // An ellipsis needs a block that overflows; a flex row only clips.
+      clipped: element.scrollWidth > element.clientWidth,
+      display: getComputedStyle(element).display,
+      overflow: getComputedStyle(element).textOverflow,
+    }))
+    expect(shortened).toEqual({
+      clipped: true,
+      display: "block",
+      overflow: "ellipsis",
+    })
   })
 
   test("keeps breadcrumb options at the text size of the trail", async ({

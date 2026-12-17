@@ -181,6 +181,7 @@ const selectVariants = tv({
     itemIcon: ["select-icon-chip"],
     itemDescription: [
       "truncate text-select-item-description-sm text-select-item-description-fg",
+      "group-hover/select-item:text-inherit group-data-[highlighted]/select-item:text-inherit",
       "group-data-[state=checked]/select-item:text-inherit",
     ],
     itemGroup: ["min-w-0"],
@@ -191,6 +192,7 @@ const selectVariants = tv({
     valueText: [
       "min-w-0 flex-1 truncate font-normal",
       "data-[placeholder]:font-normal data-[placeholder]:text-select-placeholder",
+      "group-data-collapsed/select-trigger:sr-only",
     ],
   },
   variants: {
@@ -270,6 +272,8 @@ type SelectContextValue = {
   disabled: boolean
   readOnlyId: string
   footerRef: RefObject<HTMLDivElement | null>
+  /** Set while an outside interaction closes the popup; focus then stays where the user put it. */
+  dismissedOutside: RefObject<boolean>
   errors: DescribedBy
 } & DescribedBy
 
@@ -349,6 +353,7 @@ export function Select({
   const disabled = useEffectiveDisabled(disabledElement, explicitDisabled)
   const hiddenSelectRef = useRef<HTMLSelectElement>(null)
   const footerRef = useRef<HTMLDivElement>(null)
+  const dismissedOutside = useRef(false)
   const initialValue = useRef(defaultValue ?? [])
   const id = providedId || generatedId
 
@@ -415,11 +420,10 @@ export function Select({
     onInteractOutside: (event) => {
       onInteractOutside?.(event)
       // The footer belongs to the popup although it sits beside the listbox.
-      if (
-        footerRef.current?.contains(event.detail.originalEvent.target as Node)
-      ) {
+      if (footerRef.current?.contains(event.detail.target as Node)) {
         event.preventDefault()
       }
+      dismissedOutside.current = !event.defaultPrevented
     },
     translations: {
       clearTriggerLabel: messages.select.clear,
@@ -509,6 +513,7 @@ export function Select({
         disabled,
         readOnlyId: `${id}-readonly`,
         footerRef,
+        dismissedOutside,
         errors,
         ...describedBy,
       }}
@@ -648,7 +653,10 @@ function SelectTriggerIndicator({
 type SelectTriggerProps = ComponentPropsWithoutRef<"button"> & {
   size?: SelectSize
   iconSize?: IconProps["size"]
-  /** `outline` (default) is the form field, `ghost` an inline switch without a frame, `card` a two-line switcher. */
+  /**
+   * `outline` (default) is the form field, `ghost` an inline switch without a frame, `card` a two-line switcher.
+   * Not read from `UIProvider`: it changes what the control is, and an app-wide default would unframe form fields.
+   */
   appearance?: SelectTriggerAppearance
   /** Show only the icon of a `card` trigger, e.g. in a collapsed Sidebar. The value stays readable to assistive technology. */
   collapsed?: boolean
@@ -916,9 +924,14 @@ Select.Positioner = function SelectPositioner({
   )
 }
 
+const SELECT_CONTENT_APPEARANCES = ["solid", "subtle"] as const
+
 type SelectContentProps = ComponentPropsWithoutRef<"ul"> & {
-  /** How the selected option is marked: a `solid` fill (default) or a `subtle` tint that keeps icon colours. */
-  appearance?: "solid" | "subtle"
+  /**
+   * How the selected option is marked: a `solid` fill or a `subtle` tint that keeps icon colours.
+   * Falls back to the nearest `UIProvider`, then `solid`.
+   */
+  appearance?: (typeof SELECT_CONTENT_APPEARANCES)[number]
   /** Lay option groups out side by side from the `sm` breakpoint. Arrow keys keep following the option order. */
   columns?: 1 | 2
   /** Links or buttons below the options, outside the listbox. Tab reaches them from the list. */
@@ -927,7 +940,7 @@ type SelectContentProps = ComponentPropsWithoutRef<"ul"> & {
 }
 
 Select.Content = function SelectContent({
-  appearance = "solid",
+  appearance: appearanceProp,
   children,
   className,
   columns = 1,
@@ -935,10 +948,17 @@ Select.Content = function SelectContent({
   ref,
   ...props
 }: SelectContentProps) {
-  const { api, footerRef, size } = useSelectContext()
+  const { api, dismissedOutside, footerRef, size } = useSelectContext()
+  const { appearance = "solid" } = useUIDefaults(
+    "Select",
+    { appearance: appearanceProp },
+    { appearance: SELECT_CONTENT_APPEARANCES }
+  )
   const styles = selectVariants({ size })
   const layout = columns === 2 && "select-columns"
   const tone = appearance === "subtle" && "select-content-subtle"
+
+  const visitedFooter = useRef(false)
 
   // Choosing a footer action closes the popup, also when a router handles the link.
   useEffect(() => {
@@ -948,25 +968,41 @@ Select.Content = function SelectContent({
         api.setOpen(false)
       }
     }
+    const onFocus = () => {
+      visitedFooter.current = true
+    }
     element?.addEventListener("click", onClick)
-    return () => element?.removeEventListener("click", onClick)
+    element?.addEventListener("focusin", onFocus)
+    return () => {
+      element?.removeEventListener("click", onClick)
+      element?.removeEventListener("focusin", onFocus)
+    }
   }, [api, footerRef])
 
-  // Zag restores focus only when it never left the listbox, so a close from the footer does it here.
+  // Zag stops restoring focus once it has left the listbox for the footer, so the popup does it here.
   const { open } = api
   const triggerId = api.getTriggerProps().id
   useLayoutEffect(() => {
-    const footerElement = footerRef.current
+    if (open) {
+      dismissedOutside.current = false
+      visitedFooter.current = false
+      return
+    }
+    if (!visitedFooter.current || dismissedOutside.current) {
+      return
+    }
+    // Hiding the list drops its focus to the body. A shadow root keeps its own active element and ids.
+    const surface = footerRef.current?.parentElement
+    const root = surface?.getRootNode() as Document | ShadowRoot | undefined
+    const active = root?.activeElement
     if (
-      open ||
-      !footerElement?.contains(footerElement.ownerDocument.activeElement)
+      !root ||
+      (active && active.tagName !== "BODY" && !surface?.contains(active))
     ) {
       return
     }
-    footerElement.ownerDocument
-      .querySelector<HTMLElement>(`[id="${triggerId}"]`)
-      ?.focus()
-  }, [open, footerRef, triggerId])
+    root.querySelector<HTMLElement>(`[id="${triggerId}"]`)?.focus()
+  }, [open, dismissedOutside, footerRef, triggerId])
 
   const list = (
     // Zag supplies role=listbox and tabIndex; the consumer handler must run before its keyboard action.

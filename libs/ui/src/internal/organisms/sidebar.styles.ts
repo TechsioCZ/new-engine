@@ -57,7 +57,12 @@ export const sidebarVariants = tv({
     ],
     groupContent: "flex min-w-0 flex-col gap-sidebar-group-content",
     menu: "flex min-w-0 list-none flex-col gap-sidebar-menu",
-    item: "relative min-w-0",
+    item: [
+      "relative min-w-0",
+      // Rows fill the icon rail, so their icons line up with the header and footer.
+      "group-data-[state=collapsed]/sidebar-panel:flex group-data-[state=collapsed]/sidebar-panel:flex-col",
+      "group-data-[size=rail]/sidebar-pane:flex group-data-[size=rail]/sidebar-pane:flex-col",
+    ],
     separator: [
       "h-sidebar-separator w-full shrink-0 border-0",
       "bg-sidebar-separator-bg",

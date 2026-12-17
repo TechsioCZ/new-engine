@@ -73,6 +73,7 @@ export function useSidebarWidths(storageKey: string | undefined) {
       }
     },
     setResizingSide,
+    widthStorageKey: storageKey,
     setWidth: (side: SidebarSide, width: number | undefined) =>
       setDraft({ storageKey, widths: { ...widths, [side]: width } }),
     widths,

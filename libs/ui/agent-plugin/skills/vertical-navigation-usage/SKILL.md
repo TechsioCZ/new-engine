@@ -198,7 +198,8 @@ an icon, a label and a `tooltip`:
 </Sidebar.Context>
 ```
 
-- Branches keep their open state when the rail expands again.
+- Branches keep their open state when the rail expands again. Nested branches
+  remount with the popover: give each one an `id`, or control `open`.
 - Labels stay available to assistive technology. `Trailing` (counts) hides.
 - Put counts in `Trailing` as `<Badge severity="neutral" size="sm">`; it draws there as a filled pill.
 - A branch opens its content in a popover. Divide a long one with `Group`,

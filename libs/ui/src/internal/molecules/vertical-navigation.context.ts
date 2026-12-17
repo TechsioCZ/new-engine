@@ -12,6 +12,8 @@ export const VerticalNavigationContext = createContext<{
   /** Icon rail: labels are hidden and branches open as popovers. */
   collapsed?: boolean
   dir?: "ltr" | "rtl"
+  /** Last open state of branches with an `id`; content remounts when it moves between the list and the rail popover. */
+  openBranches: Map<string, boolean>
 } | null>(null)
 export const VerticalNavigationDepthContext = createContext(0)
 export const VerticalNavigationBranchContext = createContext<{

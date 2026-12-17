@@ -9,8 +9,13 @@
  * Versioning is enforced at commit by scripts/check-skill-sync.mjs: @componentVersion must match
  * the breadcrumb-usage skill's component_version and a changelog entry. Bump all three together.
  */
-import { createContext, useContext, useState } from "react"
-import type { ComponentPropsWithoutRef, ElementType, Ref } from "react"
+import { Children, createContext, useContext, useState } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  ElementType,
+  ReactNode,
+  Ref,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { Icon as IconComponent } from "../atoms/icon"
@@ -164,6 +169,7 @@ export type BreadcrumbVariant = NonNullable<
 
 type BreadcrumbContextValue = {
   size: BreadcrumbSize
+  truncate: boolean
   styles: ReturnType<typeof breadcrumbVariants>
 }
 
@@ -177,6 +183,32 @@ function useBreadcrumbContext() {
   }
 
   return context
+}
+
+/** A flex row clips bare text without an ellipsis, so each run of text gets its own box. */
+function wrapLabelText(children: ReactNode) {
+  const parts: ReactNode[] = []
+  let text = ""
+  const flush = () => {
+    if (text.trim()) {
+      parts.push(
+        <span className="min-w-0 truncate" key={`text-${parts.length}`}>
+          {text}
+        </span>
+      )
+    }
+    text = ""
+  }
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child
+    } else {
+      flush()
+      parts.push(child)
+    }
+  }
+  flush()
+  return parts
 }
 
 function getContextualIconClassName({
@@ -220,7 +252,7 @@ export function Breadcrumb({
   const styles = breadcrumbVariants({ size, appearance, truncate })
 
   return (
-    <BreadcrumbContext.Provider value={{ size, styles }}>
+    <BreadcrumbContext.Provider value={{ size, styles, truncate }}>
       <nav
         aria-label={ariaLabel}
         className={styles.root({ className })}
@@ -284,7 +316,7 @@ Breadcrumb.Link = function BreadcrumbLink<T extends ElementType = "a">({
   className,
   ...props
 }: BreadcrumbLinkProps<T>) {
-  const { styles } = useBreadcrumbContext()
+  const { styles, truncate } = useBreadcrumbContext()
 
   return (
     <Link
@@ -292,7 +324,7 @@ Breadcrumb.Link = function BreadcrumbLink<T extends ElementType = "a">({
       {...(props as LinkProps<T>)}
       size={size}
     >
-      {children}
+      {truncate ? wrapLabelText(children) : children}
     </Link>
   )
 }
@@ -307,7 +339,7 @@ Breadcrumb.CurrentLink = function BreadcrumbCurrentLink({
   ref,
   ...props
 }: BreadcrumbCurrentLinkProps) {
-  const { styles } = useBreadcrumbContext()
+  const { styles, truncate } = useBreadcrumbContext()
 
   return (
     <span
@@ -316,7 +348,7 @@ Breadcrumb.CurrentLink = function BreadcrumbCurrentLink({
       ref={ref}
       {...props}
     >
-      {children}
+      {truncate ? wrapLabelText(children) : children}
     </span>
   )
 }

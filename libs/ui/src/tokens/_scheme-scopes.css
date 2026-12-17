@@ -546,8 +546,10 @@
     --color-audio-player-track-bg: var(--color-media-audio-track-75);
     --color-audio-player-track-progress-bg: var(--color-audio-player-track);
     --padding-audio-player-root: var(--spacing-200);
-    --gap-audio-player-control: var(--spacing-100);
-    --gap-audio-player-row: var(--dimension-4);
+    --spacing-audio-player-control: var(--spacing-100);
+    --gap-audio-player-control: var(--spacing-audio-player-control);
+    --spacing-audio-player-row: var(--dimension-4);
+    --gap-audio-player-row: var(--spacing-audio-player-row);
     --radius-audio-player: var(--radius-md);
     --radius-audio-player-cover: var(--radius-sm);
     --border-width-audio-player: var(--dimension-1);
@@ -605,6 +607,7 @@
     --font-weight-breadcrumb-select: var(--font-weight-medium);
     --padding-breadcrumb-select: var(--spacing-50);
     --color-breadcrumb-select-icon: var(--color-fg-accent-primary);
+    --color-breadcrumb-select-icon-fg: var(--color-breadcrumb-select-icon);
     --size-breadcrumb-select-icon: var(--dimension-24);
     --text-breadcrumb-select-icon: var(--text-sm);
     --color-bulk-action-bar: var(--color-overlay);
@@ -1131,11 +1134,16 @@
     --padding-player-caption: var(--spacing-100);
     --padding-player-caption-cue: var(--spacing-50);
     --padding-player-preview: var(--spacing-50);
-    --gap-player-control: var(--spacing-150);
-    --gap-player-video-control: var(--spacing-50);
-    --gap-player-feedback: var(--spacing-100);
-    --gap-player-preview: var(--spacing-50);
-    --gap-player-chapter: var(--spacing-50);
+    --spacing-player-control: var(--spacing-150);
+    --gap-player-control: var(--spacing-player-control);
+    --spacing-player-video-control: var(--spacing-50);
+    --gap-player-video-control: var(--spacing-player-video-control);
+    --spacing-player-feedback: var(--spacing-100);
+    --gap-player-feedback: var(--spacing-player-feedback);
+    --spacing-player-preview: var(--spacing-50);
+    --gap-player-preview: var(--spacing-player-preview);
+    --spacing-player-chapter: var(--spacing-50);
+    --gap-player-chapter: var(--spacing-player-chapter);
     --size-player-slider: var(--spacing-400);
     --size-player-track: var(--spacing-100);
     --size-player-thumb: var(--spacing-200);
@@ -1346,12 +1354,18 @@
     --height-marker-vertical: var(--size-slider-marker-vertical-height);
     --padding-marker-text: 0 0 0 var(--spacing-slider-marker-text);
     --color-select-danger: var(--color-danger);
+    --color-select-foreground: var(--color-fg-primary);
     --color-select-secondary: var(--color-fg-secondary);
+    --color-select-interactive: var(--color-fill-hover);
+    --color-select-surface: var(--color-fill-surface);
+    --color-select-overlay: var(--color-fill-overlay);
+    --color-select-outline: var(--color-border-primary);
+    --color-select-accent-light: var(--color-bg-light-primary-base);
     --color-select-item-description-fg: var(--color-select-secondary);
     --color-select-caption-fg: var(--color-select-secondary);
-    --color-select-trigger-bg-ghost-hover: var(--color-fill-hover);
-    --color-select-trigger-bg-card: var(--color-fill-surface);
-    --color-select-trigger-border-card: var(--color-border-primary);
+    --color-select-trigger-bg-ghost-hover: var(--color-select-interactive);
+    --color-select-trigger-bg-card: var(--color-select-surface);
+    --color-select-trigger-border-card: var(--color-select-outline);
     --text-select-item-description-sm: var(--text-xs);
     --text-select-caption-sm: var(--text-xs);
     --text-select-icon-chip: var(--text-icon-control-md);
@@ -1359,8 +1373,8 @@
     --size-select-icon-chip-card: var(--dimension-40);
     --size-select-icon-chip-card-collapsed: var(--dimension-40);
     --font-weight-select-value-card: var(--font-weight-semibold);
-    --color-select-item-bg-subtle-selected: var(--color-bg-light-primary-base);
-    --color-select-item-fg-subtle-selected: var(--color-fg-primary);
+    --color-select-item-bg-subtle-selected: var(--color-select-accent-light);
+    --color-select-item-fg-subtle-selected: var(--color-select-foreground);
     --font-weight-select-item-subtle-selected: var(--font-weight-semibold);
     --radius-select-icon-chip: var(--radius-sm);
     --spacing-select-trigger-ghost: var(--spacing-100);
@@ -1372,8 +1386,8 @@
     --padding-select-columns: var(--dimension-8);
     --spacing-select-footer: var(--dimension-12);
     --padding-select-footer: var(--dimension-12);
-    --color-select-footer-bg: var(--color-fill-overlay);
-    --color-select-footer-border: var(--color-border-primary);
+    --color-select-footer-bg: var(--color-select-overlay);
+    --color-select-footer-border: var(--color-select-outline);
     --color-phone-input-interaction-surface: var(--color-form-control-bg);
     --color-phone-input-bg-interaction: var(
     --color-phone-input-interaction-surface
@@ -1501,8 +1515,11 @@
     --padding-vertical-navigation-item-y-lg: var(--padding-popup-item-y-lg);
     --padding-vertical-navigation-group: var(--dimension-0);
     --container-vertical-navigation-flyout: var(--container-3xs);
-    --color-vertical-navigation-count-bg: var(--color-bg-light-primary-hover);
-    --color-vertical-navigation-count-fg: var(--color-fg-primary);
+    --color-vertical-navigation-count: var(--color-bg-light-primary-hover);
+    --color-vertical-navigation-count-bg: var(--color-vertical-navigation-count);
+    --color-vertical-navigation-count-fg: var(
+    --color-vertical-navigation-foreground
+  );
     --padding-vertical-navigation-count: var(--dimension-0) var(--dimension-6);
     --radius-vertical-navigation-count: var(--radius-full);
     --font-weight-vertical-navigation-count: var(--font-weight-semibold);
@@ -2991,8 +3008,6 @@
     --size-tabs-indicator-width: var(--dimension-2);
     --spacing-akros-product-card-layout: var(--spacing-200);
     --spacing-akros-product-card-padding: var(--spacing-200);
-    --spacing-audio-player-control: var(--spacing-100);
-    --spacing-audio-player-row: var(--dimension-4);
     --spacing-breadcrumb-item: var(--dimension-10);
     --spacing-breadcrumb-lg: var(--dimension-16);
     --spacing-breadcrumb-link-lg: var(--spacing-200);
@@ -3074,11 +3089,6 @@
     --spacing-phone-input: var(--spacing-form-field);
     --spacing-phone-input-country-value: var(--dimension-8);
     --spacing-phone-input-item: var(--dimension-10);
-    --spacing-player-chapter: var(--spacing-50);
-    --spacing-player-control: var(--spacing-150);
-    --spacing-player-feedback: var(--spacing-100);
-    --spacing-player-preview: var(--spacing-50);
-    --spacing-player-video-control: var(--spacing-50);
     --spacing-popover-arrow-size: var(--dimension-10);
     --spacing-popover-title: var(--dimension-10);
     --spacing-popup-item-lg: var(--dimension-10);

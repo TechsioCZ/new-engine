@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import type { ButtonHTMLAttributes, MouseEvent } from "react"
 
 import { useSidebarContext } from "./sidebar.context"
@@ -16,12 +16,14 @@ type Drag = {
   previousWidth: number | undefined
   startWidth: number
   startX: number
+  storageKey: string | undefined
   width: number | null
 }
 
 type RailHandlers = Pick<
   ButtonHTMLAttributes<HTMLButtonElement>,
   | "onKeyDown"
+  | "onLostPointerCapture"
   | "onPointerCancel"
   | "onPointerDown"
   | "onPointerMove"
@@ -58,15 +60,35 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
     }
   }
 
+  /** Ends the drag however it stopped. An interrupted one keeps the width it reached. */
   const finishDrag = () => {
     const current = drag.current
+    if (!current) {
+      return false
+    }
     drag.current = null
     context.setResizingSide(null)
-    if (current?.moved && current.width !== null) {
+    // After a key change the width would land in another user's storage.
+    if (
+      current.width !== null &&
+      current.storageKey === context.widthStorageKey
+    ) {
       context.saveWidth(side, current.width)
     }
-    return current?.moved ?? false
+    return current.moved
   }
+
+  const finishDragRef = useRef(finishDrag)
+  useEffect(() => {
+    finishDragRef.current = finishDrag
+  })
+  // The rail unmounts mid-drag when the layout turns mobile, and then gets no pointer event.
+  useEffect(
+    () => () => {
+      finishDragRef.current()
+    },
+    []
+  )
 
   const handlers: RailHandlers = {
     onKeyDown: (event) => {
@@ -80,14 +102,21 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
         return
       }
       const { max, min } = getBounds()
-      const width =
-        getPanelWidth(event.currentTarget) +
-        (grows ? KEYBOARD_STEP : -KEYBOARD_STEP)
+      // The chosen width, not the rendered one: a held key is faster than the panel's transition.
+      const chosen = context.widths[side]
+      const from =
+        chosen === undefined
+          ? getPanelWidth(event.currentTarget)
+          : clamp(chosen, min, max)
+      const width = from + (grows ? KEYBOARD_STEP : -KEYBOARD_STEP)
       if (width <= min - KEYBOARD_STEP) {
         changeExpanded(false)
       } else {
         context.saveWidth(side, clamp(width, min, max))
       }
+    },
+    onLostPointerCapture: () => {
+      finishDrag()
     },
     onPointerCancel: () => {
       finishDrag()
@@ -104,12 +133,17 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
         previousWidth: context.widths[side],
         startWidth: getPanelWidth(event.currentTarget),
         startX: event.clientX,
+        storageKey: context.widthStorageKey,
         width: null,
       }
     },
     onPointerMove: (event) => {
       const current = drag.current
       if (!current) {
+        return
+      }
+      if (current.storageKey !== context.widthStorageKey) {
+        finishDrag()
         return
       }
       const distance = (event.clientX - current.startX) * (growsRight ? 1 : -1)

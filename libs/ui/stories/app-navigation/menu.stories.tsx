@@ -35,13 +35,13 @@ function Menu({ collapsed, size }: MenuStoryProps) {
               <VerticalNavigation.Label>Overview</VerticalNavigation.Label>
             </VerticalNavigation.Link>
           </VerticalNavigation.Item>
-          <VerticalNavigation.Branch containsCurrent={["Pipeline", "Quotes", "Lost deals"].includes(current)} defaultOpen>
+          <VerticalNavigation.Branch containsCurrent={["Pipeline", "Quotes", "Lost deals", "By quarter"].includes(current)} defaultOpen>
             <VerticalNavigation.BranchTrigger tooltip="Deals">
               <VerticalNavigation.Icon icon="icon-[mdi--chart-timeline-variant]" />
               <VerticalNavigation.Label>Deals</VerticalNavigation.Label>
               <VerticalNavigation.BranchIndicator />
             </VerticalNavigation.BranchTrigger>
-            <VerticalNavigation.BranchContent>
+            <VerticalNavigation.BranchContent data-testid="deals-content">
               <VerticalNavigation.Group>
                 <VerticalNavigation.GroupLabel>Active</VerticalNavigation.GroupLabel>
                 <VerticalNavigation.List>
@@ -69,6 +69,21 @@ function Menu({ collapsed, size }: MenuStoryProps) {
                       Lost deals
                     </VerticalNavigation.Link>
                   </VerticalNavigation.Item>
+                  <VerticalNavigation.Branch containsCurrent={current === "By quarter"} id="deal-reports">
+                    <VerticalNavigation.BranchTrigger>
+                      <VerticalNavigation.Label>Reports</VerticalNavigation.Label>
+                      <VerticalNavigation.BranchIndicator />
+                    </VerticalNavigation.BranchTrigger>
+                    <VerticalNavigation.BranchContent>
+                      <VerticalNavigation.List>
+                        <VerticalNavigation.Item>
+                          <VerticalNavigation.Link current={current === "By quarter"} href="#by-quarter" onClick={go("By quarter")}>
+                            By quarter
+                          </VerticalNavigation.Link>
+                        </VerticalNavigation.Item>
+                      </VerticalNavigation.List>
+                    </VerticalNavigation.BranchContent>
+                  </VerticalNavigation.Branch>
                 </VerticalNavigation.List>
               </VerticalNavigation.Group>
             </VerticalNavigation.BranchContent>

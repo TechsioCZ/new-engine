@@ -16,12 +16,13 @@ const CHANGELOG = `
 ### Sidebar v2.1.0
 - \`Sidebar.Rail\` gets \`resizable\`: drag the edge or use the arrow keys to resize the panel between the new \`--width-sidebar-min\` (240px) and \`--width-sidebar-max\` (320px) tokens; dragging further in collapses it. A click still toggles.
 - \`widthStorageKey\` on \`Sidebar\` saves the chosen widths in \`localStorage\`. Include the user id in the key to keep them per user.
-- New spacings from Figma: the panel is 272px wide (was 256px) and the rail 76px (was 56px), with tighter padding. The footer and the collapsed header have their own \`--padding-sidebar-footer*\` and \`--padding-sidebar-header-compact-*\` tokens.
+- New spacings from Figma: the panel is 272px wide (was 256px) and 76px when collapsed to icons (was 56px), with tighter padding. The \`Sidebar.Rail\` handle stays 12px. The footer and the collapsed header have their own \`--padding-sidebar-footer*\` and \`--padding-sidebar-header-compact-*\` tokens.
+- \`Sidebar.Item\` fills the icon rail, so row icons line up with the header and footer. Set \`block\` on the link inside, as in the wide panel.
 
 ### Select v1.6.0
 - Items take an optional \`icon\` and \`description\`. \`Select.Item\` without children and \`SelectTemplate\` render them; \`Select.ItemIcon\`, \`Select.ItemDescription\` and \`Select.ValueIcon\` place them by hand. If your items already carried extra \`icon\` or \`description\` fields, \`SelectTemplate\` now shows them.
 - \`Select.Trigger\` gets \`appearance\`: \`outline\` (default, unchanged), \`ghost\` and \`card\`, plus \`collapsed\` for an icon-only card and \`tooltip\` to name it there. \`Select.ValueText\` gets a \`caption\`.
-- \`Select.Content\` gets \`columns={2}\` for groups side by side and a \`footer\` for links below the list. The footer is outside the listbox and reachable with Tab. \`appearance="subtle"\` marks the selected option with a light tint instead of the solid fill and keeps its icon colour.
+- \`Select.Content\` gets \`columns={2}\` for groups side by side and a \`footer\` for links below the list. The footer is outside the listbox and reachable with Tab. \`appearance="subtle"\` marks the selected option with a light tint instead of the solid fill and keeps its icon colour; without the prop it follows \`UIProvider\`.
 
 ### VerticalNavigation v2.1.0
 - \`collapsed\` turns the navigation into an icon rail: labels stay for assistive technology, \`tooltip\` on links and branch triggers shows, and branches open in a popover.
@@ -30,7 +31,7 @@ const CHANGELOG = `
 
 ### Breadcrumb v2.1.0
 - \`Breadcrumb.Select\` is a level switched in place, such as the tenant or company.
-- \`Breadcrumb.Overflow\` opens collapsed levels from a "…" button. \`BreadcrumbTemplate\` uses it for \`maxItems\`, so hidden levels are now reachable.
+- \`Breadcrumb.Overflow\` opens collapsed levels from a "…" button. \`BreadcrumbTemplate\` uses it for \`maxItems\` of 2 or more, so those hidden levels are now reachable. \`maxItems={1}\` still shows only the current page.
 - \`truncate\` keeps the trail on one line.
 
 ### Tabs v2.0.2

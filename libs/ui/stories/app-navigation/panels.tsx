@@ -46,7 +46,10 @@ const changedFiles: ChangedFile[] = [
     added: 2,
     removed: 1,
     lines: [
-      { kind: "added", text: 'import { vatRates } from "./vat-rates"' },
+      {
+        kind: "added",
+        text: 'import { vatRates } from "@northstar/vat-rates"',
+      },
       {
         kind: "context",
         text: "export const vatFor = (line: InvoiceLine) => {",
@@ -79,9 +82,9 @@ const changedFiles: ChangedFile[] = [
 ]
 
 const statusTone = {
-  A: "text-tag-green",
-  M: "text-tag-orange",
-  D: "text-tag-red",
+  A: "bg-tag-green/20",
+  M: "bg-tag-orange/20",
+  D: "bg-tag-red/20",
 } as const
 const statusName = { A: "Added", M: "Modified", D: "Deleted" } as const
 const lineTone = {
@@ -122,7 +125,7 @@ export function ReviewPanel({ current, onNavigate }: PanelProps) {
                     onClick={navigate(file.name, onNavigate)}
                   >
                     <abbr
-                      className={`me-100 no-underline ${statusTone[file.status]}`}
+                      className={`me-100 rounded-sm px-50 no-underline ${statusTone[file.status]}`}
                       title={statusName[file.status]}
                     >
                       {file.status}
@@ -131,8 +134,8 @@ export function ReviewPanel({ current, onNavigate }: PanelProps) {
                       {file.name}
                     </VerticalNavigation.Label>
                     <VerticalNavigation.Trailing className="gap-50 text-xs">
-                      <span className="text-tag-green">+{file.added}</span>
-                      <span className="text-tag-red">−{file.removed}</span>
+                      <span>+{file.added}</span>
+                      <span>−{file.removed}</span>
                     </VerticalNavigation.Trailing>
                   </VerticalNavigation.Link>
                 </VerticalNavigation.Item>
@@ -317,19 +320,20 @@ const folders: TreeNode[] = [
 ]
 
 /** Folders and files. */
-export function DocumentsPanel({ onNavigate }: PanelProps) {
+export function DocumentsPanel({ current, onNavigate }: PanelProps) {
   const files = folders.flatMap((folder) => folder.children ?? [])
+  const selected = files.find((item) => item.name === current)
   return (
     <TreeView
       data={folders}
       defaultExpandedValue={["contracts"]}
-      defaultSelectedValue={["lease"]}
       onSelectionChange={({ selectedValue }) => {
         const file = files.find((item) => item.id === selectedValue[0])
         if (file) {
           onNavigate(file.name)
         }
       }}
+      selectedValue={selected ? [selected.id] : []}
       selectionBehavior="leaf-only"
       selectionMode="single"
       size="sm"

@@ -11,12 +11,18 @@
 
   /* Option icon, description and the non-field triggers. Code-owned until the
    * Figma select collection carries them. */
+  --color-select-foreground: var(--color-fg-primary);
   --color-select-secondary: var(--color-fg-secondary);
+  --color-select-interactive: var(--color-fill-hover);
+  --color-select-surface: var(--color-fill-surface);
+  --color-select-overlay: var(--color-fill-overlay);
+  --color-select-outline: var(--color-border-primary);
+  --color-select-accent-light: var(--color-bg-light-primary-base);
   --color-select-item-description-fg: var(--color-select-secondary);
   --color-select-caption-fg: var(--color-select-secondary);
-  --color-select-trigger-bg-ghost-hover: var(--color-fill-hover);
-  --color-select-trigger-bg-card: var(--color-fill-surface);
-  --color-select-trigger-border-card: var(--color-border-primary);
+  --color-select-trigger-bg-ghost-hover: var(--color-select-interactive);
+  --color-select-trigger-bg-card: var(--color-select-surface);
+  --color-select-trigger-border-card: var(--color-select-outline);
   --text-select-item-description-sm: var(--text-xs);
   --text-select-caption-sm: var(--text-xs);
   --text-select-icon-chip: var(--text-icon-control-md);
@@ -25,8 +31,8 @@
   --size-select-icon-chip-card-collapsed: var(--dimension-40);
   --leading-select-caption: 1.375;
   --font-weight-select-value-card: var(--font-weight-semibold);
-  --color-select-item-bg-subtle-selected: var(--color-bg-light-primary-base);
-  --color-select-item-fg-subtle-selected: var(--color-fg-primary);
+  --color-select-item-bg-subtle-selected: var(--color-select-accent-light);
+  --color-select-item-fg-subtle-selected: var(--color-select-foreground);
   --font-weight-select-item-subtle-selected: var(--font-weight-semibold);
   --radius-select-icon-chip: var(--radius-sm);
   --spacing-select-trigger-ghost: var(--spacing-100);
@@ -38,8 +44,8 @@
   --padding-select-columns: var(--dimension-8);
   --spacing-select-footer: var(--dimension-12);
   --padding-select-footer: var(--dimension-12);
-  --color-select-footer-bg: var(--color-fill-overlay);
-  --color-select-footer-border: var(--color-border-primary);
+  --color-select-footer-bg: var(--color-select-overlay);
+  --color-select-footer-border: var(--color-select-outline);
 }
 
 /* The chip tints itself from the glyph colour, so one text class recolours both. */
@@ -167,9 +173,9 @@
 }
 
 /* With a footer the list sits inside the popup surface. The foundation focus
- * halo is unlayered and would paint a ring there; the highlighted option is
- * the focus indicator, so reset it at the same level. */
+ * halo is unlayered and would paint a ring there; a highlighted option
+ * shows focus instead, so reset it at the same level only while there is one. */
 [data-scope="select"][data-part="surface"]
-  > [data-part="content"]:focus-visible {
+  > [data-part="content"]:focus-visible:has([data-highlighted]) {
   box-shadow: none;
 }

@@ -93,9 +93,10 @@ export function VerticalNavigation({
     { size: sizeProp },
     verticalNavigationStyles
   )
+  const [openBranches] = useState(() => new Map<string, boolean>())
   return (
     <VerticalNavigationContext.Provider
-      value={{ size, maxIndentDepth, dir, collapsed }}
+      value={{ size, maxIndentDepth, dir, collapsed, openBranches }}
     >
       <VerticalNavigationDepthContext.Provider value={0}>
         <VerticalNavigationBranchContext.Provider value={null}>
@@ -276,7 +277,11 @@ export type VerticalNavigationBranchProps = Omit<
   Pick<
     CollapsibleProps,
     "open" | "defaultOpen" | "onOpenChange" | "disabled" | "getRootNode"
-  > & { containsCurrent?: boolean }
+  > & {
+    containsCurrent?: boolean
+    /** Give a nested uncontrolled branch an `id` to keep its open state across the icon rail and its popover. */
+    id?: string
+  }
 
 VerticalNavigation.Branch = function VerticalNavigationBranch({
   id,
@@ -290,7 +295,10 @@ VerticalNavigation.Branch = function VerticalNavigationBranch({
   className,
   ...props
 }: VerticalNavigationBranchProps) {
-  const { dir, collapsed } = useVerticalNavigationContext()
+  const { dir, collapsed, openBranches } = useVerticalNavigationContext()
+  const [initialOpen] = useState(
+    () => (id === undefined ? undefined : openBranches.get(id)) ?? defaultOpen
+  )
   const [flyoutOpen, setFlyoutOpen] = useState(false)
   // Leaving the rail closes its popover, so it cannot reappear on the next collapse.
   if (flyoutOpen && !collapsed) {
@@ -301,8 +309,13 @@ VerticalNavigation.Branch = function VerticalNavigationBranch({
     id: id ?? generatedId,
     dir,
     open,
-    defaultOpen,
-    onOpenChange,
+    defaultOpen: initialOpen,
+    onOpenChange: (details) => {
+      if (id !== undefined) {
+        openBranches.set(id, details.open)
+      }
+      onOpenChange?.(details)
+    },
     disabled,
     getRootNode,
   })
@@ -330,6 +343,7 @@ VerticalNavigation.Branch = function VerticalNavigationBranch({
     >
       <Popover
         dir={dir}
+        getRootNode={getRootNode}
         onOpenChange={(details) => setFlyoutOpen(details.open)}
         open={Boolean(collapsed) && flyoutOpen}
         placement={dir === "rtl" ? "left-start" : "right-start"}
@@ -442,14 +456,22 @@ VerticalNavigation.BranchContent = function VerticalNavigationBranchContent({
   const depth = useContext(VerticalNavigationDepthContext)
 
   if (flyout) {
+    const { children, onClick, ...contentProps } = props
     return (
       <Popover.Context>
         {(popover) => (
           <Popover.Positioner>
             <Popover.Content
-              aria-labelledby={popover.getTriggerProps().id}
+              {...contentProps}
+              aria-labelledby={
+                props["aria-labelledby"] ??
+                (props["aria-label"] === undefined
+                  ? popover.getTriggerProps().id
+                  : undefined)
+              }
               className={verticalNavigationStyles().flyout({ className })}
               onClick={(event) => {
+                onClick?.(event)
                 // A chosen link or button dismisses the popover; nested disclosures keep it open.
                 if ((event.target as Element).closest('[data-part="link"]')) {
                   flyout.close()
@@ -459,7 +481,7 @@ VerticalNavigation.BranchContent = function VerticalNavigationBranchContent({
               <VerticalNavigationContext.Provider
                 value={{ ...navigation, collapsed: undefined }}
               >
-                {props.children}
+                {children}
               </VerticalNavigationContext.Provider>
             </Popover.Content>
           </Popover.Positioner>

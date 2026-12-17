@@ -62,7 +62,7 @@ where actions and feedback live). This section applies them to `Breadcrumb`.
 **Behaviour (from the UX spec)**
 
 - The trail follows the hierarchy, not the click history: the same record shows the same ancestors however the user reached it.
-- Collapsed levels must stay reachable. `maxItems` and `Breadcrumb.Overflow` put them behind a "…" button. `Breadcrumb.Ellipsis` is only a decorative glyph (`aria-hidden`); don't use it to hide levels.
+- Collapsed levels must stay reachable. `maxItems` (2 or more) and `Breadcrumb.Overflow` put them behind a "…" button; `maxItems={1}` shows only the current page, without one. `Breadcrumb.Ellipsis` is only a decorative glyph (`aria-hidden`); don't use it to hide levels.
 - Pass a localised `aria-label` on the root (the default is `breadcrumb`).
 
 **Figma → code**
@@ -149,7 +149,11 @@ of Select. Restyle it through the `--*-breadcrumb-select-*` tokens.
 
 Move the middle levels, `Breadcrumb.Select` included, into
 `Breadcrumb.Overflow`. `truncate` keeps the trail on one line in an app header;
-without it long labels wrap.
+without it long labels wrap. The value of a `Breadcrumb.Select` always shortens.
+
+Keep the `value` and `onValueChange` state of a `Breadcrumb.Select` above
+`Breadcrumb.Overflow`. Its content unmounts when it closes, so a
+`defaultValue` would come back on the next open.
 
 ### Use separators and ellipsis components
 
@@ -225,4 +229,4 @@ BreadcrumbTemplate sets ancestor links to size="current" so the inherited breadc
 Breadcrumb.Link defaults to size="current", inheriting the trail's sm/md/lg
 typography. Explicit Link size overrides (including template linkProps.size)
 remain supported. Roots/lists are width-bounded and labels wrap anywhere when
-needed for long product codes; labels are shortened only with `truncate`.
+needed for long product codes; link and current-page labels are shortened only with `truncate`. `Breadcrumb.Select` values always shorten.

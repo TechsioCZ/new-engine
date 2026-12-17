@@ -12,6 +12,7 @@
   --font-weight-breadcrumb-select: var(--font-weight-medium);
   --padding-breadcrumb-select: var(--spacing-50);
   --color-breadcrumb-select-icon: var(--color-fg-accent-primary);
+  --color-breadcrumb-select-icon-fg: var(--color-breadcrumb-select-icon);
   --size-breadcrumb-select-icon: var(--dimension-24);
   --text-breadcrumb-select-icon: var(--text-sm);
 }
@@ -20,7 +21,7 @@
   --size-select-icon-chip: var(--size-breadcrumb-select-icon);
   --text-select-icon-chip: var(--text-breadcrumb-select-icon);
 
-  color: var(--color-breadcrumb-select-icon);
+  color: var(--color-breadcrumb-select-icon-fg);
 }
 
 /* Keep focus dimensions locally overridable without arbitrary TSX utilities. */

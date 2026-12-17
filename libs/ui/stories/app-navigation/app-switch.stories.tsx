@@ -89,13 +89,20 @@ export const Collapsed: Story = {
 export const TriggerAppearances: Story = {
   render: () => (
     <div className="grid max-w-3xs gap-300">
-      {(["outline", "ghost", "card"] as const).map((appearance) => (
-        <Select defaultValue={["finance"]} items={apps} key={appearance}>
-          <Select.Label>{appearance}</Select.Label>
+      {(
+        [
+          { label: "Outline", appearance: "outline" },
+          { label: "Ghost", appearance: "ghost" },
+          { label: "Card", appearance: "card", caption: "Application" },
+          { label: "Collapsed card", appearance: "card", collapsed: true },
+        ] as const
+      ).map(({ label, appearance, ...options }) => (
+        <Select defaultValue={["finance"]} items={apps} key={label}>
+          <Select.Label>{label}</Select.Label>
           <Select.Control>
-            <Select.Trigger appearance={appearance}>
+            <Select.Trigger appearance={appearance} collapsed={"collapsed" in options}>
               <Select.ValueIcon />
-              <Select.ValueText caption={appearance === "card" ? "Application" : undefined} />
+              <Select.ValueText caption={"caption" in options ? options.caption : undefined} />
             </Select.Trigger>
           </Select.Control>
           <Select.Positioner>

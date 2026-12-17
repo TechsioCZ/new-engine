@@ -363,12 +363,8 @@ export function Tabs({
     if (!root) {
       return
     }
-    let disposed = false
-    const reconcile = () => {
-      if (disposed) {
-        return
-      }
-      const triggers = [
+    const readTriggers = () =>
+      [
         ...root.querySelectorAll<HTMLButtonElement>(
           '[data-scope="tabs"][data-part="trigger"]'
         ),
@@ -376,8 +372,20 @@ export function Tabs({
         (trigger) =>
           trigger.closest('[data-scope="tabs"][data-part="root"]') === root
       )
+    const readValues = (triggers: HTMLButtonElement[]) =>
+      triggers.map((trigger) => trigger.dataset.value ?? "")
+    // Remember the first order now: a tab removed before the deferred pass still needs its neighbor.
+    if (previousValues.current.length === 0) {
+      previousValues.current = readValues(readTriggers())
+    }
+    let disposed = false
+    const reconcile = () => {
+      if (disposed) {
+        return
+      }
+      const triggers = readTriggers()
       const enabled = triggers.filter((trigger) => !trigger.disabled)
-      const values = triggers.map((trigger) => trigger.dataset.value ?? "")
+      const values = readValues(triggers)
       const selected = enabled.find(
         (trigger) => trigger.dataset.value === api.value
       )

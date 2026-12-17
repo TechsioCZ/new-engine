@@ -495,6 +495,7 @@ function PaneSwitcher({
           <LinkButton
             aria-current={active ? "page" : undefined}
             aria-label={item.label}
+            block
             href={item.href}
             icon={item.icon}
             onClick={(event) => {

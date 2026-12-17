@@ -133,7 +133,7 @@ text colour, so one class such as `className="text-tag-purple"` recolours it.
 ### Build an app or workspace switch
 
 ```tsx
-<Select items={apps} value={[app]} onValueChange={({ value }) => open(value[0])}>
+<Select items={apps} value={[app.value]} onValueChange={({ value }) => open(value[0])}>
   <Select.Label className="sr-only">Application</Select.Label>
   <Select.Control>
     <Select.Trigger appearance="card" collapsed={railCollapsed} tooltip={app.label}>

@@ -12,8 +12,10 @@
   --color-audio-player-track-bg: --alpha(var(--color-audio-player-track) / 75%);
   --color-audio-player-track-progress-bg: var(--color-audio-player-track);
   --padding-audio-player-root: var(--spacing-200);
-  --gap-audio-player-control: var(--spacing-100);
-  --gap-audio-player-row: var(--dimension-4);
+  --spacing-audio-player-control: var(--spacing-100);
+  --gap-audio-player-control: var(--spacing-audio-player-control);
+  --spacing-audio-player-row: var(--dimension-4);
+  --gap-audio-player-row: var(--spacing-audio-player-row);
   --radius-audio-player: var(--radius-md);
   --radius-audio-player-cover: var(--radius-sm);
   --border-width-audio-player: var(--border-width-sm);

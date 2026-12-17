@@ -43,10 +43,21 @@ const contentOf = (app: App): MenuContent => {
   return app.value === "finance" ? "menu-with-control" : "menu"
 }
 
-/** Page opened with a content; a forced content starts on the page of the app it comes from. */
+/** A forced menu needs links even for an app that has none. */
+const menuAppOf = (app: App) => (app.pages ? app : findApp("crm"))
+
+/** The app whose pages a content shows; a forced panel borrows those of the app it comes from. */
+const sourceOf = (app: App, content: MenuContent) => {
+  if (content === "menu" || content === "menu-with-control") {
+    return menuAppOf(app)
+  }
+  return contentOf(app) === content
+    ? app
+    : (apps.find((item) => contentOf(item) === content) ?? app)
+}
+
 const firstPage = (app: App, content: MenuContent) => {
-  const source =
-    contentOf(app) === content ? app : (apps.find((item) => contentOf(item) === content) ?? app)
+  const source = sourceOf(app, content)
   return source.firstPage ?? source.pages?.[0]?.pages[0]?.label ?? source.label
 }
 
@@ -316,8 +327,7 @@ function AppShell({
   // An app without a menu leaves only the rail; the saved choice returns with the next app.
   const hasMenu = content !== "none"
   const isMenu = content === "menu" || content === "menu-with-control"
-  // A forced menu needs links even for an app that has none.
-  const menuApp = app.pages ? app : findApp("crm")
+  const menuApp = menuAppOf(app)
   const recentApps = recent
     .filter((value) => value !== app.value)
     .slice(0, recentLimit)
@@ -342,9 +352,17 @@ function AppShell({
       {designPreview && <DesignPreviewTokens />}
       <Header className="sticky top-0 z-20 h-700 w-full max-w-none border-border-primary border-b bg-fill-surface px-200">
         <div className="flex w-full min-w-0 items-center">
-          <Sidebar.Trigger aria-label="Toggle navigation" disabled={!hasMenu} />
           <Sidebar.Context>
-            {(api) => <LocationTrail app={app} compact={!api.isDesktop} page={page} />}
+            {(api) => (
+              <>
+                {/* On small screens the drawer also holds the app switch, so it must open without a menu. */}
+                <Sidebar.Trigger
+                  aria-label="Toggle navigation"
+                  disabled={!hasMenu && api.isDesktop}
+                />
+                <LocationTrail app={app} compact={!api.isDesktop} page={page} />
+              </>
+            )}
           </Sidebar.Context>
         </div>
       </Header>

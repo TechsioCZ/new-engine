@@ -40,7 +40,7 @@ user's click history.
 | --- | --- | --- |
 | `size=sm` / `md` / `lg` | `size="sm" \| "md" \| "lg"` | Density only; links inherit the trail's size. |
 | — | `appearance="plain" \| "underline"` | Link decoration. Not in Figma yet. |
-| ellipsis glyph | `Breadcrumb.Overflow`; `maxItems` on `BreadcrumbTemplate` | Collapses the middle. `maxItems` keeps the root and the trailing items, and the current page is always among them. |
+| ellipsis glyph | `Breadcrumb.Overflow`; `maxItems` on `BreadcrumbTemplate` | Collapses the middle. `maxItems` keeps the root and the trailing items, and the current page is always among them. Use at least 2: with 1 only the current page shows and the hidden levels have no button. |
 | separator glyph | `Breadcrumb.Separator` | Icon from the component; never a typed `/` or `>`. |
 
 ## Behaviour
@@ -66,7 +66,7 @@ hide both the start of the trail and the current page.
   titles: `Orders`, `Order 2024-0153` — cs: `Objednávky`, `Smlouvy`.
 - Keep the page title as well; the last breadcrumb doesn't replace it.
 - Long product codes wrap. In a one-line app header `truncate` shortens labels
-  instead.
+  instead. The value of a `Breadcrumb.Select` always shortens.
 
 ## Accessibility
 
