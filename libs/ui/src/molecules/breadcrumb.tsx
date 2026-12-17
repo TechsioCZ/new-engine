@@ -2,7 +2,7 @@
  * Breadcrumb — @techsio/ui-kit molecule.
  *
  * @component Breadcrumb
- * @componentVersion v2.1.0
+ * @componentVersion v2.2.0
  * @skill breadcrumb-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -22,6 +22,8 @@ import { Icon as IconComponent } from "../atoms/icon"
 import type { IconProps, IconType } from "../atoms/icon"
 import { Link } from "../atoms/link"
 import type { LinkProps } from "../atoms/link"
+import { BreadcrumbSwitcher } from "../internal/molecules/breadcrumb-switcher"
+import type { BreadcrumbSwitcherProps as SwitcherProps } from "../internal/molecules/breadcrumb-switcher"
 import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
@@ -518,6 +520,24 @@ Breadcrumb.Select = function BreadcrumbSelect({
       </Select.Positioner>
     </Select>
   )
+}
+
+export type {
+  BreadcrumbSwitcherChildLevel,
+  BreadcrumbSwitcherLevel,
+  BreadcrumbSwitcherOption,
+} from "../internal/molecules/breadcrumb-switcher"
+export type BreadcrumbSwitcherProps = Omit<SwitcherProps, "size">
+
+/**
+ * Two dependent levels behind one button, e.g. the tenant and its company.
+ * Render it inside `Breadcrumb.Item`.
+ */
+Breadcrumb.Switcher = function BreadcrumbSwitcherPart(
+  props: BreadcrumbSwitcherProps
+) {
+  const { size } = useBreadcrumbContext()
+  return <BreadcrumbSwitcher {...props} size={size} />
 }
 
 export type BreadcrumbOverflowProps = ComponentPropsWithoutRef<"li"> & {

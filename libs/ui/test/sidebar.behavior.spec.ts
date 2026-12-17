@@ -903,12 +903,12 @@ test.describe("Sidebar app switch", () => {
     ).toBeVisible()
   })
 
-  test("switches a breadcrumb level in place", async ({ page }) => {
+  test("switches the company from the trail", async ({ page }) => {
     await openAppStory(page, "playground")
-    const company = page.getByRole("combobox", { name: /Company/ })
-    await company.click()
-    await page.getByRole("option", { name: /Northstar Logistics/ }).click()
-    await expect(company).toContainText("Northstar Logistics")
+    const trigger = page.getByRole("button", { name: /Tenant and company/ })
+    await trigger.click()
+    await page.getByRole("option", { name: "Northstar Logistics" }).click()
+    await expect(trigger).toContainText("Northstar Logistics")
   })
 
   test("shortens breadcrumb labels with an ellipsis", async ({ page }) => {
@@ -937,16 +937,16 @@ test.describe("Sidebar app switch", () => {
     await page.setViewportSize(desktopViewport)
     for (const size of ["sm", "md", "lg"]) {
       await page.goto(
-        `/iframe.html?id=app-navigation-breadcrumb--playground&viewMode=story&embed=true&args=size:${size}`
+        `/iframe.html?id=app-navigation-breadcrumb--independent-levels&viewMode=story&embed=true&args=size:${size}`
       )
-      const company = page.getByRole("combobox", { name: /Company/ })
-      await company.click()
-      const fontSize = await company.evaluate(
+      const organization = page.getByRole("combobox", { name: /Organization/ })
+      await organization.click()
+      const fontSize = await organization.evaluate(
         (element) => getComputedStyle(element).fontSize
       )
       await expect(
         page
-          .getByRole("option", { name: /Northstar Logistics/ })
+          .getByRole("option", { name: /Harbor Holding/ })
           .locator('[data-part="item-text"]')
       ).toHaveCSS("font-size", fontSize)
     }
@@ -955,9 +955,13 @@ test.describe("Sidebar app switch", () => {
   test("keeps collapsed breadcrumb levels reachable on small screens", async ({
     page,
   }) => {
-    await openAppStory(page, "playground", phoneViewport)
+    await page.setViewportSize(phoneViewport)
+    await page.goto(
+      "/iframe.html?id=app-navigation-breadcrumb--collapsed-levels&viewMode=story"
+    )
     const overflow = page.getByRole("button", { name: "Show hidden levels" })
     const company = page.getByRole("combobox", { name: /Company/ })
+    await expect(overflow).toBeVisible()
     await expect(company).toBeHidden()
 
     await overflow.click()
@@ -968,6 +972,16 @@ test.describe("Sidebar app switch", () => {
 
     await page.getByRole("link", { name: "Sales and CRM" }).click()
     await expect(company).toBeHidden()
+  })
+
+  test("keeps the company switch visible on small screens", async ({
+    page,
+  }) => {
+    await openAppStory(page, "playground", phoneViewport)
+    const trigger = page.getByRole("button", { name: /Tenant and company/ })
+    await trigger.click()
+    await page.getByRole("option", { name: "Northstar Logistics" }).click()
+    await expect(trigger).toHaveAccessibleName(/Northstar Logistics/)
   })
 
   test("closes the drawer after choosing a page on small screens", async ({
@@ -998,5 +1012,236 @@ test.describe("Sidebar app switch", () => {
       (rowBox?.x ?? 0) + (rowBox?.width ?? 0),
       0
     )
+  })
+})
+
+const openSwitcher = async (page: Page, args = "") => {
+  await page.goto(
+    `/iframe.html?id=app-navigation-breadcrumb--playground&viewMode=story&args=${args}`
+  )
+  const trigger = page.getByRole("button", { name: /Tenant and company/ })
+  await expect(trigger).toBeVisible()
+  return {
+    option: (name: string) => page.getByRole("option", { name }),
+    panel: page.getByRole("dialog", { name: "Tenant and company" }),
+    search: page.getByRole("combobox", { name: /Companies in/ }),
+    tenant: (name: string) => page.getByRole("button", { exact: true, name }),
+    trigger,
+  }
+}
+
+test.describe("Breadcrumb switcher", () => {
+  test("names both levels and opens on the search with the current choices", async ({
+    page,
+  }) => {
+    const { option, panel, search, tenant, trigger } = await openSwitcher(page)
+    await expect(trigger).toHaveAccessibleName(
+      /Tenant and company:.*Northstar Group.*Northstar Commerce s\.r\.o\./
+    )
+    await trigger.click()
+    await expect(panel).toBeVisible()
+    await expect(search).toBeFocused()
+    await expect(tenant("Northstar Group")).toHaveAttribute(
+      "aria-current",
+      "true"
+    )
+    await expect(option("Northstar Commerce")).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    await expect(page.getByRole("option", { selected: true })).toHaveCount(1)
+  })
+
+  test("picks a company with the mouse and returns focus", async ({ page }) => {
+    const { option, panel, trigger } = await openSwitcher(page)
+    await trigger.click()
+    await option("Northstar Logistics").click()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toContainText("Northstar Logistics s.r.o.")
+    await expect(trigger).toBeFocused()
+  })
+
+  test("searches and picks with the keyboard", async ({ page }) => {
+    const { option, panel, search, trigger } = await openSwitcher(page)
+    await trigger.press("Enter")
+    await expect(search).toBeFocused()
+    // Arrow keys continue from the current company.
+    await page.keyboard.press("ArrowDown")
+    await expect(option("Northstar Distribution")).toHaveAttribute(
+      "data-highlighted"
+    )
+
+    await search.fill("gmbh")
+    await expect(page.getByRole("option")).toHaveCount(2)
+    await search.fill("27604977")
+    await expect(page.getByRole("option")).toHaveCount(1)
+    await search.fill("xyz")
+    await expect(page.getByText("No company matches “xyz”.")).toBeVisible()
+    await search.fill("austria")
+    await page.keyboard.press("Enter")
+    await expect(panel).toBeHidden()
+    await expect(trigger).toContainText("Northstar Austria GmbH")
+    await expect(trigger).toBeFocused()
+
+    await trigger.press("Enter")
+    await expect(search).toHaveValue("")
+  })
+
+  test("switches the tenant and starts without a company", async ({ page }) => {
+    const { option, panel, search, tenant, trigger } = await openSwitcher(page)
+    await trigger.click()
+    await expect(search).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(tenant("Northstar Group")).toBeFocused()
+    await page.keyboard.press("ArrowUp")
+    await expect(tenant("Sandbox (training)")).toBeFocused()
+    await page.keyboard.press("Home")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Enter")
+    await expect(panel).toBeHidden()
+    await expect(trigger).toContainText("Northstar Labs")
+    await expect(trigger).toContainText("No company selected")
+
+    await trigger.click()
+    await expect(option("No company selected")).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    await expect(page.getByText("Companies in Northstar Labs")).toBeVisible()
+  })
+
+  test("works without a company", async ({ page }) => {
+    const { option, panel, trigger } = await openSwitcher(page)
+    await trigger.click()
+    await option("No company selected").click()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toContainText("No company selected")
+  })
+
+  test("closes on Escape, outside click and the current choice", async ({
+    page,
+  }) => {
+    const { option, panel, search, trigger } = await openSwitcher(page)
+    await trigger.click()
+    await search.fill("gmbh")
+    await page.keyboard.press("Escape")
+    await expect(panel).toBeHidden()
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await expect(panel).toBeVisible()
+    await page.mouse.click(900, 600)
+    await expect(panel).toBeHidden()
+
+    await trigger.click()
+    await option("Northstar Commerce").click()
+    await expect(panel).toBeHidden()
+    await expect(trigger).toContainText("Northstar Commerce s.r.o.")
+  })
+
+  test("locks every option while a switch is running", async ({ page }) => {
+    const { option, panel, tenant, trigger } = await openSwitcher(
+      page,
+      "state:pending"
+    )
+    await expect(
+      page
+        .locator("[aria-live=polite]")
+        .filter({ hasText: "Switching company…" })
+    ).toHaveCount(1)
+    await trigger.click()
+    await expect(tenant("Northstar Labs")).toBeDisabled()
+    await expect(option("Northstar Logistics")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
+    await option("Northstar Logistics").click({ force: true })
+    await expect(panel).toBeVisible()
+    await expect(trigger).toContainText("Northstar Commerce s.r.o.")
+  })
+
+  test("reports a failed switch and lets the user retry", async ({ page }) => {
+    const { option, panel, trigger } = await openSwitcher(page, "state:error")
+    const message = "The company could not be switched. Try again."
+    await expect(
+      page.locator("[aria-live=polite]").filter({ hasText: message })
+    ).toHaveCount(1)
+    await trigger.click()
+    await expect(panel.getByText(message)).toBeVisible()
+    await option("Northstar Logistics").click()
+    await expect(trigger).toContainText("Northstar Logistics")
+  })
+
+  test("keeps tenants usable when companies are unavailable", async ({
+    page,
+  }) => {
+    const { panel, search, tenant, trigger } = await openSwitcher(
+      page,
+      "state:unavailable"
+    )
+    await trigger.click()
+    await expect(
+      panel.getByText("Companies could not be loaded.")
+    ).toBeVisible()
+    await expect(search).toHaveCount(0)
+    await expect(page.getByRole("option")).toHaveCount(0)
+    await expect(tenant("Northstar Group")).toBeFocused()
+    await tenant("Northstar Labs").click()
+    await expect(trigger).toContainText("Northstar Labs")
+  })
+
+  test("collapses to the chip with a tooltip", async ({ page }) => {
+    const { panel, trigger } = await openSwitcher(page, "collapsed:!true")
+    const box = await trigger.boundingBox()
+    expect(box?.width).toBe(box?.height)
+    await expect(trigger).toHaveAccessibleName(/Northstar Commerce s\.r\.o\./)
+    await trigger.hover()
+    await expect(page.getByRole("tooltip")).toContainText(
+      "Northstar Group / Northstar Commerce s.r.o."
+    )
+    await trigger.click()
+    await expect(panel).toBeVisible()
+  })
+
+  test("shows a failed switch on the collapsed chip", async ({ page }) => {
+    const { trigger } = await openSwitcher(page, "collapsed:!true;state:error")
+    const box = await trigger.boundingBox()
+    expect(box?.width).toBeGreaterThan(box?.height ?? 0)
+  })
+
+  test("fits narrow and short screens", async ({ page }) => {
+    for (const [width, height] of [
+      [320, 568],
+      [390, 800],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ height, width })
+      const { option, panel, trigger } = await openSwitcher(page)
+      await trigger.click()
+      const box = await panel.boundingBox()
+      expect(box?.x).toBeGreaterThanOrEqual(0)
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height)
+      await option("Northstar Ventures").click()
+      await expect(trigger).toContainText("Northstar Ventures")
+    }
+  })
+
+  test.describe("touch", () => {
+    test.use({ hasTouch: true, isMobile: true })
+
+    test("does not open the keyboard over the panel", async ({ page }) => {
+      const { tenant, trigger } = await openSwitcher(page)
+      await trigger.tap()
+      await expect(tenant("Northstar Group")).toBeFocused()
+    })
+
+    test("rests on the panel while no tenant can be picked", async ({
+      page,
+    }) => {
+      const { panel, trigger } = await openSwitcher(page, "state:pending")
+      await trigger.tap()
+      await expect(panel).toBeFocused()
+    })
   })
 })

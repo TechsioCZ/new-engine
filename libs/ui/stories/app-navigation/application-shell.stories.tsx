@@ -6,11 +6,11 @@ import { Badge } from "../../src/atoms/badge"
 import { Icon } from "../../src/atoms/icon"
 import { Tooltip } from "../../src/atoms/tooltip"
 import { Breadcrumb } from "../../src/molecules/breadcrumb"
-import type { SelectItem } from "../../src/molecules/select"
 import { VerticalNavigation } from "../../src/molecules/vertical-navigation"
 import { Header } from "../../src/organisms/header"
 import { Sidebar } from "../../src/organisms/sidebar"
 import { type App, AppSwitch, apps, findApp, type Page, RecentApps } from "./app-switch"
+import { CompanySwitcher } from "./company-switcher"
 import { DesignPreviewTokens } from "./design-preview"
 import {
   DocumentsPanel,
@@ -66,16 +66,6 @@ const belowTopBar = {
   "--spacing-sidebar-offset": "var(--spacing-700)",
   "--height-sidebar-viewport": "calc(100dvh - var(--spacing-700))",
 } as CSSProperties
-
-const tenants: SelectItem[] = [
-  { label: "Northstar Group", value: "northstar", icon: "icon-[mdi--domain]" },
-  { label: "Harbor Holding", value: "harbor", icon: "icon-[mdi--domain]" },
-]
-
-const companies: SelectItem[] = [
-  { label: "Northstar Commerce", value: "commerce", description: "Prague" },
-  { label: "Northstar Logistics", value: "logistics", description: "Brno" },
-]
 
 function preventNavigation(event: MouseEvent<HTMLElement>) {
   event.preventDefault()
@@ -227,19 +217,13 @@ function FootLinks({ collapsed }: { collapsed: boolean }) {
 }
 
 function LocationTrail({ app, compact, page }: { app: App; compact: boolean; page: string }) {
-  const levels = [
-    <Breadcrumb.Item key="organization">
-      <Breadcrumb.Select defaultValue={["northstar"]} items={tenants} label="Organization" />
-    </Breadcrumb.Item>,
-    <Breadcrumb.Item key="company">
-      <Breadcrumb.Select defaultValue={["commerce"]} items={companies} label="Company" />
-    </Breadcrumb.Item>,
-    <Breadcrumb.Item key="app">
+  const appLink = (
+    <Breadcrumb.Item>
       <Breadcrumb.Link href={toHref(app.label)} onClick={preventNavigation}>
         {app.label}
       </Breadcrumb.Link>
-    </Breadcrumb.Item>,
-  ]
+    </Breadcrumb.Item>
+  )
 
   return (
     <Breadcrumb aria-label="Location" className="-ms-(--dimension-2) min-w-0 flex-1" size="md" truncate>
@@ -252,19 +236,13 @@ function LocationTrail({ app, compact, page }: { app: App; compact: boolean; pag
           </Breadcrumb.Link>
         </Breadcrumb.Item>
         <Breadcrumb.Separator>/</Breadcrumb.Separator>
-        {compact ? (
-          <>
-            <Breadcrumb.Overflow>{levels}</Breadcrumb.Overflow>
-            <Breadcrumb.Separator>/</Breadcrumb.Separator>
-          </>
-        ) : (
-          levels.map((level) => (
-            <Fragment key={level.key}>
-              {level}
-              <Breadcrumb.Separator>/</Breadcrumb.Separator>
-            </Fragment>
-          ))
-        )}
+        {/* Switching stays one tap away on small screens; only the app level folds. */}
+        <Breadcrumb.Item>
+          <CompanySwitcher collapsed={compact} />
+        </Breadcrumb.Item>
+        <Breadcrumb.Separator>/</Breadcrumb.Separator>
+        {compact ? <Breadcrumb.Overflow>{appLink}</Breadcrumb.Overflow> : appLink}
+        <Breadcrumb.Separator>/</Breadcrumb.Separator>
         <Breadcrumb.Item>
           <Breadcrumb.CurrentLink>{page}</Breadcrumb.CurrentLink>
         </Breadcrumb.Item>

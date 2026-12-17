@@ -13,6 +13,13 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Breadcrumb v2.2.0
+- \`Breadcrumb.Switcher\` puts two dependent levels, such as the tenant and its company, behind one button. The panel lists the parents on the left and the children with a search on the right. It supports an option for working without a child, \`pending\`, \`error\` and \`unavailable\` states, and \`collapsed\` for the initials only.
+- New messages \`breadcrumb.search\` and \`breadcrumb.noMatch\`.
+
+### Command v2.1.0
+- Optional \`value\` marks the current choice: it is announced as selected and highlighted first.
+
 ### Sidebar v2.1.0
 - \`Sidebar.Rail\` gets \`resizable\`: drag the edge or use the arrow keys to resize the panel between the new \`--width-sidebar-min\` (240px) and \`--width-sidebar-max\` (320px) tokens; dragging further in collapses it. A click still toggles.
 - \`widthStorageKey\` on \`Sidebar\` saves the chosen widths in \`localStorage\`. Include the user id in the key to keep them per user.

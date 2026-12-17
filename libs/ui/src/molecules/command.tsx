@@ -2,7 +2,7 @@
  * Command — @techsio/ui-kit molecule.
  *
  * @component Command
- * @componentVersion v2.0.0
+ * @componentVersion v2.1.0
  * @skill command-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
@@ -47,6 +47,8 @@ export type CommandProps = Pick<
   className?: string
   ref?: ComponentProps<"div">["ref"]
   locale?: string
+  /** The current choice. It is announced as selected and highlighted first; `null` means none. */
+  value?: string | null
   onEscape?: () => void
 }
 
@@ -64,6 +66,8 @@ const commandVariants = tv({
   },
 })
 
+const selectedValues = (value: string | null) => (value === null ? [] : [value])
+
 export function Command({
   items,
   children,
@@ -77,6 +81,7 @@ export function Command({
   inputValue,
   defaultInputValue = "",
   onInputValueChange,
+  value,
   onEscape,
 }: CommandProps) {
   const generatedId = useId()
@@ -101,6 +106,8 @@ export function Command({
     disabled,
     loopFocus,
     onSelect,
+    value: value === undefined ? undefined : selectedValues(value),
+    defaultHighlightedValue: value,
     inputValue: query,
     onInputValueChange(details) {
       if (inputValue === undefined) {

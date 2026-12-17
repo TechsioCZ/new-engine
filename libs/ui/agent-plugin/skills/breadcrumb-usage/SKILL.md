@@ -5,14 +5,14 @@ description: >
   page hierarchy navigation with Link/NextLink adapters, current page state,
   separators, ellipsis, icons, size, and underline variant.
 metadata:
-  component_version: "2.1.0"
+  component_version: "2.2.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
   requires: "component-usage-ux framework-consumer-integration app-token-overrides ux-guidelines"
   resources: "references/ux.md ../../references/component-contracts.md ../../references/consumer_app_usage_rules.md"
   sources: ""
-  contributor_sources: "libs/ui/src/molecules/breadcrumb.tsx libs/ui/src/tokens/components/molecules/_breadcrumb.css libs/ui/stories/molecules/breadcrumb.stories.tsx libs/ui/src/molecules/breadcrumb.figma.ts"
+  contributor_sources: "libs/ui/src/molecules/breadcrumb.tsx libs/ui/src/internal/molecules/breadcrumb-switcher.tsx libs/ui/src/tokens/components/molecules/_breadcrumb.css libs/ui/stories/molecules/breadcrumb.stories.tsx libs/ui/src/molecules/breadcrumb.figma.ts"
   audience: "consumer"
 ---
 
@@ -72,7 +72,7 @@ where actions and feedback live). This section applies them to `Breadcrumb`.
 | `size=sm…lg` | same prop |
 | — | `appearance="plain" \| "underline"` (not in Figma) |
 | ellipsis glyph / hidden levels | `Breadcrumb.Overflow`, `maxItems` on `BreadcrumbTemplate` |
-| — | `Breadcrumb.Select`, `truncate` (not in Figma yet) |
+| — | `Breadcrumb.Switcher`, `Breadcrumb.Select`, `truncate` (not in Figma yet) |
 
 Full UX page (anatomy, states, behaviour, edge cases): [references/ux.md](references/ux.md). The same page renders in Storybook as *Molecules/Breadcrumb → UX guidelines*.
 
@@ -98,6 +98,7 @@ Breadcrumb: size sm | md | lg, appearance plain | underline, truncate
 Link: as, href, external, framework link props
 CurrentLink: aria-current page
 Select: label, items, value/defaultValue, onValueChange (a level switched in place)
+Switcher: label, parent, child, collapsed, onOpenChange (two dependent levels behind one button)
 Overflow: label, icon; children are the hidden Breadcrumb.Items
 Separator/Ellipsis/Icon: token icon defaults with icon override props
 ```
@@ -127,10 +128,47 @@ Breadcrumb molecule when individual slots need custom content or styling.
 The template's `maxItems` counts visible page items, not the "…" button: `0` shows all, `1` shows the last, and larger limits preserve the root
 and the trailing pages. Keep the current page in that visible trailing segment.
 
-### Switch a level in place
+### Switch two dependent levels
 
-Use `Breadcrumb.Select` for a level that is a context rather than a page, such
-as the tenant or company. Its items take the optional `icon` and `description`
+Use `Breadcrumb.Switcher` when the second level belongs to the first, such as
+the tenant and its company. One button shows both names and opens a panel with
+the parents on the left and a searchable list of children on the right.
+
+```tsx
+<Breadcrumb.Item>
+  <Breadcrumb.Switcher
+    label="Tenant and company"
+    parent={{
+      label: "Tenants",
+      options: tenants, // { value, label, icon?, initials?, disabled? }
+      value: tenantId,
+      onValueChange: switchTenant,
+      status: tenantPending ? "pending" : undefined,
+      statusText: "Switching tenant…",
+    }}
+    child={{
+      label: `Companies in ${tenantName}`,
+      options: companies,
+      value: companyId, // null = no company
+      onValueChange: switchCompany,
+      none: { label: "No company selected", onSelect: clearCompany },
+      searchPlaceholder: "Find a company…",
+      noMatchText: (query) => `No company matches “${query}”.`,
+    }}
+  />
+</Breadcrumb.Item>
+```
+
+- It is controlled. Keep both values in the app; a new parent usually resets `child.value` to `null`.
+- Any choice closes the panel. The callback runs only when the choice differs from the current value.
+- `status` is `pending` (all options locked), `error` (the last switch failed, retry allowed) or `unavailable` (no options to show). Always pass `statusText`; it shows in the column and is announced even when the panel is closed.
+- Leave out `none` when the app cannot work without a child.
+- `collapsed` shows only the initials with a tooltip. On phones the parent name hides by itself.
+
+### Switch one level in place
+
+Use `Breadcrumb.Select` for a single independent level that is a context rather
+than a page and has a short list. Its items take the optional `icon` and `description`
 of Select. Restyle it through the `--*-breadcrumb-select-*` tokens.
 
 ```tsx
@@ -147,7 +185,7 @@ of Select. Restyle it through the `--*-breadcrumb-select-*` tokens.
 
 ### Collapse levels on small screens
 
-Move the middle levels, `Breadcrumb.Select` included, into
+Keep `Breadcrumb.Switcher` in the trail with `collapsed` and fold the page levels. Move the middle levels, `Breadcrumb.Select` included, into
 `Breadcrumb.Overflow`. `truncate` keeps the trail on one line in an app header;
 without it long labels wrap. The value of a `Breadcrumb.Select` always shortens.
 

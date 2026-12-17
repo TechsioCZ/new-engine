@@ -15,6 +15,121 @@
   --color-breadcrumb-select-icon-fg: var(--color-breadcrumb-select-icon);
   --size-breadcrumb-select-icon: var(--dimension-24);
   --text-breadcrumb-select-icon: var(--text-sm);
+
+  /* Two dependent levels behind one button. Code-owned like the select above. */
+  --color-breadcrumb-switcher-interactive: var(--color-fill-hover);
+  --color-breadcrumb-switcher-accent: var(--color-fg-accent-primary);
+  --color-breadcrumb-switcher-accent-light: var(--color-bg-light-primary-base);
+  --color-breadcrumb-switcher-surface: var(--color-fill-surface);
+  --color-breadcrumb-switcher-overlay: var(--color-fill-overlay);
+  --color-breadcrumb-switcher-outline: var(--color-border-primary);
+  --color-breadcrumb-switcher-secondary: var(--color-fg-secondary);
+  --color-breadcrumb-switcher-danger: var(--color-fg-accent-danger);
+  --color-breadcrumb-switcher-bg-hover: var(
+    --color-breadcrumb-switcher-interactive
+  );
+  --color-breadcrumb-switcher-parent-fg: var(
+    --color-breadcrumb-switcher-secondary
+  );
+  --color-breadcrumb-switcher-error-fg: var(--color-breadcrumb-switcher-danger);
+  --color-breadcrumb-switcher-heading-fg: var(
+    --color-breadcrumb-switcher-secondary
+  );
+  --color-breadcrumb-switcher-parents-bg: var(
+    --color-breadcrumb-switcher-overlay
+  );
+  --color-breadcrumb-switcher-parents-border: var(
+    --color-breadcrumb-switcher-outline
+  );
+  --color-breadcrumb-switcher-option-bg-hover: var(
+    --color-breadcrumb-switcher-interactive
+  );
+  --color-breadcrumb-switcher-option-bg-selected: var(
+    --color-breadcrumb-switcher-accent-light
+  );
+  --color-breadcrumb-switcher-option-fg-disabled: var(
+    --color-popup-item-fg-disabled
+  );
+  --color-breadcrumb-switcher-chip-bg: var(
+    --color-breadcrumb-switcher-accent-light
+  );
+  --color-breadcrumb-switcher-chip-bg-hover: var(
+    --color-breadcrumb-switcher-surface
+  );
+  --color-breadcrumb-switcher-chip-fg: var(--color-breadcrumb-switcher-accent);
+  --color-breadcrumb-switcher-chip-border-none: var(
+    --color-breadcrumb-switcher-outline
+  );
+  --color-breadcrumb-switcher-chip-fg-none: var(
+    --color-breadcrumb-switcher-secondary
+  );
+  --width-breadcrumb-switcher: var(--container-2xl);
+  --width-breadcrumb-switcher-parents: var(--container-3xs);
+  --height-breadcrumb-switcher-parents: var(--dimension-160);
+  --height-breadcrumb-switcher-list-min: var(--dimension-80);
+  --size-breadcrumb-switcher-chip: var(--dimension-28);
+  --text-breadcrumb-switcher-chip-sm: var(--text-xs);
+  --text-breadcrumb-switcher-icon-sm: var(--text-icon-sm);
+  --text-breadcrumb-switcher-trigger-icon-sm: var(--text-icon-xs);
+  --text-breadcrumb-switcher-heading-sm: var(--text-xs);
+  --font-weight-breadcrumb-switcher-chip: var(--font-weight-semibold);
+  --font-weight-breadcrumb-switcher-heading: var(--font-weight-semibold);
+  --font-weight-breadcrumb-switcher-selected: var(--font-weight-semibold);
+  --spacing-breadcrumb-switcher: var(--dimension-12);
+  --spacing-breadcrumb-switcher-option: var(--dimension-12);
+  --spacing-breadcrumb-switcher-options: var(--dimension-2);
+  --padding-breadcrumb-switcher-column: var(--dimension-12);
+  --padding-breadcrumb-switcher-heading: var(--dimension-8);
+  --padding-breadcrumb-switcher-trigger-x: var(--dimension-10);
+  --padding-breadcrumb-switcher-trigger-y: var(--dimension-4);
+  --padding-breadcrumb-switcher-option-x: var(--dimension-8);
+  --padding-breadcrumb-switcher-option-y: var(--dimension-6);
+  --radius-breadcrumb-switcher-option: var(--radius-md);
+  --radius-breadcrumb-switcher-chip: var(--radius-sm);
+}
+
+/* The columns own their padding, so the tinted one reaches the popover's edge. */
+@utility breadcrumb-switcher-content {
+  --width-popover-max: var(--width-breadcrumb-switcher);
+  --padding-popover-sm: var(--dimension-0);
+
+  width: var(--width-breadcrumb-switcher);
+  overflow: hidden;
+
+  /* The popover's own scroller only steps in below the lists' minimum height. */
+  & > :first-child {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Side by side from the small breakpoint, stacked below it. */
+@utility breadcrumb-switcher-columns {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+
+  @variant sm {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--width-breadcrumb-switcher-parents) minmax(
+        0,
+        1fr
+      );
+  }
+}
+
+/* Command brings its own surface; inside the popover only its behavior is needed. */
+@utility breadcrumb-switcher-command {
+  --border-width-command: 0;
+  --spacing-command-gap: var(--padding-breadcrumb-switcher-heading);
+  --spacing-command-item-gap: var(--spacing-breadcrumb-switcher-option);
+  --padding-command: var(--dimension-0);
+  --padding-command-list: var(--dimension-0);
+  --padding-command-item-x: var(--padding-breadcrumb-switcher-option-x);
+  --padding-command-item-y: var(--padding-breadcrumb-switcher-option-y);
+  --padding-command-empty: var(--padding-breadcrumb-switcher-heading);
+  --font-weight-command-item-highlighted: inherit;
 }
 
 @utility breadcrumb-select-icon {
@@ -22,6 +137,13 @@
   --text-select-icon-chip: var(--text-breadcrumb-select-icon);
 
   color: var(--color-breadcrumb-select-icon-fg);
+}
+
+/* Drawn inside, because the scrolling column would clip a ring around the option. */
+@utility breadcrumb-switcher-option-focus {
+  --outline-breadcrumb-focus-offset: calc(var(--default-ring-width) * -1);
+
+  @apply breadcrumb-focus;
 }
 
 /* Keep focus dimensions locally overridable without arbitrary TSX utilities. */
@@ -34,6 +156,26 @@
 
 @utility token-icon-breadcrumb-separator {
   @apply token-icon-chevron-right;
+}
+
+@utility token-icon-breadcrumb-switcher {
+  @apply icon-[mdi--unfold-more-horizontal];
+}
+
+@utility token-icon-breadcrumb-switcher-check {
+  @apply icon-[mdi--check];
+}
+
+@utility token-icon-breadcrumb-switcher-none {
+  @apply icon-[mdi--domain];
+}
+
+@utility token-icon-breadcrumb-switcher-pending {
+  @apply token-icon-spinner;
+}
+
+@utility token-icon-breadcrumb-switcher-error {
+  @apply token-icon-status-text-error;
 }
 
 @utility token-icon-breadcrumb-ellipsis {

@@ -179,6 +179,10 @@ export type UiMessages = {
   breadcrumb: {
     /** Accessible name of the button that opens the collapsed levels. */
     showHidden: string
+    /** Placeholder of the search in the switcher. */
+    search: string
+    /** Shown when the search in the switcher matches nothing. */
+    noMatch: (query: string) => string
   }
   cascadeSelect: {
     placeholder: string
@@ -437,7 +441,11 @@ export const enUiMessages: UiMessages = {
     live: "Live",
     volume: "Volume",
   },
-  breadcrumb: { showHidden: "Show hidden levels" },
+  breadcrumb: {
+    showHidden: "Show hidden levels",
+    search: "Search…",
+    noMatch: (query) => `Nothing matches “${query}”.`,
+  },
   cascadeSelect: {
     placeholder: "Select an option",
     clear: "Clear selection",
