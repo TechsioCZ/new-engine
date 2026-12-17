@@ -28,7 +28,8 @@ commits it.
 optional `Select.ClearTrigger`, then `Select.Positioner` → `Select.Content`
 with `Select.Item` (`Select.ItemText`, `Select.ItemIndicator`) and optional
 `Select.ItemGroup` + `Select.ItemGroupLabel`; `Select.StatusText` for help and
-errors.
+errors. Optional: an icon and a description per option, `Select.ValueIcon` in
+the trigger, and a `footer` with links below the list.
 
 The chosen value (shown in ValueText, marked by ItemIndicator) and the
 highlighted option (keyboard or pointer position in the list) are different
@@ -54,7 +55,8 @@ things and look different.
 clear an optional value with `Select.ClearTrigger`.
 
 **Must not:** run a command (Delete record) by choosing a value; commit a new
-value on hover or by opening the list; navigate on change.
+value on hover or by opening the list; navigate on change, except in a context
+switch labelled as one (an app switch or a breadcrumb level).
 
 - Opening and browsing don't change the value. Choosing an option commits its
   identity; closing the list without choosing keeps the previous value

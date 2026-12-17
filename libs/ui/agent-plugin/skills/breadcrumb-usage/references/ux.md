@@ -29,8 +29,10 @@ user's click history.
   `aria-current="page"`, never a link to itself.
 - **Separator** (`Breadcrumb.Separator`): decoration between levels, not a
   target.
-- **Ellipsis** (`Breadcrumb.Ellipsis`): stands for the collapsed middle
-  levels. It is not another page.
+- **Overflow** (`Breadcrumb.Overflow`): a "…" button that opens the collapsed
+  middle levels. It is not another page.
+- **Switch** (`Breadcrumb.Select`): a level that is a context, such as the
+  company, changed in place.
 
 ## Variants and states
 
@@ -38,7 +40,7 @@ user's click history.
 | --- | --- | --- |
 | `size=sm` / `md` / `lg` | `size="sm" \| "md" \| "lg"` | Density only; links inherit the trail's size. |
 | — | `appearance="plain" \| "underline"` | Link decoration. Not in Figma yet. |
-| ellipsis glyph | `Breadcrumb.Ellipsis`; `maxItems` on `BreadcrumbTemplate` | Collapses the middle. `maxItems` keeps the root and the trailing items, and the current page is always among them. |
+| ellipsis glyph | `Breadcrumb.Overflow`; `maxItems` on `BreadcrumbTemplate` | Collapses the middle. `maxItems` keeps the root and the trailing items, and the current page is always among them. |
 | separator glyph | `Breadcrumb.Separator` | Icon from the component; never a typed `/` or `>`. |
 
 ## Behaviour
@@ -63,7 +65,8 @@ hide both the start of the trail and the current page.
 - Labels are page names in sentence case, the same as the navigation and page
   titles: `Orders`, `Order 2024-0153` — cs: `Objednávky`, `Smlouvy`.
 - Keep the page title as well; the last breadcrumb doesn't replace it.
-- Long product codes wrap; the current label is never truncated.
+- Long product codes wrap. In a one-line app header `truncate` shortens labels
+  instead.
 
 ## Accessibility
 
@@ -76,12 +79,9 @@ hide both the start of the trail and the current page.
 
 ## Edge cases
 
-- **Collapsed trail (current limitation)**: `Breadcrumb.Ellipsis` is
-  currently decorative (`aria-hidden`, `role="presentation"`), so the levels
-  it hides can't be reached from the trail. Until it becomes a real control,
-  keep `maxItems` generous enough that no level the user needs is hidden, or
-  provide the same ancestors elsewhere (the sidebar or a parent link in the
-  page header).
+- **Collapsed trail**: `Breadcrumb.Overflow` opens the hidden levels by mouse
+  and keyboard. The older `Breadcrumb.Ellipsis` is decorative (`aria-hidden`),
+  so never hide levels behind it.
 - **Long catalogue path on mobile**: shorten the middle and keep the root and
   the trailing pages.
 - **Draft contract in a document archive**: the trail shows location only and

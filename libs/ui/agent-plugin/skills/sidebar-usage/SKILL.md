@@ -6,7 +6,7 @@ description: >-
 metadata:
   type: "core"
   component: "Sidebar"
-  component_version: "2.0.0"
+  component_version: "2.1.0"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
   requires: "component-usage-ux drawer-usage app-token-overrides ux-guidelines"
@@ -216,6 +216,35 @@ focus, Sidebar transfers focus to a visible Trigger for the same side. Keep
 stateful controls inside a panel controlled when their state must survive a
 desktop/mobile branch change.
 
+## Resizable width
+
+```tsx
+<Sidebar widthStorageKey={`shell-width:${user.id}`}>
+  <Sidebar.Panel aria-label="Application navigation">
+    {/* header, content, footer */}
+    <Sidebar.Rail aria-label="Resize or collapse navigation" resizable />
+  </Sidebar.Panel>
+</Sidebar>
+```
+
+- Dragging the edge keeps the width between `--width-sidebar-min` and
+  `--width-sidebar-max` (320px). Past half the minimum the panel collapses;
+  dragging back out expands it. A plain click still toggles.
+- Arrow keys on the focused rail resize, collapse and expand.
+- `widthStorageKey` saves the widths in `localStorage`. Put the user id in the
+  key when people share a browser. Without the key the width lasts until reload.
+- Only the width is saved. Persist the collapsed state with `onExpandedChange`.
+
+## App switch on top
+
+Put a Select with a `card` trigger in `Sidebar.Header`. What follows in
+`Sidebar.Content` is free: `VerticalNavigation` by default, or the selected
+app's own panel (a file list, filters). Put content that has no icon-only form
+in `Sidebar.Expanded`. For an app without navigation keep the side collapsed,
+so only the switch and shared links remain. Recently used apps are optional:
+a row of `ActionIcon`s with tooltips under the switch. See the *App
+Navigation* stories, and the `select-usage` and `vertical-navigation-usage` skills.
+
 ## Two physical panes
 
 Use `Sidebar.PaneGroup` and `Sidebar.Pane` for the two-column navigation pattern.
@@ -294,7 +323,9 @@ viewport height and its sticky offset clears the site header.
   destination, and reserve buttons for actions.
 - Wrap link text in `Sidebar.Label` for icon-collapse navigation. It remains
   available to assistive technology when visually reduced.
-- Add a `Tooltip` to icon-only links. A tooltip supplements rather than replaces
+- Give every control that is icon-only on the collapsed rail a tooltip: `tooltip`
+  on `VerticalNavigation.Link`, `VerticalNavigation.BranchTrigger` and a
+  `collapsed` `Select.Trigger`, or wrap it in `Tooltip`. A tooltip supplements rather than replaces
   the link's `aria-label`.
 - Put expanded-only headings, descriptions, and controls in
   `Sidebar.Expanded`; it removes them from layout and accessibility when the
@@ -324,7 +355,7 @@ viewport height and its sticky offset clears the site header.
 - Do not use Accordion for two physical panes.
 - Do not create a second mobile navigation tree; Sidebar moves the same panel
   composition into Drawer.
-- Do not hardcode `16rem`, `3.5rem`, `18rem`, or `64rem` in app code. Override
+- Do not hardcode `17rem`, `4.75rem`, `18rem`, or `64rem` in app code. Override
   the documented Sidebar tokens at the theme boundary when needed.
 - Do not place a header trigger outside its Sidebar root.
 

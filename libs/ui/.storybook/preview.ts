@@ -96,6 +96,7 @@ const preview: Preview = {
           "Atoms",
           "Molecules",
           "Organisms",
+          "App Navigation",
           "Templates",
           "Pages",
           "*",

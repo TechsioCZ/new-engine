@@ -4,6 +4,23 @@
   --outline-breadcrumb-focus-style: var(--default-ring-style);
   --outline-breadcrumb-focus-width: var(--default-ring-width);
   --outline-breadcrumb-focus-offset: var(--default-ring-offset);
+
+  /* Switchable levels reuse Select; these tokens make it read as a crumb.
+   * Code-owned until the Figma breadcrumb collection carries them. */
+  --color-breadcrumb-select: var(--color-fill-hover);
+  --color-breadcrumb-select-bg-hover: var(--color-breadcrumb-select);
+  --font-weight-breadcrumb-select: var(--font-weight-medium);
+  --padding-breadcrumb-select: var(--spacing-50);
+  --color-breadcrumb-select-icon: var(--color-fg-accent-primary);
+  --size-breadcrumb-select-icon: var(--dimension-24);
+  --text-breadcrumb-select-icon: var(--text-sm);
+}
+
+@utility breadcrumb-select-icon {
+  --size-select-icon-chip: var(--size-breadcrumb-select-icon);
+  --text-select-icon-chip: var(--text-breadcrumb-select-icon);
+
+  color: var(--color-breadcrumb-select-icon);
 }
 
 /* Keep focus dimensions locally overridable without arbitrary TSX utilities. */

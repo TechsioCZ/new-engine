@@ -2,7 +2,7 @@
  * Select — @techsio/ui-kit template.
  *
  * @component Select
- * @componentVersion v1.5.1
+ * @componentVersion v1.6.0
  * @skill select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -79,7 +79,13 @@ export function SelectTemplate({
                   <Select.ItemText className="sr-only" />
                 </>
               ) : (
-                <Select.ItemText />
+                <>
+                  <Select.ItemIcon />
+                  <span className="flex min-w-0 flex-grow flex-col">
+                    <Select.ItemText />
+                    {item.description ? <Select.ItemDescription /> : null}
+                  </span>
+                </>
               )}
               {showIndicator && <Select.ItemIndicator />}
             </Select.Item>

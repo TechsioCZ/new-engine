@@ -256,12 +256,16 @@ test("Sizes shares compact typography, flat groups and catalog width", async ({
     const link = navigation.getByRole("link", { name: "All products" })
     // The overhaul deliberately aligns navigation with the shared control
     // typography. Rows have a minimum height and may grow with their line box.
+    // Small rows are denser than small form controls: a fixed 32px from Figma.
     const geometry = await link.evaluate((element, controlSize) => {
       const style = getComputedStyle(element)
       const probe = document.createElement("span")
       probe.style.position = "absolute"
       probe.style.fontSize = `var(--text-button-${controlSize})`
-      probe.style.minHeight = `var(--height-form-control-${controlSize})`
+      probe.style.minHeight =
+        controlSize === "sm"
+          ? "2rem"
+          : `var(--height-form-control-${controlSize})`
       element.append(probe)
       const expected = getComputedStyle(probe)
       const result = {

@@ -58,6 +58,8 @@ navigation.
 - Expanding `Purchasing` doesn't make its first child current.
 - Deep nesting never strips a destination of its readable name; past
   `maxIndentDepth` the indent stops growing but the structure stays.
+- In a collapsed Sidebar (`collapsed`) icons keep their name in a tooltip and
+  branches open in a popover beside the rail.
 - An unavailable destination is disabled or explained on its page; it never
   navigates silently.
 

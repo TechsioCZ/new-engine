@@ -8,6 +8,110 @@
 
 @theme static {
   --color-select-danger: var(--color-danger);
+
+  /* Option icon, description and the non-field triggers. Code-owned until the
+   * Figma select collection carries them. */
+  --color-select-secondary: var(--color-fg-secondary);
+  --color-select-item-description-fg: var(--color-select-secondary);
+  --color-select-caption-fg: var(--color-select-secondary);
+  --color-select-trigger-bg-ghost-hover: var(--color-fill-hover);
+  --color-select-trigger-bg-card: var(--color-fill-surface);
+  --color-select-trigger-border-card: var(--color-border-primary);
+  --text-select-item-description-sm: var(--text-xs);
+  --text-select-caption-sm: var(--text-xs);
+  --text-select-icon-chip: var(--text-icon-control-md);
+  --size-select-icon-chip: var(--dimension-24);
+  --size-select-icon-chip-card: var(--dimension-40);
+  --size-select-icon-chip-card-collapsed: var(--dimension-40);
+  --leading-select-caption: 1.375;
+  --font-weight-select-value-card: var(--font-weight-semibold);
+  --color-select-item-bg-subtle-selected: var(--color-bg-light-primary-base);
+  --color-select-item-fg-subtle-selected: var(--color-fg-primary);
+  --font-weight-select-item-subtle-selected: var(--font-weight-semibold);
+  --radius-select-icon-chip: var(--radius-sm);
+  --spacing-select-trigger-ghost: var(--spacing-100);
+  --padding-select-trigger-ghost: var(--spacing-50);
+  --spacing-select-trigger-card: var(--dimension-12);
+  --padding-select-trigger-card: var(--dimension-4) var(--dimension-10);
+  --spacing-select-columns: var(--dimension-20) var(--dimension-12);
+  --spacing-select-item-icon: var(--dimension-10);
+  --padding-select-columns: var(--dimension-8);
+  --spacing-select-footer: var(--dimension-12);
+  --padding-select-footer: var(--dimension-12);
+  --color-select-footer-bg: var(--color-fill-overlay);
+  --color-select-footer-border: var(--color-border-primary);
+}
+
+/* The chip tints itself from the glyph colour, so one text class recolours both. */
+@utility select-icon-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-select-icon-chip);
+  height: var(--size-select-icon-chip);
+  border-radius: var(--radius-select-icon-chip);
+  background-color: color-mix(in oklab, currentColor 14%, transparent);
+  font-size: var(--text-select-icon-chip);
+
+  /* A tint cannot be trusted on the solid selected fill; follow its foreground. */
+  [data-part="item"][data-state="checked"] &:not([data-appearance="subtle"] *) {
+    color: inherit;
+  }
+}
+
+/* A Tooltip wraps the trigger in an inline span; keep the trigger full width. */
+@utility select-control {
+  & > [data-scope="tooltip"][data-part="trigger"] {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@utility select-trigger-card {
+  --size-select-icon-chip: var(--size-select-icon-chip-card);
+
+  &[data-collapsed] {
+    --size-select-icon-chip: var(--size-select-icon-chip-card-collapsed);
+  }
+
+  & [data-part="value-text"] {
+    font-weight: var(--font-weight-select-value-card);
+  }
+}
+
+/* Re-point the shared popup option colours inside this list only. */
+@utility select-content-subtle {
+  --color-popup-item-bg-selected: var(--color-select-item-bg-subtle-selected);
+  --color-popup-item-fg-selected: var(--color-select-item-fg-subtle-selected);
+
+  & [data-part="item"] {
+    --popup-item-gap: var(--spacing-select-item-icon);
+  }
+
+  & [data-part="item"][data-state="checked"] [data-part="item-text"] {
+    font-weight: var(--font-weight-select-item-subtle-selected);
+  }
+}
+
+/* The footer tint runs to the popup edge, over the viewport padding. */
+@utility select-footer {
+  margin: var(--spacing-select-footer) calc(-1 * var(--padding-popup-viewport))
+    calc(-1 * var(--padding-popup-viewport));
+  padding: var(--padding-select-footer);
+  background-color: var(--color-select-footer-bg);
+}
+
+@utility select-columns {
+  display: grid;
+  align-items: start;
+  gap: var(--spacing-select-columns);
+  padding: var(--padding-select-columns);
+
+  @media (width >= theme(--breakpoint-sm)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* === ICONS === */
@@ -16,6 +120,10 @@
 }
 @utility token-icon-select-indicator-open {
   @apply token-icon-chevron-up;
+}
+
+@utility token-icon-select-switch {
+  @apply icon-[mdi--unfold-more-horizontal];
 }
 
 @utility token-icon-select-check {
@@ -56,4 +164,12 @@
   &:has([data-part="clear-trigger"]:not([hidden])) [data-part="value-text"] {
     margin-inline-end: var(--select-clear-size);
   }
+}
+
+/* With a footer the list sits inside the popup surface. The foundation focus
+ * halo is unlayered and would paint a ring there; the highlighted option is
+ * the focus indicator, so reset it at the same level. */
+[data-scope="select"][data-part="surface"]
+  > [data-part="content"]:focus-visible {
+  box-shadow: none;
 }

@@ -2,15 +2,17 @@
  * Sidebar - @techsio/ui-kit organism.
  *
  * @component Sidebar
- * @componentVersion v2.0.0
+ * @componentVersion v2.1.0
  * @skill sidebar-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
 "use client"
 
+import { mergeProps } from "@zag-js/react"
 import type {
   ButtonHTMLAttributes,
   ComponentPropsWithoutRef,
+  CSSProperties,
   HTMLAttributes,
   ReactNode,
   Ref,
@@ -34,6 +36,7 @@ import type {
   SidebarStateProps,
 } from "../internal/organisms/sidebar.context"
 import { useSidebarPanelFocusTransfer } from "../internal/organisms/sidebar.focus"
+import { useSidebarRailResize } from "../internal/organisms/sidebar.resize"
 import { sidebarVariants } from "../internal/organisms/sidebar.styles"
 import { Drawer } from "../molecules/drawer"
 
@@ -67,6 +70,7 @@ export function Sidebar({
   onExpandedChange,
   onMobileOpenChange,
   ref,
+  widthStorageKey,
   ...props
 }: SidebarRootProps) {
   const state = useSidebarState({
@@ -79,6 +83,7 @@ export function Sidebar({
     mobileOpen,
     onExpandedChange,
     onMobileOpenChange,
+    widthStorageKey,
   })
   const { breakpoint, root } = sidebarVariants()
 
@@ -136,10 +141,12 @@ Sidebar.Panel = function SidebarPanel({
   onFocusCapture,
   ref,
   side = "start",
+  style,
   tabIndex = -1,
   ...props
 }: SidebarPanelProps) {
   const context = useSidebarContext()
+  const width = context.widths[side]
   const collapsible = context.getCollapsible(side)
   const expanded = collapsible === "none" || context.isExpanded(side)
   const state = expanded ? "expanded" : "collapsed"
@@ -168,6 +175,7 @@ Sidebar.Panel = function SidebarPanel({
           className={styles.desktopPanel({ className })}
           data-collapsible={collapsible}
           data-part="panel"
+          data-resizing={context.resizingSide === side || undefined}
           data-scope="sidebar"
           data-side={side}
           data-state={state}
@@ -182,6 +190,14 @@ Sidebar.Panel = function SidebarPanel({
             onFocusCapture?.(event)
           }}
           ref={ref}
+          style={
+            width === undefined
+              ? style
+              : ({
+                  ...style,
+                  "--width-sidebar-expanded": `clamp(var(--width-sidebar-min), ${width}px, var(--width-sidebar-max))`,
+                } as CSSProperties)
+          }
           tabIndex={tabIndex}
         >
           {children}
@@ -217,6 +233,7 @@ Sidebar.Panel = function SidebarPanel({
                 onBlurCapture={onBlurCapture}
                 onFocusCapture={onFocusCapture}
                 ref={ref}
+                style={style}
                 tabIndex={tabIndex}
               >
                 {children}
@@ -675,6 +692,8 @@ export type SidebarRailProps = Omit<
 > & {
   "aria-label": string
   ref?: Ref<HTMLButtonElement>
+  /** Drag or use the arrow keys to resize the panel between the min and max width tokens, and to collapse it. */
+  resizable?: boolean
 }
 
 Sidebar.Rail = function SidebarRail({
@@ -682,12 +701,14 @@ Sidebar.Rail = function SidebarRail({
   className,
   onClick,
   ref,
+  resizable = false,
   title,
   ...props
 }: SidebarRailProps) {
   const context = useSidebarContext()
   const panel = useSidebarPanelContext()
-  const { rail } = sidebarVariants()
+  const { rail, railBounds } = sidebarVariants({ resizable })
+  const resize = useSidebarRailResize(panel.side, resizable)
 
   if (panel.collapsible === "none") {
     return null
@@ -695,7 +716,7 @@ Sidebar.Rail = function SidebarRail({
 
   return (
     <button
-      {...props}
+      {...mergeProps(resize.handlers, props)}
       aria-controls={context.getPanelId(panel.side)}
       aria-expanded={panel.expanded}
       aria-label={ariaLabel}
@@ -704,6 +725,9 @@ Sidebar.Rail = function SidebarRail({
       data-scope="sidebar"
       data-side={panel.side}
       onClick={(event) => {
+        if (resize.shouldIgnoreClick(event)) {
+          return
+        }
         onClick?.(event)
         if (!event.defaultPrevented) {
           context.toggle(panel.side)
@@ -712,7 +736,15 @@ Sidebar.Rail = function SidebarRail({
       ref={ref}
       title={title ?? ariaLabel}
       type="button"
-    />
+    >
+      {resizable && (
+        <span
+          aria-hidden="true"
+          className={railBounds()}
+          ref={resize.boundsRef}
+        />
+      )}
+    </button>
   )
 }
 

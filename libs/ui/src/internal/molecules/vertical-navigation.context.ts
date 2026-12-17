@@ -9,12 +9,15 @@ export type VerticalNavigationSeverity = "primary" | "secondary"
 export const VerticalNavigationContext = createContext<{
   size: VerticalNavigationSize
   maxIndentDepth: number
+  /** Icon rail: labels are hidden and branches open as popovers. */
+  collapsed?: boolean
   dir?: "ltr" | "rtl"
 } | null>(null)
 export const VerticalNavigationDepthContext = createContext(0)
 export const VerticalNavigationBranchContext = createContext<{
   api: Api<PropTypes>
   containsCurrent: boolean
+  flyout?: { open: boolean; close: () => void }
 } | null>(null)
 
 export function useVerticalNavigationContext() {

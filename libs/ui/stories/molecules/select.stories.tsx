@@ -73,6 +73,8 @@ const meta: Meta<typeof Select> = {
 | \`Select.Content\` | Listbox \`ul\` / \`HTMLUListElement\` ref containing options. Keep under Positioner. |
 | \`Select.Item\` | Option \`li\` / \`HTMLLIElement\` ref; required \`item\` must belong to the root's \`items\`. Contains ItemText and optional ItemIndicator. |
 | \`Select.ItemText\` / \`Select.ItemIndicator\` | Presentational text/indicator \`span\` parts inside Item. ItemText defaults to its item's label. |
+| \`Select.ItemIcon\` / \`Select.ItemDescription\` | Optional parts showing the item's \`icon\` and \`description\`. An Item without children renders them itself. |
+| \`Select.ValueIcon\` | The selected item's icon inside Trigger. |
 | \`Select.ItemGroup\` / \`Select.ItemGroupLabel\` | Optional grouped-option \`div\` parts; use matching \`id\` / \`htmlFor\` to name the group. |
 | \`Select.StatusText\` | Helper/validation feedback registered with the trigger's description. |
 | Hidden native select | Automatically rendered by Select, not a public \`Select.HiddenInput\` member. Root \`name\`, \`form\`, \`required\`, \`multiple\` and disabled state govern native submission. |

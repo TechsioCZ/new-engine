@@ -13,6 +13,7 @@ import {
 
 import { useDrawer } from "../../molecules/drawer"
 import type { DrawerApi } from "../../molecules/drawer"
+import { useSidebarWidths } from "./sidebar.width"
 
 export type SidebarSide = "start" | "end"
 export type SidebarMode = "desktop" | "mobile"
@@ -39,6 +40,8 @@ export type SidebarStateProps = {
   mobileOpen?: SidebarSide | null
   onExpandedChange?: (details: SidebarExpandedChangeDetails) => void
   onMobileOpenChange?: (details: SidebarMobileOpenChangeDetails) => void
+  /** localStorage key for the widths set with a resizable `Sidebar.Rail`. Include the user id to keep them per user. */
+  widthStorageKey?: string
 }
 
 export type SidebarApi = {
@@ -93,15 +96,16 @@ export type SidebarFocusRegistry = {
   peek: (side: SidebarSide) => SidebarFocusOrigin | null
 }
 
-type SidebarContextValue = SidebarApi & {
-  breakpointRef: RefCallback<HTMLSpanElement>
-  drawer: Record<SidebarSide, DrawerApi>
-  focus: SidebarFocusRegistry
-  getCollapsible: (side: SidebarSide) => SidebarCollapsible
-  getPanelId: (side: SidebarSide) => string
-  isFixed: (side: SidebarSide) => boolean
-  rootId: string
-}
+type SidebarContextValue = SidebarApi &
+  ReturnType<typeof useSidebarWidths> & {
+    breakpointRef: RefCallback<HTMLSpanElement>
+    drawer: Record<SidebarSide, DrawerApi>
+    focus: SidebarFocusRegistry
+    getCollapsible: (side: SidebarSide) => SidebarCollapsible
+    getPanelId: (side: SidebarSide) => string
+    isFixed: (side: SidebarSide) => boolean
+    rootId: string
+  }
 
 type SidebarPanelContextValue = {
   collapsible: SidebarCollapsible
@@ -276,12 +280,14 @@ export function useSidebarState({
   mobileOpen: controlledMobileOpen,
   onExpandedChange,
   onMobileOpenChange,
+  widthStorageKey,
 }: SidebarStateProps = {}): SidebarContextValue {
   const generatedId = useId()
   const rootId = id ?? generatedId
   const resolvedDir = dir ?? "ltr"
   const collapsible = normalizeCollapsible(collapsiblePolicy)
   const [focus] = useState(createSidebarFocusRegistry)
+  const widthState = useSidebarWidths(widthStorageKey)
   const { breakpointRef, isDesktop } = useSidebarDesktopBreakpoint()
   const wasDesktop = useRef(isDesktop)
   const [uncontrolledExpanded, setUncontrolledExpanded] = useState(() =>
@@ -363,6 +369,7 @@ export function useSidebarState({
   })
 
   return {
+    ...widthState,
     breakpointRef,
     closeMobile: () => changeMobileOpen(null),
     dir: resolvedDir,

@@ -4,7 +4,7 @@ description: >
   Use for nested page or category links with independently expandable and
   styled subgroups, standalone or inside Sidebar or Drawer.
 metadata:
-  component_version: "2.0.0"
+  component_version: "2.1.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -169,10 +169,41 @@ together and verify contrast in each supported theme.
 ## Shell composition
 
 Place Root inside Drawer.Body or Sidebar.Content. Navigation does not close a
-Drawer on route activation; the app decides that policy. For Sidebar, use an
-expanded/non-icon-collapse panel or provide an app-specific collapsed view.
-The navigation does not automatically turn seven-level labels into icon-only
-items.
+Drawer on route activation; the app decides that policy.
+
+### Icon rail
+
+Pass `collapsed` from the Sidebar. Give every top-level link and branch trigger
+an icon, a label and a `tooltip`:
+
+```tsx
+<Sidebar.Context>
+  {(api) => (
+    <VerticalNavigation
+      aria-label="Sales"
+      collapsed={api.isDesktop && !api.isExpanded("start")}
+    >
+      <VerticalNavigation.List>
+        <VerticalNavigation.Branch>
+          <VerticalNavigation.BranchTrigger tooltip="Deals">
+            <VerticalNavigation.Icon icon="icon-[mdi--chart-timeline-variant]" />
+            <VerticalNavigation.Label>Deals</VerticalNavigation.Label>
+            <VerticalNavigation.BranchIndicator />
+          </VerticalNavigation.BranchTrigger>
+          <VerticalNavigation.BranchContent>{/* sublinks, Groups */}</VerticalNavigation.BranchContent>
+        </VerticalNavigation.Branch>
+      </VerticalNavigation.List>
+    </VerticalNavigation>
+  )}
+</Sidebar.Context>
+```
+
+- Branches keep their open state when the rail expands again.
+- Labels stay available to assistive technology. `Trailing` (counts) hides.
+- Put counts in `Trailing` as `<Badge severity="neutral" size="sm">`; it draws there as a filled pill.
+- A branch opens its content in a popover. Divide a long one with `Group`,
+  `GroupLabel` and `Separator`. Choosing a link closes it.
+- Destinations are links. For an in-app action use `as="button"` on Link.
 
 Storybook includes Playground, Variants, Sizes, States, SevenLevels,
 Controlled, WithinDrawer, WithinSidebar, RTL and AkrosCatalog.

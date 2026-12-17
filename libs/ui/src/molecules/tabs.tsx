@@ -2,7 +2,7 @@
  * Tabs — @techsio/ui-kit molecule.
  *
  * @component Tabs
- * @componentVersion v2.0.1
+ * @componentVersion v2.0.2
  * @skill tabs-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -363,7 +363,11 @@ export function Tabs({
     if (!root) {
       return
     }
+    let disposed = false
     const reconcile = () => {
+      if (disposed) {
+        return
+      }
       const triggers = [
         ...root.querySelectorAll<HTMLButtonElement>(
           '[data-scope="tabs"][data-part="trigger"]'
@@ -407,7 +411,8 @@ export function Tabs({
         previousValues.current = values
       }
     }
-    reconcile()
+    // Zag's focus reconciliation can flush synchronously, so wait for React's effect phase to end.
+    queueMicrotask(reconcile)
     const observer = new MutationObserver(reconcile)
     observer.observe(root, {
       childList: true,
@@ -415,7 +420,10 @@ export function Tabs({
       attributes: true,
       attributeFilter: ["disabled", "hidden"],
     })
-    return () => observer.disconnect()
+    return () => {
+      disposed = true
+      observer.disconnect()
+    }
   })
 
   return (
