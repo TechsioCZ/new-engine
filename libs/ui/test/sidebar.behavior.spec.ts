@@ -751,39 +751,99 @@ test.describe("Sidebar app switch", () => {
     }
   })
 
-  test("never saves a drag under another user's key", async ({ page }) => {
+  test("keeps an interrupted drag with the user who started it", async ({
+    page,
+  }) => {
     await openAppStory(page, "playground", desktopViewport, "user:anna")
-    const rail = page.getByRole("button", {
-      name: "Resize or collapse navigation",
-    })
-    const box = await rail.boundingBox()
-    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
-    await page.mouse.down()
-    await page.mouse.move(310, 500, { steps: 4 })
-    await page.evaluate(() => {
-      const { __STORYBOOK_ADDONS_CHANNEL__: channel } =
-        window as unknown as Window & {
-          __STORYBOOK_ADDONS_CHANNEL__: {
-            emit: (name: string, value: unknown) => void
-          }
-        }
-      channel.emit("updateStoryArgs", {
-        storyId: "app-navigation-application-shell--playground",
-        updatedArgs: { user: "petr" },
-      })
-    })
     const panel = page.getByRole("complementary", {
       name: "Application navigation",
     })
-    await expect.poll(async () => (await panel.boundingBox())?.width).toBe(272)
-    await page.mouse.move(318, 500, { steps: 4 })
+    const width = async () => (await panel.boundingBox())?.width ?? 0
+    const switchUser = (user: string) =>
+      page.evaluate((name) => {
+        const { __STORYBOOK_ADDONS_CHANNEL__: channel } =
+          window as unknown as Window & {
+            __STORYBOOK_ADDONS_CHANNEL__: {
+              emit: (event: string, value: unknown) => void
+            }
+          }
+        channel.emit("updateStoryArgs", {
+          storyId: "app-navigation-application-shell--playground",
+          updatedArgs: { user: name },
+        })
+      }, user)
+    const box = await page
+      .getByRole("button", { name: "Resize or collapse navigation" })
+      .boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+    await page.mouse.down()
+    await page.mouse.move(290, 500, { steps: 4 })
+    await expect(panel).toHaveAttribute("data-resizing", "true")
+    const reached = await width()
+    expect(reached).toBeGreaterThan(272)
+
+    await switchUser("petr")
+    await expect.poll(width).toBe(272)
+    await expect(panel).not.toHaveAttribute("data-resizing")
+
+    // Back with the first user and the button still held, the old drag must not resume.
+    await switchUser("anna")
+    await expect.poll(width).toBe(reached)
+    await page.mouse.move(250, 500, { steps: 4 })
     await page.mouse.up()
     await expect(panel).not.toHaveAttribute("data-resizing")
+    expect(await width()).toBe(reached)
     expect(
-      await page.evaluate(() =>
-        localStorage.getItem("storybook-app-shell-width:petr")
-      )
-    ).toBeNull()
+      await page.evaluate(() => [
+        localStorage.getItem("storybook-app-shell-width:petr"),
+        localStorage.getItem("storybook-app-shell-width:anna"),
+      ])
+    ).toEqual([null, JSON.stringify({ start: reached })])
+  })
+
+  test("resizes one panel at a time", async ({ page }) => {
+    await page.setViewportSize(desktopViewport)
+    await openStory(page, "organisms-sidebar--resizable-panels")
+    const start = page.getByRole("complementary", {
+      name: "Primary navigation",
+    })
+    const end = page.getByRole("complementary", { name: "Context navigation" })
+    const startRail = page.getByRole("button", {
+      name: "Toggle primary navigation",
+    })
+    const endRail = page.getByRole("button", {
+      name: "Toggle context navigation",
+    })
+    const box = await startRail.boundingBox()
+    await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, 500)
+    await page.mouse.down()
+    await page.mouse.move(290, 500, { steps: 4 })
+    await expect(start).toHaveAttribute("data-resizing", "true")
+
+    // A second finger, on the other rail or on this one, neither takes over nor ends the drag.
+    for (const rail of [endRail, startRail]) {
+      for (const [type, clientX] of [
+        ["pointerdown", 900],
+        ["pointermove", 840],
+        ["pointerup", 840],
+      ] as const) {
+        await rail.dispatchEvent(type, {
+          bubbles: true,
+          button: 0,
+          clientX,
+          pointerId: 99,
+          pointerType: "touch",
+        })
+      }
+      await expect(start).toHaveAttribute("data-resizing", "true")
+      await expect(end).not.toHaveAttribute("data-resizing")
+    }
+    expect((await end.boundingBox())?.width).toBe(272)
+
+    await page.mouse.move(310, 500, { steps: 4 })
+    await page.mouse.up()
+    await expect(start).not.toHaveAttribute("data-resizing")
+    expect((await start.boundingBox())?.width).toBeGreaterThan(300)
   })
 
   test("opens the switch on small screens for an app without a menu", async ({

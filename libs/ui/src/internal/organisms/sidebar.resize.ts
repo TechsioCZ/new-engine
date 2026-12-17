@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import type { ButtonHTMLAttributes, MouseEvent } from "react"
 
 import { useSidebarContext } from "./sidebar.context"
@@ -13,10 +13,10 @@ type Drag = {
   max: number
   min: number
   moved: boolean
+  pointerId: number
   previousWidth: number | undefined
   startWidth: number
   startX: number
-  storageKey: string | undefined
   width: number | null
 }
 
@@ -64,31 +64,35 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
   const finishDrag = () => {
     const current = drag.current
     if (!current) {
-      return false
+      return
     }
     drag.current = null
-    context.setResizingSide(null)
-    // After a key change the width would land in another user's storage.
-    if (
-      current.width !== null &&
-      current.storageKey === context.widthStorageKey
-    ) {
+    // Releasing the button still sends a click, also after an interrupted drag.
+    suppressClick.current = current.moved
+    if (current.moved) {
+      context.setResizingSide(null)
+    }
+    if (current.width !== null) {
       context.saveWidth(side, current.width)
     }
-    return current.moved
   }
 
   const finishDragRef = useRef(finishDrag)
-  useEffect(() => {
+  useLayoutEffect(() => {
     finishDragRef.current = finishDrag
   })
-  // The rail unmounts mid-drag when the layout turns mobile, and then gets no pointer event.
-  useEffect(
+  /*
+   * No pointer event ends a drag when the rail unmounts (the layout turned mobile) or the user
+   * changes. The cleanup still holds the previous key, so the width stays with its own user.
+   */
+  useLayoutEffect(
     () => () => {
       finishDragRef.current()
     },
-    []
+    [context.widthStorageKey]
   )
+
+  const ownsDrag = (pointerId: number) => drag.current?.pointerId === pointerId
 
   const handlers: RailHandlers = {
     onKeyDown: (event) => {
@@ -115,40 +119,46 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
         context.saveWidth(side, clamp(width, min, max))
       }
     },
-    onLostPointerCapture: () => {
-      finishDrag()
+    onLostPointerCapture: (event) => {
+      if (ownsDrag(event.pointerId)) {
+        finishDrag()
+      }
     },
-    onPointerCancel: () => {
-      finishDrag()
+    onPointerCancel: (event) => {
+      if (ownsDrag(event.pointerId)) {
+        finishDrag()
+      }
     },
     onPointerDown: (event) => {
-      suppressClick.current = false
-      if (event.button !== 0) {
+      // One drag at a time: a second finger on this or the other rail is ignored.
+      if (event.button !== 0 || drag.current || context.resizingSide !== null) {
         return
       }
+      suppressClick.current = false
       event.currentTarget.setPointerCapture(event.pointerId)
       drag.current = {
         ...getBounds(),
         moved: false,
+        pointerId: event.pointerId,
         previousWidth: context.widths[side],
         startWidth: getPanelWidth(event.currentTarget),
         startX: event.clientX,
-        storageKey: context.widthStorageKey,
         width: null,
       }
     },
     onPointerMove: (event) => {
       const current = drag.current
-      if (!current) {
-        return
-      }
-      if (current.storageKey !== context.widthStorageKey) {
-        finishDrag()
+      if (!current || current.pointerId !== event.pointerId) {
         return
       }
       const distance = (event.clientX - current.startX) * (growsRight ? 1 : -1)
       if (!current.moved) {
         if (Math.abs(distance) < DRAG_START_DISTANCE) {
+          return
+        }
+        if (context.resizingSide !== null) {
+          // The other rail started moving first.
+          drag.current = null
           return
         }
         current.moved = true
@@ -166,8 +176,10 @@ export function useSidebarRailResize(side: SidebarSide, enabled: boolean) {
       current.width = clamp(width, current.min, current.max)
       context.setWidth(side, current.width)
     },
-    onPointerUp: () => {
-      suppressClick.current = finishDrag()
+    onPointerUp: (event) => {
+      if (ownsDrag(event.pointerId)) {
+        finishDrag()
+      }
     },
   }
 

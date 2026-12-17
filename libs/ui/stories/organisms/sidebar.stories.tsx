@@ -122,10 +122,12 @@ function NavigationLink({
 function StandardPanel({
   activeHref = "#overview",
   label,
+  resizable = false,
   side = "start",
 }: {
   activeHref?: string
   label: string
+  resizable?: boolean
   side?: SidebarSide
 }) {
   return (
@@ -186,7 +188,7 @@ function StandardPanel({
           <Sidebar.Label>Settings</Sidebar.Label>
         </LinkButton>
       </Sidebar.Footer>
-      <Sidebar.Rail aria-label={`Toggle ${label.toLowerCase()}`} />
+      <Sidebar.Rail aria-label={`Toggle ${label.toLowerCase()}`} resizable={resizable} />
     </Sidebar.Panel>
   )
 }
@@ -667,6 +669,29 @@ export const LeftAndRightSidebar15: Story = {
       <StandardPanel
         activeHref="#orders"
         label="Context navigation"
+        side="end"
+      />
+    </Sidebar>
+  ),
+}
+
+export const ResizablePanels: Story = {
+  parameters: { docs: { description: { story: "Drag the inner edge of either panel, or focus it and use the arrow keys. Dragging far in collapses the panel." } } },
+  name: "Resizable panels",
+  args: {
+    defaultExpanded: ["start", "end"],
+  },
+  render: (args) => (
+    <Sidebar {...args}>
+      <StandardPanel label="Primary navigation" resizable />
+      <Sidebar.Inset>
+        <DualSidebarHeader />
+        <DashboardContent title="Operations" />
+      </Sidebar.Inset>
+      <StandardPanel
+        activeHref="#orders"
+        label="Context navigation"
+        resizable
         side="end"
       />
     </Sidebar>
