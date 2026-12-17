@@ -1235,5 +1235,13 @@ test.describe("Breadcrumb switcher", () => {
       await trigger.tap()
       await expect(tenant("Northstar Group")).toBeFocused()
     })
+
+    test("rests on the panel while no tenant can be picked", async ({
+      page,
+    }) => {
+      const { panel, trigger } = await openSwitcher(page, "state:pending")
+      await trigger.tap()
+      await expect(panel).toBeFocused()
+    })
   })
 })

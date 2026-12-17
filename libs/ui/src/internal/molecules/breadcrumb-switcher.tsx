@@ -84,21 +84,21 @@ const switcherVariants = tv({
       "group-hover/switcher:text-breadcrumb-item group-data-[state=open]/switcher:text-breadcrumb-item",
     ],
     triggerChild: "truncate font-breadcrumb-switcher-selected",
-    triggerIcon: "shrink-0",
+    triggerIcon: "shrink-0 text-breadcrumb-switcher-trigger-icon-sm",
     content: "breadcrumb-switcher-content",
     columns: "breadcrumb-switcher-columns",
     parents: [
-      "flex min-w-0 flex-col gap-breadcrumb-switcher-options p-breadcrumb-switcher-column",
+      "flex min-h-0 min-w-0 flex-col p-breadcrumb-switcher-column",
       "border-breadcrumb-switcher-parents-border border-b bg-breadcrumb-switcher-parents-bg",
       "sm:border-e sm:border-b-0",
     ],
-    children: "min-w-0 p-breadcrumb-switcher-column",
+    children: "flex min-h-0 min-w-0 flex-col p-breadcrumb-switcher-column",
     heading: [
       "wrap-anywhere px-breadcrumb-switcher-heading pb-breadcrumb-switcher-heading",
       "font-breadcrumb-switcher-heading text-breadcrumb-switcher-heading-fg text-breadcrumb-switcher-heading-sm uppercase",
     ],
     parentList: [
-      "flex max-h-breadcrumb-switcher-parents min-w-0 flex-col gap-breadcrumb-switcher-options",
+      "flex max-h-breadcrumb-switcher-parents min-h-0 min-w-0 flex-col gap-breadcrumb-switcher-options",
       "overflow-y-auto overscroll-contain sm:max-h-command-list-max",
     ],
     parentOption: [
@@ -108,7 +108,7 @@ const switcherVariants = tv({
       "focus-visible:breadcrumb-switcher-option-focus",
     ],
     option: [
-      "group/switcher-option flex w-full min-w-0 items-center text-start",
+      "group/switcher-option flex w-full min-w-0 shrink-0 items-center text-start",
       "gap-breadcrumb-switcher-option rounded-breadcrumb-switcher-option",
     ],
     childOption:
@@ -119,9 +119,10 @@ const switcherVariants = tv({
       "rounded-breadcrumb-switcher-chip bg-breadcrumb-switcher-chip-bg",
       "font-breadcrumb-switcher-chip text-breadcrumb-switcher-chip-fg text-breadcrumb-switcher-chip-sm",
     ],
+    icon: "text-breadcrumb-switcher-icon-sm",
     status: "px-breadcrumb-switcher-heading pb-breadcrumb-switcher-heading",
-    command: "breadcrumb-switcher-command",
-    list: "flex flex-col gap-breadcrumb-switcher-options",
+    command: "breadcrumb-switcher-command min-h-0",
+    list: "flex min-h-breadcrumb-switcher-list-min flex-col gap-breadcrumb-switcher-options",
     empty: "text-start",
   },
   variants: {
@@ -227,7 +228,11 @@ function Chip({
   return (
     <span aria-hidden="true" className={switcherVariants().chip({ none })}>
       {option.icon ? (
-        <Icon icon={option.icon} size="sm" />
+        <Icon
+          className={switcherVariants().icon()}
+          icon={option.icon}
+          size="current"
+        />
       ) : (
         (option.initials ?? initialsOf(option.label))
       )}
@@ -259,12 +264,10 @@ function LevelStatus({ level }: { level: BreadcrumbSwitcherLevel }) {
 }
 
 function ParentColumn({
-  currentRef,
   level,
   locked,
   onSelect,
 }: {
-  currentRef: Ref<HTMLButtonElement>
   level: BreadcrumbSwitcherLevel
   locked: boolean
   onSelect: (value: string) => void
@@ -288,7 +291,7 @@ function ParentColumn({
           {level.options.map((option) => {
             const selected = option.value === level.value
             return (
-              <li key={option.value}>
+              <li className="shrink-0" key={option.value}>
                 <button
                   aria-current={selected || undefined}
                   className={styles.option({
@@ -297,7 +300,6 @@ function ParentColumn({
                   disabled={locked || option.disabled}
                   onClick={() => onSelect(option.value)}
                   onKeyDown={moveParentFocus}
-                  ref={selected ? currentRef : undefined}
                   tabIndex={option.value === tabStop ? 0 : -1}
                   type="button"
                 >
@@ -307,8 +309,9 @@ function ParentColumn({
                   </span>
                   {selected && (
                     <Icon
+                      className={styles.icon()}
                       icon="token-icon-breadcrumb-switcher-check"
-                      size="sm"
+                      size="current"
                     />
                   )}
                 </button>
@@ -421,8 +424,9 @@ function ChildColumn({
                           />
                           {selected && (
                             <Icon
+                              className={styles.icon()}
                               icon="token-icon-breadcrumb-switcher-check"
-                              size="sm"
+                              size="current"
                             />
                           )}
                         </Command.Item>
@@ -455,20 +459,28 @@ const triggerIconOf = (pending: boolean, failed: boolean): IconType => {
 const currentOf = (level: BreadcrumbSwitcherLevel) =>
   level.options.find((option) => option.value === level.value)
 
+/** The parent list's tab stop; the panel itself while no parent can be picked. */
+const parentFocusTarget = (panel: HTMLElement | null) =>
+  panel?.querySelector<HTMLElement>('ul button[tabindex="0"]:not(:disabled)') ??
+  panel?.closest<HTMLElement>('[role="dialog"]') ??
+  null
+
 /**
  * A focused search opens the on-screen keyboard over the panel, so touch starts on the
- * current parent instead. Command focuses its input on the first frame; this follows it.
+ * parents instead. Command focuses its input on the first frame; this follows it.
  */
-function useTouchFocus(open: boolean, target: RefObject<HTMLElement | null>) {
+function useTouchFocus(open: boolean, panel: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!(open && window.matchMedia("(pointer: coarse)").matches)) {
       return
     }
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => target.current?.focus())
+      frame = requestAnimationFrame(() =>
+        parentFocusTarget(panel.current)?.focus()
+      )
     })
     return () => cancelAnimationFrame(frame)
-  }, [open, target])
+  }, [open, panel])
 }
 
 /** What the button reads: the current names, or what stands in for them. */
@@ -501,8 +513,8 @@ export function BreadcrumbSwitcher({
 }: BreadcrumbSwitcherProps) {
   const [open, setOpen] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const currentParentRef = useRef<HTMLButtonElement>(null)
-  useTouchFocus(open, currentParentRef)
+  const panelRef = useRef<HTMLDivElement>(null)
+  useTouchFocus(open, panelRef)
   const pending = parent.status === "pending" || child.status === "pending"
   const failed = !pending && Boolean(parent.status ?? child.status)
   const styles = switcherVariants({ size, collapsed, failed })
@@ -555,7 +567,7 @@ export function BreadcrumbSwitcher({
         <Icon
           className={styles.triggerIcon()}
           icon={triggerIconOf(pending, failed)}
-          size="xs"
+          size="current"
         />
       )}
     </Popover.Trigger>
@@ -564,7 +576,9 @@ export function BreadcrumbSwitcher({
   return (
     <>
       <Popover
-        initialFocusEl={() => searchRef.current ?? currentParentRef.current}
+        initialFocusEl={() =>
+          searchRef.current ?? parentFocusTarget(panelRef.current)
+        }
         onOpenChange={(details) => changeOpen(details.open)}
         open={open}
         placement="bottom-start"
@@ -579,9 +593,8 @@ export function BreadcrumbSwitcher({
         )}
         <Popover.Positioner>
           <Popover.Content aria-label={label} className={styles.content()}>
-            <div className={styles.columns()}>
+            <div className={styles.columns()} ref={panelRef}>
               <ParentColumn
-                currentRef={currentParentRef}
                 level={parent}
                 locked={pending}
                 onSelect={selectParent}
