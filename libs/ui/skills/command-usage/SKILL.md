@@ -5,7 +5,7 @@ description: >
   searchable action list or a Dialog-based command palette with compound parts,
   grouped results, disabled actions, and optional shortcut hints.
 metadata:
-  component_version: "2.0.0"
+  component_version: "2.1.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -120,6 +120,8 @@ const items: CommandItem[] = [
 Callable `Command` and `Command.Root` are the same root. It accepts `items`,
 `disabled`, `loopFocus`, `locale`, `inputValue`, `defaultInputValue`,
 `onInputValueChange`, `onSelect`, `onEscape`, `id`, `className` and `ref`.
+Pass `value` when the list shows a current choice: the item is announced as
+selected and highlighted first. Leave it out for lists of actions.
 It does not expose form selection or multi-selection flags.
 
 The internal React contexts live outside the hot-reloaded component module so

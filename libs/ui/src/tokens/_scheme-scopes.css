@@ -610,6 +610,72 @@
     --color-breadcrumb-select-icon-fg: var(--color-breadcrumb-select-icon);
     --size-breadcrumb-select-icon: var(--dimension-24);
     --text-breadcrumb-select-icon: var(--text-sm);
+    --color-breadcrumb-switcher-interactive: var(--color-fill-hover);
+    --color-breadcrumb-switcher-accent: var(--color-fg-accent-primary);
+    --color-breadcrumb-switcher-accent-light: var(--color-bg-light-primary-base);
+    --color-breadcrumb-switcher-surface: var(--color-fill-surface);
+    --color-breadcrumb-switcher-overlay: var(--color-fill-overlay);
+    --color-breadcrumb-switcher-outline: var(--color-border-primary);
+    --color-breadcrumb-switcher-secondary: var(--color-fg-secondary);
+    --color-breadcrumb-switcher-danger: var(--color-fg-accent-danger);
+    --color-breadcrumb-switcher-bg-hover: var(
+    --color-breadcrumb-switcher-interactive
+  );
+    --color-breadcrumb-switcher-parent-fg: var(
+    --color-breadcrumb-switcher-secondary
+  );
+    --color-breadcrumb-switcher-error-fg: var(--color-breadcrumb-switcher-danger);
+    --color-breadcrumb-switcher-heading-fg: var(
+    --color-breadcrumb-switcher-secondary
+  );
+    --color-breadcrumb-switcher-parents-bg: var(
+    --color-breadcrumb-switcher-overlay
+  );
+    --color-breadcrumb-switcher-parents-border: var(
+    --color-breadcrumb-switcher-outline
+  );
+    --color-breadcrumb-switcher-option-bg-hover: var(
+    --color-breadcrumb-switcher-interactive
+  );
+    --color-breadcrumb-switcher-option-bg-selected: var(
+    --color-breadcrumb-switcher-accent-light
+  );
+    --color-breadcrumb-switcher-option-fg-disabled: var(
+    --color-popup-item-fg-disabled
+  );
+    --color-breadcrumb-switcher-chip-bg: var(
+    --color-breadcrumb-switcher-accent-light
+  );
+    --color-breadcrumb-switcher-chip-bg-hover: var(
+    --color-breadcrumb-switcher-surface
+  );
+    --color-breadcrumb-switcher-chip-fg: var(--color-breadcrumb-switcher-accent);
+    --color-breadcrumb-switcher-chip-border-none: var(
+    --color-breadcrumb-switcher-outline
+  );
+    --color-breadcrumb-switcher-chip-fg-none: var(
+    --color-breadcrumb-switcher-secondary
+  );
+    --width-breadcrumb-switcher: var(--container-2xl);
+    --width-breadcrumb-switcher-parents: var(--container-3xs);
+    --height-breadcrumb-switcher-parents: var(--dimension-160);
+    --size-breadcrumb-switcher-chip: var(--dimension-28);
+    --text-breadcrumb-switcher-chip-sm: var(--text-xs);
+    --text-breadcrumb-switcher-heading-sm: var(--text-xs);
+    --font-weight-breadcrumb-switcher-chip: var(--font-weight-semibold);
+    --font-weight-breadcrumb-switcher-heading: var(--font-weight-semibold);
+    --font-weight-breadcrumb-switcher-selected: var(--font-weight-semibold);
+    --spacing-breadcrumb-switcher: var(--dimension-12);
+    --spacing-breadcrumb-switcher-option: var(--dimension-12);
+    --spacing-breadcrumb-switcher-options: var(--dimension-2);
+    --padding-breadcrumb-switcher-column: var(--dimension-12);
+    --padding-breadcrumb-switcher-heading: var(--dimension-8);
+    --padding-breadcrumb-switcher-trigger-x: var(--dimension-10);
+    --padding-breadcrumb-switcher-trigger-y: var(--dimension-4);
+    --padding-breadcrumb-switcher-option-x: var(--dimension-8);
+    --padding-breadcrumb-switcher-option-y: var(--dimension-6);
+    --radius-breadcrumb-switcher-option: var(--radius-md);
+    --radius-breadcrumb-switcher-chip: var(--radius-sm);
     --color-bulk-action-bar: var(--color-overlay);
     --color-bulk-action-bar-text: var(--color-fg-primary);
     --color-bulk-action-bar-bg: var(--color-bulk-action-bar);

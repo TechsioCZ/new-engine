@@ -95,7 +95,11 @@ export const csUiMessages: UiMessages = {
     live: "Živě",
     volume: "Hlasitost",
   },
-  breadcrumb: { showHidden: "Zobrazit skryté úrovně" },
+  breadcrumb: {
+    showHidden: "Zobrazit skryté úrovně",
+    search: "Hledat…",
+    noMatch: (query) => `Dotazu „${query}“ nic neodpovídá.`,
+  },
   cascadeSelect: {
     placeholder: "Vyberte možnost",
     clear: "Zrušit výběr",
