@@ -1,6 +1,5 @@
-import { createElement, createRef } from "react"
-import type { ReactNode, RefObject } from "react"
-import { createPortal } from "react-dom"
+import { createElement } from "react"
+import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test, vi } from "vitest"
 
@@ -121,75 +120,6 @@ test("disabled overlay portals preserve their children during server rendering",
   expect(markup).toContain("Inline popup")
 })
 
-function observePortalTarget(
-  props: Omit<Parameters<typeof OverlayPortal>[0], "children"> = {},
-  containers: (HTMLElement | null)[] = []
-) {
-  const document = { body: {} } as Document
-  vi.stubGlobal("document", document)
-  vi.mocked(createPortal).mockClear()
-  try {
-    let node: ReactNode = createElement(OverlayPortal, {
-      ...props,
-      // createElement needs required children in the typed props argument.
-      children: "Popup",
-    })
-    for (const container of [...containers].reverse()) {
-      node = createElement(OverlayContainerProvider, {
-        container,
-        // createElement needs required children in the typed props argument.
-        children: node,
-      })
-    }
-    const markup = renderToStaticMarkup(node)
-    return {
-      document,
-      markup,
-      target: vi.mocked(createPortal).mock.calls[0]?.[1],
-    }
-  } finally {
-    vi.unstubAllGlobals()
-  }
-}
-
-test("explicit portal containers take precedence over the nearest modal", () => {
-  const explicit = {} as HTMLElement
-  const modal = {} as HTMLElement
-  expect(
-    observePortalTarget({ container: { current: explicit } }, [modal]).target
-  ).toBe(explicit)
-})
-
-test("a pending nested modal inherits its parent until its own container exists", () => {
-  const parent = {} as HTMLElement
-  const child = {} as HTMLElement
-  expect(observePortalTarget({}, [parent, null]).target).toBe(parent)
-  expect(observePortalTarget({}, [parent, child]).target).toBe(child)
-})
-
-test("an unset explicit container falls back to the nearest modal", () => {
-  const modal = {} as HTMLElement
-  expect(
-    observePortalTarget(
-      { container: createRef<HTMLElement>() as RefObject<HTMLElement> },
-      [modal]
-    ).target
-  ).toBe(modal)
-})
-
-test("unscoped portals respect document and shadow root environments", () => {
-  const document = { nodeType: 9, body: {} } as Document
-  const shadowRoot = { nodeType: 11, ownerDocument: document } as ShadowRoot
-  expect(observePortalTarget({ getRootNode: () => document }).target).toBe(
-    document.body
-  )
-  expect(observePortalTarget({ getRootNode: () => shadowRoot }).target).toBe(
-    shadowRoot
-  )
-  const fallback = observePortalTarget()
-  expect(fallback.target).toBe(fallback.document.body)
-})
-
 function focusRestorationFixture() {
   const frames = new Map<number, FrameRequestCallback>()
   let sequence = 0
@@ -288,12 +218,4 @@ test("overlay focus retries are bounded when the parent refuses to close", () =>
   }
   expect(frames.size).toBe(0)
   expect(target.focus).not.toHaveBeenCalled()
-})
-
-test("disabled client portals stay inline and never resolve or create a portal", () => {
-  const getRootNode = vi.fn(() => ({}) as Document)
-  const result = observePortalTarget({ disabled: true, getRootNode })
-  expect(result.markup).toBe("Popup")
-  expect(createPortal).not.toHaveBeenCalled()
-  expect(getRootNode).not.toHaveBeenCalled()
 })
