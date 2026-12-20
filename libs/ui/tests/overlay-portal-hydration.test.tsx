@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, Profiler, useId } from "react"
+import { act, Profiler, Suspense, useId } from "react"
 import type { ReactElement } from "react"
 import { createPortal } from "react-dom"
 import { createRoot, hydrateRoot } from "react-dom/client"
@@ -8,6 +8,7 @@ import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Tooltip } from "../src/atoms/tooltip"
+import { OverlayPortal } from "../src/internal/overlay-portal"
 import { CascadeSelect } from "../src/molecules/cascade-select"
 import { Combobox } from "../src/molecules/combobox"
 import { DatePicker } from "../src/molecules/date-picker"
@@ -20,12 +21,9 @@ import { Toaster } from "../src/molecules/toast"
 import { Tour } from "../src/molecules/tour"
 
 /**
- * Overlays portal during render whenever `document` exists, so a hydrating client renders a
- * portal where the server rendered the same markup inline. That alone is not a mismatch: a
- * portal's children hydrate from the parent's cursor, so React adopts the inline server nodes
- * and moves them into the portal target when hydration commits.
- *
- * What does mismatch is a portal that changes the shape of the tree. `useId` is derived from the
+ * BodyPortal adopts and moves its server nodes during hydration. OverlayPortal hydrates them
+ * inline first, then mounts its children in the target after hydration. In both cases the first
+ * commit must adopt the server nodes without changing the tree shape. `useId` is derived from the
  * position in the tree, and React reports the differing ids as an attribute mismatch that it does
  * not patch up: the DOM keeps the server ids while the client looks its own ids up. These tests
  * pin both for the closed and the open state of every overlay, and keep the first client-only
@@ -53,11 +51,6 @@ type OverlayCase = {
   name: string
   /** Toaster and Tour have no declarative open state. */
   states?: boolean[]
-  /**
-   * Layers React re-creates after adopting them. A popup inside a modal moves into the modal's
-   * content once that element exists, on a client-only render too.
-   */
-  recreated?: number
   render: (open: boolean) => ReactElement
 }
 
@@ -239,7 +232,6 @@ const overlays: OverlayCase[] = [
   },
   {
     name: "Select inside an open modal Dialog",
-    recreated: 1,
     render: (open) => (
       <Dialog open title="Title">
         <Select defaultOpen={open} items={items}>
@@ -343,13 +335,30 @@ async function hydrate(element: ReactElement) {
       error instanceof Error ? error.message : String(error)
     )
   }
+  // Check adoption before a popup switches from inline to portalled, and check each
+  // render's ids while that tree is mounted, not after its portal target changes.
+  let adoptedServerLayers: boolean | undefined
+  const missingIds: string[] = []
+  const onRender = () => {
+    adoptedServerLayers ??= serverLayers.every((layer) => layer.isConnected)
+    missingIds.push(...clientIds.filter((id) => !document.getElementById(id)))
+    clientIds = []
+  }
   // An async act also flushes the updates the Zag machines schedule from microtasks.
   root = await act(async () =>
-    hydrateRoot(container, element, { onRecoverableError })
+    hydrateRoot(
+      container,
+      <Profiler id="overlay" onRender={onRender}>
+        {element}
+      </Profiler>,
+      { onRecoverableError }
+    )
   )
   return {
     container,
     serverLayers,
+    adoptedServerLayers,
+    missingIds,
     recoverableErrors,
     consoleErrors,
   }
@@ -362,6 +371,28 @@ function ClientOnlyPortal() {
 }
 
 describe("overlay portals on a hydrating client", () => {
+  it("portals a server-rendered Suspense boundary without leaving inline content", async () => {
+    const result = await hydrate(
+      page(
+        <OverlayPortal>
+          <Suspense fallback={null}>
+            <p data-part="positioner">Filters</p>
+          </Suspense>
+        </OverlayPortal>
+      )
+    )
+
+    expect(result.recoverableErrors).toEqual([])
+    expect(result.consoleErrors).toEqual([])
+    expect(result.serverLayers).toHaveLength(1)
+    expect(result.adoptedServerLayers).toBe(true)
+    expect(result.container.textContent).toBe("beforeafter")
+    expect(document.querySelectorAll(LAYERS)).toHaveLength(1)
+    expect(document.body.querySelector(LAYERS)?.parentElement).toBe(
+      document.body
+    )
+  })
+
   it("detects a portal whose content the server did not render", async () => {
     const result = await hydrate(page(<ClientOnlyPortal />))
 
@@ -375,19 +406,14 @@ describe("overlay portals on a hydrating client", () => {
 
         expect(result.recoverableErrors).toEqual([])
         expect(result.consoleErrors).toEqual([])
-        // React adopted the server's inline layers and moved them into the portal target: the
-        // same nodes, portalled once, with no inline copy left and no neighbour taken.
-        expect(
-          result.serverLayers.filter((layer) => !layer.isConnected)
-        ).toHaveLength(overlay.recreated ?? 0)
+        expect(result.adoptedServerLayers).toBe(true)
+        expect(result.missingIds).toEqual([])
+        // Exactly one copy of each layer in the target, with no neighbour taken.
         expect(result.container.querySelectorAll(LAYERS)).toHaveLength(0)
         expect(document.querySelectorAll(LAYERS)).toHaveLength(
           result.serverLayers.length
         )
         expect(result.container.textContent?.endsWith("after")).toBe(true)
-        expect(clientIds.filter((id) => !document.getElementById(id))).toEqual(
-          []
-        )
       })
     }
   }

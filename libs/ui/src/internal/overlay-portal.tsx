@@ -148,16 +148,29 @@ export function BodyPortal({
   )
 }
 
+const subscribeToHydration = () => () => {
+  // React checks the client snapshot after hydration; there are no events.
+}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
+
 /**
- * Uses React portals rather than moving React-owned DOM nodes.
+ * Hydrate inline before switching to a portal. A still-dehydrated Suspense
+ * boundary otherwise stays inline while React tries to unmount it from the
+ * portal target. Client-only mounts use the target from their first render.
  * @internal
  */
 export function OverlayPortal({
   children,
   ...props
 }: PortalProps & { children: ReactNode }) {
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    clientSnapshot,
+    serverSnapshot
+  )
   const container = useContext(OverlayContainerContext)
-  if (typeof document === "undefined" || props.disabled) {
+  if (!hydrated || props.disabled) {
     return <>{children}</>
   }
   const root = props.getRootNode?.()
