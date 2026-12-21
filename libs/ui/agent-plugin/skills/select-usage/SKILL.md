@@ -6,7 +6,7 @@ description: >
   trigger, value text, clear trigger, item groups, item indicators, validation
   status, size, and multiple mode.
 metadata:
-  component_version: "1.6.0"
+  component_version: "1.7.0"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -94,7 +94,7 @@ Full UX page (anatomy, states, behaviour, edge cases): [references/ux.md](refere
 Supported props:
 
 ```text
-items: { label, value, disabled, displayValue, icon, description }[]
+items: { label, value, disabled, displayValue, icon, description, href, target, rel }[]
 size: xs | sm | md | lg
 validateStatus: default | error | success | warning
 value/defaultValue: string[]
@@ -127,7 +127,7 @@ text colour, so one class such as `className="text-tag-purple"` recolours it.
 ### Build an app or workspace switch
 
 ```tsx
-<Select items={apps} value={[app.value]} onValueChange={({ value }) => open(value[0])}>
+<Select items={apps} value={[app.value]} onValueChange={({ value }) => open(value[0])} navigate={navigate}>
   <Select.Label className="sr-only">Application</Select.Label>
   <Select.Control>
     <Select.Trigger appearance="card" collapsed={railCollapsed} tooltip={app.label}>
@@ -143,9 +143,11 @@ text colour, so one class such as `className="text-tag-purple"` recolours it.
 </Select>
 ```
 
+Give every app a destination with `href` so the option renders as a native anchor: middle-click, Ctrl/Cmd-click and the context menu then open it in a new tab. The browser follows the href on a normal activation; pass `navigate` with `{ node, href, value }` to send primary clicks and Enter through your router instead. A disabled option drops its href.
+
 - `Select.Trigger appearance`: `outline` (default, the form field), `ghost` (inline, no frame) or `card`. Form fields always use `outline`; the other two show no validation.
 - `collapsed` leaves only the icon of a `card` trigger. The name and value stay available to assistive technology; pass `tooltip` so sighted users can read it too.
-- `footer` sits outside the listbox. Tab reaches it, and choosing a link or button in it closes the popup. Never put links or buttons inside options.
+- `footer` sits outside the listbox. Tab reaches it, and choosing a link or button in it closes the popup. Never put links or buttons inside options; use the item's `href` for navigation options.
 - `Select.Content appearance`: `solid` (default) or `subtle`. Use `subtle` for an app switch whose options have coloured icons.
 - `columns={2}` applies from the `sm` breakpoint. Arrow keys follow the option order, not the columns.
 

@@ -71,7 +71,7 @@ const meta: Meta<typeof Select> = {
 | \`Select.ClearTrigger\` | Optional clear \`button\` / \`HTMLButtonElement\` ref; sibling of Trigger. |
 | \`Select.Positioner\` | Floating layout \`div\` / \`HTMLDivElement\` ref wrapping Content; \`portalled={false}\` keeps it inline. |
 | \`Select.Content\` | Listbox \`ul\` / \`HTMLUListElement\` ref containing options. Keep under Positioner. |
-| \`Select.Item\` | Option \`li\` / \`HTMLLIElement\` ref; required \`item\` must belong to the root's \`items\`. Contains ItemText and optional ItemIndicator. |
+| \`Select.Item\` | Option \`li\` / \`HTMLLIElement\` ref; required \`item\` must belong to the root's \`items\`. An item with \`href\` renders its option as a native anchor inside \`role="none"\` \`li\`, so middle-click opens a new tab. Contains ItemText and optional ItemIndicator. |
 | \`Select.ItemText\` / \`Select.ItemIndicator\` | Presentational text/indicator \`span\` parts inside Item. ItemText defaults to its item's label. |
 | \`Select.ItemIcon\` / \`Select.ItemDescription\` | Optional parts showing the item's \`icon\` and \`description\`. An Item without children renders them itself. |
 | \`Select.ValueIcon\` | The selected item's icon inside Trigger. |
@@ -376,6 +376,52 @@ export const WithItemGroups: Story = {
       description: {
         story:
           "Named option groups make a longer list easier to scan without changing its selection behavior.",
+      },
+    },
+  },
+}
+
+const linkDestinations: SelectItem[] = [
+  { label: "Sales and CRM", value: "crm", href: "/apps/crm" },
+  { label: "Finance", value: "finance", href: "/apps/finance" },
+  {
+    label: "Archived workspace",
+    value: "archived",
+    href: "/apps/archived",
+    disabled: true,
+  },
+]
+const onLinkNavigate = fn()
+
+export const LinkItems: Story = {
+  args: {
+    defaultOpen: true,
+    defaultValue: ["crm"],
+    items: linkDestinations,
+  },
+  render: (args) => (
+    <Select {...args} navigate={onLinkNavigate}>
+      <Select.Label>Application</Select.Label>
+      <Select.Control>
+        <Select.Trigger>
+          <Select.ValueText placeholder="Select an application" />
+        </Select.Trigger>
+      </Select.Control>
+      <Select.Positioner>
+        <Select.Content>
+          {args.items.map((item) => (
+            <Select.Item item={item} key={item.value} />
+          ))}
+        </Select.Content>
+      </Select.Positioner>
+    </Select>
+  ),
+  parameters: {
+    controls: { include: ["size", "disabled", "readOnly"] },
+    docs: {
+      description: {
+        story:
+          "Options with href render as native links: middle-click or Ctrl/Cmd-click opens them in a new tab, while primary activation goes through navigate. Disabled options drop the link.",
       },
     },
   },

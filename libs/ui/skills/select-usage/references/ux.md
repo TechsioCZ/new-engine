@@ -29,7 +29,9 @@ optional `Select.ClearTrigger`, then `Select.Positioner` → `Select.Content`
 with `Select.Item` (`Select.ItemText`, `Select.ItemIndicator`) and optional
 `Select.ItemGroup` + `Select.ItemGroupLabel`; `Select.StatusText` for help and
 errors. Optional: an icon and a description per option, `Select.ValueIcon` in
-the trigger, and a `footer` with links below the list.
+the trigger, and a `footer` with links below the list. An option with `href`
+renders as a native link (for an app switch), so middle-click and the browser's
+"open in new tab" work; disabled options drop the link.
 
 The chosen value (shown in ValueText, marked by ItemIndicator) and the
 highlighted option (keyboard or pointer position in the list) are different
@@ -61,6 +63,9 @@ switch labelled as one (an app switch or a breadcrumb level).
 - Opening and browsing don't change the value. Choosing an option commits its
   identity; closing the list without choosing keeps the previous value
   ([Value lifecycle](../../ux-guidelines/references/value-lifecycle.md)).
+- A link option follows its `href` on primary activation; pass `navigate` to
+  route that through the app's router. Modified clicks keep the browser's
+  native link behaviour.
 - `items` is authoritative: a removed option clears its value instead of
   being replaced by another one. To keep showing a saved value that is no
   longer offered, the app keeps that item in `items` as `disabled`, explains

@@ -360,6 +360,7 @@ function AppShell({
                       <AppSwitch
                         app={app}
                         collapsed={collapsed}
+                        navigate={() => undefined}
                         onChange={openApp}
                         placement={api.isDesktop ? "right-start" : "bottom-start"}
                       />

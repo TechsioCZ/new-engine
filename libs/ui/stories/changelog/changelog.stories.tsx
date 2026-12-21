@@ -13,6 +13,9 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Select v1.7.0
+- \`SelectItem\` accepts \`href\`, \`target\` and \`rel\`. An option with \`href\` renders as a native anchor, so middle-click, Ctrl/Cmd-click and the context menu open it in a new tab. Primary activation follows the href; pass \`navigate\` to route it through the app's router instead. Disabled options drop the link. \`SelectTemplate\` inherits this automatically.
+
 ### Breadcrumb v2.2.0
 - \`Breadcrumb.Switcher\` puts two dependent levels, such as the tenant and its company, behind one button. The panel lists the parents on the left and the children with a search on the right. It supports an option for working without a child, \`pending\`, \`error\` and \`unavailable\` states, and \`collapsed\` for the initials only.
 - New messages \`breadcrumb.search\` and \`breadcrumb.noMatch\`.

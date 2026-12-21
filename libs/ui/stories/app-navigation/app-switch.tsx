@@ -5,7 +5,10 @@ import type { IconType } from "../../src/atoms/icon"
 import { LinkButton } from "../../src/atoms/link-button"
 import { Tooltip } from "../../src/atoms/tooltip"
 import { Select } from "../../src/molecules/select"
-import type { SelectItem } from "../../src/molecules/select"
+import type {
+  SelectItem,
+  SelectNavigateDetails,
+} from "../../src/molecules/select"
 
 export type Page = {
   label: string
@@ -18,6 +21,7 @@ export type PageGroup = { label: string; pages: Page[] }
 export type App = SelectItem & {
   label: string
   value: string
+  href: string
   group: string
   icon: IconType
   /** Text colour the icon chip tints itself from. */
@@ -37,6 +41,7 @@ export const apps: App[] = [
   {
     label: "Sales and CRM",
     value: "crm",
+    href: "/apps/crm",
     description: "Customers, deals and quotes",
     group: "Business",
     icon: "icon-[mdi--handshake-outline]",
@@ -89,6 +94,7 @@ export const apps: App[] = [
   {
     label: "Finance",
     value: "finance",
+    href: "/apps/finance",
     description: "Invoices and payments",
     group: "Business",
     icon: "icon-[mdi--cash-multiple]",
@@ -112,6 +118,7 @@ export const apps: App[] = [
   {
     label: "Invoice report",
     value: "report",
+    href: "/apps/invoice-report",
     description: "Filters in the menu",
     group: "Business",
     icon: "icon-[mdi--chart-box-outline]",
@@ -124,6 +131,7 @@ export const apps: App[] = [
   {
     label: "Messages",
     value: "messages",
+    href: "/apps/messages",
     description: "Conversations in the menu",
     group: "Team",
     icon: "icon-[mdi--forum-outline]",
@@ -136,6 +144,7 @@ export const apps: App[] = [
   {
     label: "Documents",
     value: "documents",
+    href: "/apps/documents",
     description: "Folder tree in the menu",
     group: "Team",
     icon: "icon-[mdi--folder-outline]",
@@ -148,6 +157,7 @@ export const apps: App[] = [
   {
     label: "Code review",
     value: "review",
+    href: "/apps/code-review",
     description: "Git diff in the menu",
     group: "Development",
     icon: "icon-[mdi--source-pull]",
@@ -160,6 +170,7 @@ export const apps: App[] = [
   {
     label: "Planning board",
     value: "board",
+    href: "/apps/planning-board",
     description: "Full width, no menu",
     group: "Development",
     icon: "icon-[mdi--view-column-outline]",
@@ -184,16 +195,19 @@ export function AppSwitch({
   app,
   collapsed,
   onChange,
+  navigate,
   placement = "bottom-start",
 }: {
   app: App
   collapsed: boolean
   onChange: (app: App) => void
+  navigate?: (details: SelectNavigateDetails) => void
   placement?: "bottom-start" | "right-start"
 }) {
   return (
     <Select
       items={apps}
+      navigate={navigate}
       onValueChange={({ value }) => {
         const next = apps.find((item) => item.value === value[0])
         if (next) {

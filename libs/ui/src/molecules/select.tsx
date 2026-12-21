@@ -2,7 +2,7 @@
  * Select — @techsio/ui-kit molecule.
  *
  * @component Select
- * @componentVersion v1.6.0
+ * @componentVersion v1.7.0
  * @skill select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -26,7 +26,13 @@ import {
   useRef,
   useState,
 } from "react"
-import type { ComponentPropsWithoutRef, ReactNode, Ref, RefObject } from "react"
+import type {
+  ComponentPropsWithoutRef,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
+  Ref,
+  RefObject,
+} from "react"
 import type { VariantProps } from "tailwind-variants"
 
 import { ActionIcon } from "../atoms/action-icon"
@@ -101,7 +107,20 @@ export type SelectItem = {
   icon?: IconType
   /** Secondary line under the option label. */
   description?: ReactNode
+  /** Renders the option as a native link so it supports middle-click and open in a new tab. */
+  href?: string
+  /** Link target, e.g. `_blank`. */
+  target?: string
+  /** Link relationship; defaults to `noopener noreferrer` for `_blank`. */
+  rel?: string
   [key: string]: unknown
+}
+
+/** Details passed to `navigate` when a link option is activated with the primary action. */
+export type SelectNavigateDetails = {
+  node: HTMLAnchorElement
+  href: string
+  value: string
 }
 
 const selectVariants = tv({
@@ -184,6 +203,7 @@ const selectVariants = tv({
       "group-hover/select-item:text-inherit group-data-[highlighted]/select-item:text-inherit",
       "group-data-[state=checked]/select-item:text-inherit",
     ],
+    itemWrapper: ["contents"],
     itemGroup: ["min-w-0"],
     itemGroupLabel: [
       "px-(--popup-item-x) py-(--popup-item-y)",
@@ -275,6 +295,7 @@ type SelectContextValue = {
   /** Set while an outside interaction closes the popup; focus then stays where the user put it. */
   dismissedOutside: RefObject<boolean>
   errors: DescribedBy
+  navigate?: (details: SelectNavigateDetails) => void
 } & DescribedBy
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -312,6 +333,11 @@ export type SelectProps = VariantProps<typeof selectVariants> &
     children: ReactNode
     ref?: Ref<HTMLDivElement>
     validateStatus?: "default" | "error" | "success" | "warning"
+    /**
+     * Handles primary activation of a link option (option with `href`). Without it the link follows its
+     * native href; middle-click, Ctrl/Cmd-click and the context menu always keep the browser link behaviour.
+     */
+    navigate?: (details: SelectNavigateDetails) => void
   }
 
 export function Select({
@@ -334,6 +360,7 @@ export function Select({
   onOpenChange,
   onHighlightChange,
   onInteractOutside,
+  navigate,
 
   className,
   children,
@@ -515,6 +542,7 @@ export function Select({
         footerRef,
         dismissedOutside,
         errors,
+        navigate,
         ...describedBy,
       }}
     >
@@ -948,7 +976,7 @@ Select.Content = function SelectContent({
   ref,
   ...props
 }: SelectContentProps) {
-  const { api, dismissedOutside, footerRef, size } = useSelectContext()
+  const { api, dismissedOutside, footerRef, items, size } = useSelectContext()
   const { appearance = "solid" } = useUIDefaults(
     "Select",
     { appearance: appearanceProp },
@@ -1017,13 +1045,33 @@ Select.Content = function SelectContent({
       {...mergeProps(api.getContentProps(), props)}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
+        if (event.defaultPrevented) {
+          return
+        }
+        // A link option activates through its anchor, so Enter uses the browser link
+        // behaviour (and `navigate`) instead of the listbox selection event alone.
+        if (event.key === "Enter") {
+          const highlighted = items.find(
+            (item) => item.value === api.highlightedValue
+          )
+          const id =
+            highlighted?.href && !highlighted.disabled
+              ? api.getItemProps({ item: highlighted }).id
+              : undefined
+          const target = id
+            ? event.currentTarget.ownerDocument.getElementById(id)
+            : null
+          if (target instanceof HTMLAnchorElement) {
+            event.preventDefault()
+            target.click()
+            return
+          }
+        }
         // Zag keeps Tab inside the listbox; with a footer it has somewhere to go.
         if (footer && event.key === "Tab" && !event.shiftKey) {
           return
         }
-        if (!event.defaultPrevented) {
-          api.getContentProps().onKeyDown?.(event)
-        }
+        api.getContentProps().onKeyDown?.(event)
       }}
     >
       {children}
@@ -1124,9 +1172,64 @@ Select.Item = function SelectItem({
   ref,
   ...props
 }: SelectItemProps) {
-  const { api, size: contextSize } = useSelectContext()
+  const { api, navigate, size: contextSize } = useSelectContext()
   const effectiveSize = sizeProp ?? contextSize
   const styles = selectVariants({ size: effectiveSize })
+  const wrapperClassName = styles.itemWrapper()
+  const content = children ?? (
+    <>
+      {item.icon ? <Select.ItemIcon /> : null}
+      <span className={styles.itemBody()}>
+        <Select.ItemText />
+        {item.description ? <Select.ItemDescription /> : null}
+      </span>
+      <Select.ItemIndicator />
+    </>
+  )
+
+  if (item.href && !item.disabled) {
+    const { onClick: handleClick, ...itemProps } = mergeProps(
+      api.getItemProps({ item }),
+      props
+    )
+    return (
+      <SelectItemContext.Provider value={{ item }}>
+        <li className={wrapperClassName} ref={ref} role="none">
+          <a
+            {...(itemProps as ComponentPropsWithoutRef<"a">)}
+            className={styles.item({ className })}
+            href={item.href}
+            onClick={(event: ReactMouseEvent<HTMLAnchorElement>) => {
+              handleClick?.(event)
+              if (
+                navigate &&
+                !event.defaultPrevented &&
+                event.button === 0 &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey
+              ) {
+                event.preventDefault()
+                navigate({
+                  node: event.currentTarget,
+                  href: event.currentTarget.href,
+                  value: item.value,
+                })
+              }
+            }}
+            rel={
+              item.rel ??
+              (item.target === "_blank" ? "noopener noreferrer" : undefined)
+            }
+            target={item.target}
+          >
+            {content}
+          </a>
+        </li>
+      </SelectItemContext.Provider>
+    )
+  }
 
   return (
     <SelectItemContext.Provider value={{ item }}>
@@ -1135,16 +1238,7 @@ Select.Item = function SelectItem({
         ref={ref}
         {...mergeProps(api.getItemProps({ item }), props)}
       >
-        {children ?? (
-          <>
-            {item.icon ? <Select.ItemIcon /> : null}
-            <span className={styles.itemBody()}>
-              <Select.ItemText />
-              {item.description ? <Select.ItemDescription /> : null}
-            </span>
-            <Select.ItemIndicator />
-          </>
-        )}
+        {content}
       </li>
     </SelectItemContext.Provider>
   )
