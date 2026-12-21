@@ -1238,6 +1238,7 @@ Select.Item = function SelectItem({
               item.rel ??
               (item.target === "_blank" ? "noopener noreferrer" : undefined)
             }
+            tabIndex={-1}
             target={item.target}
           >
             {content}

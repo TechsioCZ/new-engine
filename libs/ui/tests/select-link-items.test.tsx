@@ -90,6 +90,7 @@ describe("Select link items", () => {
     const docs = options[0]
     expect(docs?.tagName).toBe("A")
     expect(docs?.getAttribute("href")).toBe("#docs")
+    expect(docs?.getAttribute("tabindex")).toBe("-1")
 
     const external = options[1]
     expect(external?.tagName).toBe("A")
