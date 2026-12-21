@@ -20,7 +20,7 @@ const meta: Meta<typeof SelectTemplate> = {
     docs: {
       description: {
         component:
-          "A ready-to-use Select with a props-only API for labels, validation and option rendering. Use it for standard form choices; use the compound Select when you need custom anatomy, Combobox for searchable choices, or RadioGroup for a few visible options. Canonical sizes are sm/md/lg; xs remains a compatibility alias.",
+          "A ready-to-use Select with a props-only API for labels, validation and option rendering. Options with href render as native links just like Select. Use it for standard form choices; use the compound Select when you need custom anatomy, Combobox for searchable choices, or RadioGroup for a few visible options. Canonical sizes are sm/md/lg; xs remains a compatibility alias.",
       },
     },
   },

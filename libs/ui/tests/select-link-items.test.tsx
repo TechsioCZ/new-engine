@@ -9,7 +9,7 @@ import { Select } from "../src/molecules/select"
 import type { SelectItem, SelectNavigateDetails } from "../src/molecules/select"
 
 const items: SelectItem[] = [
-  { label: "Docs", value: "docs", href: "/docs" },
+  { label: "Docs", value: "docs", href: "#docs" },
   {
     label: "External",
     value: "external",
@@ -89,7 +89,7 @@ describe("Select link items", () => {
 
     const docs = options[0]
     expect(docs?.tagName).toBe("A")
-    expect(docs?.getAttribute("href")).toBe("/docs")
+    expect(docs?.getAttribute("href")).toBe("#docs")
 
     const external = options[1]
     expect(external?.tagName).toBe("A")
@@ -182,5 +182,81 @@ describe("Select link items", () => {
     expect(navigate).toHaveBeenCalledWith(
       expect.objectContaining({ value: "docs" })
     )
+  })
+
+  it("preserves keyboard modifiers when Enter activates a link option", async () => {
+    const navigate = vi.fn()
+    const container = await mount(
+      <LinkSelect defaultHighlightedValue="docs" navigate={navigate} />
+    )
+    const listbox = container.querySelector<HTMLElement>('[role="listbox"]')
+    const docs = container.querySelector<HTMLAnchorElement>(
+      'a[role="option"][data-value="docs"]'
+    )
+    if (!listbox || !docs) {
+      throw new Error("Link option not rendered")
+    }
+    const clickEvents: MouseEvent[] = []
+    docs.addEventListener("click", (event) => {
+      clickEvents.push(event as MouseEvent)
+    })
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      metaKey: true,
+      shiftKey: true,
+      altKey: true,
+    })
+    await act(() => {
+      listbox.dispatchEvent(enter)
+    })
+    expect(enter.defaultPrevented).toBe(true)
+    expect(clickEvents).toHaveLength(1)
+    expect(clickEvents[0]?.ctrlKey).toBe(true)
+    expect(clickEvents[0]?.metaKey).toBe(true)
+    expect(clickEvents[0]?.shiftKey).toBe(true)
+    expect(clickEvents[0]?.altKey).toBe(true)
+    expect(clickEvents[0]?.defaultPrevented).toBe(false)
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it("activates a highlighted link option inside a shadow root", async () => {
+    const navigate = vi.fn()
+    const host = document.createElement("div")
+    document.body.append(host)
+    const shadow = host.attachShadow({ mode: "open" })
+    const container = document.createElement("div")
+    shadow.append(container)
+    const root = createRoot(container)
+    try {
+      await act(() => {
+        root.render(
+          <LinkSelect defaultHighlightedValue="docs" navigate={navigate} />
+        )
+      })
+      const listbox = container.querySelector<HTMLElement>('[role="listbox"]')
+      if (!listbox) {
+        throw new Error("Listbox not rendered")
+      }
+      const enter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      })
+      await act(() => {
+        listbox.dispatchEvent(enter)
+      })
+      expect(enter.defaultPrevented).toBe(true)
+      expect(navigate).toHaveBeenCalledWith(
+        expect.objectContaining({ value: "docs" })
+      )
+    } finally {
+      await act(() => {
+        root.unmount()
+      })
+      host.remove()
+    }
   })
 })

@@ -40,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A Select with a card trigger. Options carry an optional icon and description, sit in two columns by group, and links below the list stay outside the listbox.",
+          "A Select with a card trigger. Options carry an optional icon, description and href so they render as native links, sit in two columns by group, and links below the list stay outside the listbox.",
       },
     },
   },

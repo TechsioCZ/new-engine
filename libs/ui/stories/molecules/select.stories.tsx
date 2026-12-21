@@ -63,7 +63,7 @@ const meta: Meta<typeof Select> = {
 
 | Member | Contract and rendered/ref target |
 | --- | --- |
-| \`Select\` | Root provider and layout \`div\` (root \`ref\`); accepts required \`items\` collection. There is no \`Select.Root\`. |
+| \`Select\` | Root provider and layout \`div\` (root \`ref\`); accepts required \`items\` collection and optional \`navigate\` for link activation. There is no \`Select.Root\`. |
 | \`Select.Label\` | Visible \`label\` associated with the trigger; keep it under Select. |
 | \`Select.Control\` | Layout \`div\`; contains Trigger and optional sibling ClearTrigger, never nest ClearTrigger inside the trigger button. |
 | \`Select.Trigger\` | Focusable \`button\` / \`HTMLButtonElement\` ref. Caller \`aria-labelledby\` wins; an explicit \`aria-label\` omits the generated label reference. |
@@ -71,7 +71,7 @@ const meta: Meta<typeof Select> = {
 | \`Select.ClearTrigger\` | Optional clear \`button\` / \`HTMLButtonElement\` ref; sibling of Trigger. |
 | \`Select.Positioner\` | Floating layout \`div\` / \`HTMLDivElement\` ref wrapping Content; \`portalled={false}\` keeps it inline. |
 | \`Select.Content\` | Listbox \`ul\` / \`HTMLUListElement\` ref containing options. Keep under Positioner. |
-| \`Select.Item\` | Option \`li\` / \`HTMLLIElement\` ref; required \`item\` must belong to the root's \`items\`. An item with \`href\` renders its option as a native anchor inside \`role="none"\` \`li\`, so middle-click opens a new tab. Contains ItemText and optional ItemIndicator. |
+| \`Select.Item\` | Option \`li\` / \`HTMLLIElement\` ref; required \`item\` must belong to the root's \`items\`. An item with \`href\` renders its option as a native anchor inside \`role="none"\` \`li\`, so middle-click opens a new tab; the ref stays on that wrapper \`li\`. Contains ItemText and optional ItemIndicator. |
 | \`Select.ItemText\` / \`Select.ItemIndicator\` | Presentational text/indicator \`span\` parts inside Item. ItemText defaults to its item's label. |
 | \`Select.ItemIcon\` / \`Select.ItemDescription\` | Optional parts showing the item's \`icon\` and \`description\`. An Item without children renders them itself. |
 | \`Select.ValueIcon\` | The selected item's icon inside Trigger. |

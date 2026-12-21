@@ -106,6 +106,7 @@ validateStatus: default | error | success | warning
 value/defaultValue: string[]
 multiple, disabled, required, readOnly, closeOnSelect, loopFocus
 name, form, onValueChange, onOpenChange, onHighlightChange
+navigate: (details: { node: HTMLAnchorElement; href: string; value: string }) => void
 ```
 
 ## Core Patterns
@@ -149,7 +150,7 @@ text colour, so one class such as `className="text-tag-purple"` recolours it.
 </Select>
 ```
 
-Give every app a destination with `href` so the option renders as a native anchor: middle-click, Ctrl/Cmd-click and the context menu then open it in a new tab. The browser follows the href on a normal activation; pass `navigate` with `{ node, href, value }` to send primary clicks and Enter through your router instead. A disabled option drops its href.
+Give every app a destination with `href` so the option renders as a native anchor: middle-click, Ctrl/Cmd-click and the context menu then open it in a new tab. The browser follows the href on a normal activation; pass `navigate` with `{ node, href, value }` to send primary clicks and Enter through your router instead. Modified clicks and Enter shortcuts keep their native browser behavior. A disabled option drops its href.
 
 - `Select.Trigger appearance`: `outline` (default, the form field), `ghost` (inline, no frame) or `card`. Form fields always use `outline`; the other two show no validation.
 - `collapsed` leaves only the icon of a `card` trigger. The name and value stay available to assistive technology; pass `tooltip` so sighted users can read it too.

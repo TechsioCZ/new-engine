@@ -1058,12 +1058,28 @@ Select.Content = function SelectContent({
             highlighted?.href && !highlighted.disabled
               ? api.getItemProps({ item: highlighted }).id
               : undefined
+          // Find the option inside the listbox itself; ownerDocument lookup misses shadow roots.
           const target = id
-            ? event.currentTarget.ownerDocument.getElementById(id)
-            : null
+            ? [
+                ...event.currentTarget.querySelectorAll<HTMLElement>(
+                  '[role="option"]'
+                ),
+              ].find((option) => option.id === id)
+            : undefined
           if (target instanceof HTMLAnchorElement) {
             event.preventDefault()
-            target.click()
+            target.dispatchEvent(
+              new MouseEvent("click", {
+                bubbles: true,
+                cancelable: true,
+                button: 0,
+                view: event.currentTarget.ownerDocument.defaultView,
+                ctrlKey: event.ctrlKey,
+                metaKey: event.metaKey,
+                shiftKey: event.shiftKey,
+                altKey: event.altKey,
+              })
+            )
             return
           }
         }

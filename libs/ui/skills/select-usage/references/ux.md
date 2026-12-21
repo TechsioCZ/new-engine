@@ -64,8 +64,8 @@ switch labelled as one (an app switch or a breadcrumb level).
   identity; closing the list without choosing keeps the previous value
   ([Value lifecycle](../../ux-guidelines/references/value-lifecycle.md)).
 - A link option follows its `href` on primary activation; pass `navigate` to
-  route that through the app's router. Modified clicks keep the browser's
-  native link behaviour.
+  route that through the app's router. Modified clicks and Enter shortcuts keep
+  the browser's native link behaviour.
 - `items` is authoritative: a removed option clears its value instead of
   being replaced by another one. To keep showing a saved value that is no
   longer offered, the app keeps that item in `items` as `disabled`, explains
