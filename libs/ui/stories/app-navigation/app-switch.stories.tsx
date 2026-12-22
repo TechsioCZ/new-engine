@@ -6,6 +6,7 @@ import { Select } from "../../src/molecules/select"
 import { AppSwitch, apps, findApp } from "./app-switch"
 
 const onAppChange = fn()
+const onAppNavigate = fn()
 
 type AppSwitchStoryProps = {
   /** Application selected first. */
@@ -21,6 +22,7 @@ function AppSwitchExample({ collapsed, initialApp }: AppSwitchStoryProps) {
       <AppSwitch
         app={app}
         collapsed={collapsed}
+        navigate={onAppNavigate}
         onChange={(next) => {
           setApp(next)
           onAppChange(next.value)
@@ -38,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A Select with a card trigger. Options carry an optional icon and description, sit in two columns by group, and links below the list stay outside the listbox.",
+          "A Select with a card trigger. Options carry an optional icon, description and href so they render as native links, sit in two columns by group, and links below the list stay outside the listbox.",
       },
     },
   },
@@ -72,6 +74,12 @@ export const Open: Story = {
     await userEvent.click(canvas.getByRole("combobox", { name: /Application/ }))
     const listbox = canvasElement.ownerDocument.querySelector('[role="listbox"]')
     await waitFor(() => expect(listbox).toBeVisible())
+    const options = [...(listbox?.querySelectorAll('[role="option"]') ?? [])]
+    expect(options.length).toBeGreaterThan(0)
+    for (const option of options) {
+      expect(option.tagName).toBe("A")
+      await expect(option).toHaveAttribute("href")
+    }
   },
 }
 
