@@ -14,16 +14,7 @@ const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
 ### Carousel v1.5.1
-- The initial page is accessible in server HTML and during hydration. Off-screen slides remain inert, and measured visibility takes over after mount.
-
-### CascadeSelect v1.3.2
-- Read selected items from the current collection as derived by Zag 1.50 instead of writing obsolete selection state.
-
-### Menu v1.5.2
-- Pass selection modifiers through nested menus using the Zag 1.50 selection contract.
-
-### Combobox v1.9.2
-- Include keyboard modifiers in navigation details for pointer activation as well as keyboard activation.
+- The first visible slides are accessible in server HTML and during hydration. Off-screen slides remain inert. Once Zag scrolls to the requested page, measured visibility takes over.
 
 ### Pagination v2.0.1
 - Page links paint the base surface on the rounded link instead of the unrounded list item, so resting, selected, hover and disabled buttons no longer show square corners outside the border radius.

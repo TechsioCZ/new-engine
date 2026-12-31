@@ -38,22 +38,16 @@ const carouselMachine: typeof machine = {
     if (!state) {
       throw new Error("Missing Zag carousel context")
     }
-    // Before measurement Zag's snap points are slide indexes, not pixel offsets.
-    // Seed only the initial render; a measured empty viewport must stay empty.
-    const points = state.pageSnapPoints.initial ?? []
-    const page = Math.max(
-      0,
-      Math.min(state.page.initial ?? 0, points.length - 1)
-    )
-    const start = points[page] ?? 0
+    // The viewport starts at offset zero. Zag can only scroll to a requested
+    // page after mount, when trackSlideIntersections takes over visibility.
     const count = params.prop("autoSize")
       ? 1
       : Math.floor(params.prop("slidesPerPage"))
-    const length = Math.min(count, params.prop("slideCount") - start)
+    const length = Math.min(count, params.prop("slideCount"))
     return {
       ...state,
       slidesInView: params.bindable(() => ({
-        defaultValue: Array.from({ length }, (_, offset) => start + offset),
+        defaultValue: Array.from({ length }, (_, index) => index),
       })),
     }
   },

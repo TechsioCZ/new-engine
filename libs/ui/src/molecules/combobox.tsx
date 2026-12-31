@@ -2,7 +2,7 @@
  * Combobox — @techsio/ui-kit molecule.
  *
  * @component Combobox
- * @componentVersion v1.9.2
+ * @componentVersion v1.9.1
  * @skill combobox-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -353,12 +353,6 @@ function ComboboxOption<T>({
           ) {
             event.preventDefault()
             navigate({
-              modifiers: {
-                altKey: event.altKey,
-                ctrlKey: event.ctrlKey,
-                metaKey: event.metaKey,
-                shiftKey: event.shiftKey,
-              },
               node: event.currentTarget,
               href: event.currentTarget.href,
               value: item.value,
