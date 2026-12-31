@@ -13,6 +13,36 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Command v2.1.1
+- Focus the enabled command input on mount so the first keystroke filters actions. Ordinary suggestion fields no longer take focus just because their lists are open.
+
+### FileUpload v1.3.1
+- Validate the complete selection before committing it. Concurrent batches that exceed remaining capacity no longer partially enter form submissions.
+
+### Steps v2.0.1
+- Use the current step on the navigation button supplied by Zag, not the presentation item.
+
+### Toast v1.3.1
+- Keep keyboard focus on a neighbouring notification after dismissal and track layout changes in the correct toast region.
+
+### Tour v2.0.1
+- Use the named modal dialog role and native focus return. Target resolution accepts a configurable timeout in milliseconds.
+
+### Slider v1.5.1
+- Preserve small decimal steps in keyboard interaction, assistive technology and submitted values.
+
+### Carousel v1.5.1
+- The first visible slides are accessible in server HTML and during hydration. Off-screen slides remain inert. Once Zag scrolls to the requested page, measured visibility takes over.
+
+### CascadeSelect v1.3.2
+- Read selected items from the current collection as derived by Zag 1.50 instead of writing obsolete selection state.
+
+### Menu v1.5.2
+- Pass selection modifiers through nested menus. Keyboard link activation now closes the menu and restores trigger focus.
+
+### Combobox v1.9.2
+- Include keyboard modifiers in navigation details for pointer activation as well as keyboard activation.
+
 ### Pagination v2.0.1
 - Page links paint the base surface on the rounded link instead of the unrounded list item, so resting, selected, hover and disabled buttons no longer show square corners outside the border radius.
 

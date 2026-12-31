@@ -144,13 +144,17 @@ export const Playground: Story = {
 function LateTargetExample(props: Omit<TourRootProps, "children" | "steps">) {
   const target = useRef<HTMLButtonElement>(null)
   const [visible, setVisible] = useState(false)
+  const duration =
+    props.targetTimeout === undefined
+      ? "three seconds"
+      : `${props.targetTimeout} ms`
   const [status, setStatus] = useState("idle")
   const [cleanupCount, setCleanupCount] = useState(0)
   return (
     <div className="flex min-h-svh flex-col items-start gap-200 p-400 text-fg-primary">
       <h2 className="font-semibold text-xl">A target that appears later</h2>
       <p>
-        Click Start tour, then Reveal target within three seconds. The panel
+        Click Start tour, then Reveal target within {duration}. The panel
         appears only after the target exists. To test a missing target, start
         and wait: the status becomes not-found. Reveal the target and start
         again to retry.
@@ -166,8 +170,7 @@ function LateTargetExample(props: Omit<TourRootProps, "children" | "steps">) {
             id: "late",
             target: () => target.current,
             title: "The target is ready",
-            description:
-              "The tour waits for the element to appear, for up to three seconds.",
+            description: "The tour waited for this element before showing the panel.",
             effect({ show }) {
               show()
               return () => setCleanupCount((count) => count + 1)
@@ -198,7 +201,17 @@ function LateTargetExample(props: Omit<TourRootProps, "children" | "steps">) {
 }
 
 export const LateTarget: Story = {
-  parameters: { docs: { description: { story: "Wait for a target that mounts asynchronously rather than displaying a floating tip in the wrong place." } } },
+  argTypes: {
+    targetTimeout: { type: "number", control: { type: "number", min: 0 } },
+  },
+  parameters: {
+    controls: { include: [...meta.parameters.controls.include, "targetTimeout"] },
+    docs: {
+      description: {
+        story: "Wait for a target that mounts asynchronously rather than displaying a floating tip in the wrong place.",
+      },
+    },
+  },
   render: (args) => <LateTargetExample {...args} />,
 }
 
@@ -460,11 +473,19 @@ export const LongContent: Story = {
     </Tour>
   ),
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Start tour" }))
-    const panel = await within(canvasElement.ownerDocument.body).findByRole("alertdialog", { name: "A guide with longer content" })
-    const description = panel.querySelector<HTMLElement>('[data-part="description"]')
-    if (!description) throw new Error("Missing tour description")
-    await expect(description).toHaveAccessibleName("Tour guidance")
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Start tour" })
+    )
+    const panel = await within(canvasElement.ownerDocument.body).findByRole(
+      "dialog",
+      { name: "A guide with longer content" }
+    )
+    await expect(panel).toHaveAttribute("aria-modal", "true")
+    await expect(panel).toHaveAttribute("aria-live", "polite")
+    const description = within(panel).getByRole("group", {
+      name: "Tour guidance",
+    })
+    await expect(panel).toHaveAttribute("aria-describedby", description.id)
     await expect(description).toHaveAttribute("tabindex", "0")
     description.focus()
     await expect(description).toHaveFocus()
@@ -472,7 +493,9 @@ export const LongContent: Story = {
     for (const control of within(panel).getAllByRole("button")) {
       const rect = control.getBoundingClientRect()
       await expect(rect.top).toBeGreaterThanOrEqual(0)
-      await expect(rect.bottom).toBeLessThanOrEqual(canvasElement.ownerDocument.documentElement.clientHeight)
+      await expect(rect.bottom).toBeLessThanOrEqual(
+        canvasElement.ownerDocument.documentElement.clientHeight
+      )
     }
   },
 }

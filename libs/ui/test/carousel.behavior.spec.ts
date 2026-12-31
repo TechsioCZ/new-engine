@@ -32,6 +32,17 @@ for (const story of stories) {
         await expect(next).toBeEnabled()
         for (let index = 1; index < count; index++) {
           await next.click()
+          if (index === 1 && slidesPerPage === 1) {
+            // The initially exposed slide must give way to the measured one.
+            const items = page.locator('[data-part="item"]')
+            await expect(items.first()).toHaveAttribute("inert", "")
+            await expect(items.first()).toHaveAttribute("aria-hidden", "true")
+            await expect(items.nth(1)).not.toHaveAttribute("inert", "")
+            await expect(items.nth(1)).not.toHaveAttribute(
+              "aria-hidden",
+              "true"
+            )
+          }
           await expect(indicators.nth(index)).toHaveAttribute(
             "aria-current",
             "true"

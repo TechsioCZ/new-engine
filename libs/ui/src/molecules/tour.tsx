@@ -2,7 +2,7 @@
  * Tour — @techsio/ui-kit molecule.
  *
  * @component Tour
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill tour-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
@@ -99,7 +99,6 @@ export type TourRootProps = Omit<Props, "id" | "steps" | "stepId"> & {
 
 export function Tour({
   children,
-  getRootNode,
   id,
   onStatusChange,
   steps,
@@ -111,38 +110,25 @@ export function Tour({
   const effectCleanup = useRef<(() => void) | undefined>(undefined)
   const service: Service = useMachine(machine, {
     ...props,
-    // Zag 1.43.3 unconditionally clears inert for existing targets and skips
-    // late targets. Own both paths below so cleanup preserves application writes.
+    // Zag clears inert unconditionally on cleanup and skips late targets.
+    // Own both paths below so cleanup preserves application writes.
     preventInteraction: false,
     translations: {
       ...messages.tour.translations,
       ...definedEntries(props.translations),
     },
-    getRootNode,
     id: id ?? generatedId,
     steps: steps.map(prepareStep),
     onStatusChange(details) {
       if (details.status === "not-found") {
         effectCleanup.current?.()
       }
+      // Zag restores focus on terminal transitions, respecting focus moved
+      // outside the panel. Only an unmount mid-tour needs our own restoration.
       if (details.status === "started") {
-        const rootNode = getRootNode?.() ?? document
-        const activeElement =
-          "activeElement" in rootNode
-            ? rootNode.activeElement
-            : rootNode.ownerDocument?.activeElement
-        previousFocus.current =
-          activeElement instanceof HTMLElement ? activeElement : null
+        previousFocus.current = service.scope.getActiveElement()
       } else if (details.status !== "idle") {
-        // Zag 1.43.3 intentionally disables focus return between steps. Restore
-        // only when the entire tour ends, after its focus trap has been removed.
-        const target = previousFocus.current
         previousFocus.current = null
-        requestAnimationFrame(() => {
-          if (target?.isConnected) {
-            target.focus({ preventScroll: true })
-          }
-        })
       }
       onStatusChange?.(details)
     },
@@ -154,7 +140,7 @@ export function Tour({
   function prepareEffect(
     effect: NonNullable<TourStep["effect"]>
   ): NonNullable<TourStep["effect"]> {
-    // Zag 1.43.3 does not clean up the step effect on target timeout.
+    // TARGET.NOT_FOUND clears the step but leaves its effect registered.
     return (args) => {
       const cleanup = effect(args)
       let cleaned = false
@@ -178,13 +164,13 @@ export function Tour({
     if (event.defaultPrevented || props.keyboardNavigation === false) {
       return
     }
-    // Zag 1.43.3 navigates out of editors and checks LTR boundaries in RTL.
     if (
       event.target instanceof Element &&
       event.target.closest("input, textarea, select, [contenteditable='true']")
     ) {
       return
     }
+    // Zag checks LTR boundaries before flipping the arrow direction in RTL.
     const [nextKey, prevKey] =
       props.dir === "rtl"
         ? ["ArrowLeft", "ArrowRight"]
@@ -507,7 +493,6 @@ Tour.ActionTrigger = function TourActionTrigger({
   const {
     onClick: onMachineClick,
     disabled: machineDisabled,
-    "aria-label": machineLabel,
     ...machineProps
   } = api.getActionTriggerProps({
     action: { action, label: "" },
@@ -515,9 +500,6 @@ Tour.ActionTrigger = function TourActionTrigger({
   return (
     <Button
       {...mergeProps(props, machineProps)}
-      aria-label={
-        props["aria-label"] ?? (children == null ? machineLabel : undefined)
-      }
       disabled={disabled || machineDisabled}
       onClick={(event) => {
         onClick?.(event)

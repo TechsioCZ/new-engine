@@ -2,7 +2,7 @@
  * Steps — @techsio/ui-kit molecule.
  *
  * @component Steps
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill steps-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -263,7 +263,6 @@ function useStepsContext() {
 }
 
 type StepsItemContextValue = {
-  ariaCurrent?: ComponentPropsWithoutRef<"div">["aria-current"]
   index: number
   state: StepsItemState
 }
@@ -640,16 +639,10 @@ Steps.Item = function StepsItem({
 }: StepsItemProps) {
   const { api, styles } = useStepsContext()
   const state = api.getItemState({ index })
-  // Zag puts aria-current on the item, inside its role="tablist", where a
-  // tablist may not own it (axe aria-required-children). The item is layout
-  // only (role="presentation" below); the trigger carries the step state.
-  const { "aria-current": ariaCurrent, ...itemProps } = mergeProps(
-    props,
-    api.getItemProps({ index })
-  )
+  const itemProps = mergeProps(props, api.getItemProps({ index }))
 
   return (
-    <StepsItemContext.Provider value={{ ariaCurrent, index, state }}>
+    <StepsItemContext.Provider value={{ index, state }}>
       <li
         className={styles.item({ className })}
         ref={ref}
@@ -678,7 +671,7 @@ Steps.Trigger = function StepsTrigger({
   ...props
 }: StepsTriggerProps) {
   const { api, contentIndexes, styles } = useStepsContext()
-  const { ariaCurrent, index } = useStepsItemContext()
+  const { index } = useStepsItemContext()
   const triggerProps = api.getTriggerProps({ index })
   const {
     onClick: onTriggerClick,
@@ -705,7 +698,7 @@ Steps.Trigger = function StepsTrigger({
       aria-controls={
         contentIndexes.has(index) ? buttonProps["aria-controls"] : undefined
       }
-      aria-current={props["aria-current"] ?? ariaCurrent}
+      aria-current={props["aria-current"] ?? triggerProps["aria-current"]}
       data-disabled={isDisabled || undefined}
       disabled={isDisabled}
       onClick={(event) => {

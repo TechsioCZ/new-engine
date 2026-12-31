@@ -2,7 +2,7 @@
  * Carousel — @techsio/ui-kit molecule.
  *
  * @component Carousel
- * @componentVersion v1.5.0
+ * @componentVersion v1.5.1
  * @skill carousel-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -30,9 +30,27 @@ import { useUiMessages } from "../messages/ui-messages-provider"
 import { useUIDefaults } from "../theme/ui-provider"
 import { tv } from "../utils"
 
-/** Local integration fixes for Zag 1.45: observe current nodes and leave widget keys alone. */
+/** Keep slide visibility and focus in sync without capturing keys from nested widgets. */
 const carouselMachine: typeof machine = {
   ...machine,
+  context(params) {
+    const state = machine.context?.(params)
+    if (!state) {
+      throw new Error("Missing Zag carousel context")
+    }
+    // The viewport starts at offset zero. Zag can only scroll to a requested
+    // page after mount, when trackSlideIntersections takes over visibility.
+    const count = params.prop("autoSize")
+      ? 1
+      : Math.floor(params.prop("slidesPerPage"))
+    const length = Math.min(count, params.prop("slideCount"))
+    return {
+      ...state,
+      slidesInView: params.bindable(() => ({
+        defaultValue: Array.from({ length }, (_, index) => index),
+      })),
+    }
+  },
   implementations: {
     ...machine.implementations,
     effects: {

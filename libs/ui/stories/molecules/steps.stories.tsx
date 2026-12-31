@@ -233,6 +233,10 @@ export const Playground: Story = {
     const second = list.getByRole("button", { name: "Inputs" })
     await expect(list.getAllByRole("button")).toHaveLength(demoSteps.length)
     await expect(first).toHaveAttribute("aria-current", "step")
+    await expect(first).not.toHaveAttribute("aria-selected")
+    for (const item of list.getAllByRole("listitem")) {
+      await expect(item).not.toHaveAttribute("aria-current")
+    }
 
     await userEvent.click(second)
     await waitFor(() => {
@@ -252,6 +256,7 @@ export const Playground: Story = {
       await waitFor(() => expect(canvas.getByRole("group", { name })).toHaveFocus())
     }
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeDisabled()
+    await expect(list.queryByRole("button", { current: "step" })).toBeNull()
     await userEvent.click(canvas.getByRole("button", { name: "Back" }))
     await waitFor(() => expect(canvas.getByRole("group", { name: "Review" })).toHaveFocus())
     await expectResponsiveSteps(canvasElement)

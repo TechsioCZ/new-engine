@@ -5,7 +5,7 @@ description: >
   Zag.js-backed slides, images, controls, indicators, autoplay, sizing, aspect
   ratio, object fit, and framework image adapters.
 metadata:
-  component_version: "1.5.0"
+  component_version: "1.5.1"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -64,7 +64,7 @@ where actions and feedback live). This section applies them to `Carousel`.
 - `Carousel.Control controls="minimal"` places two opaque, bordered arrows over opposite ends of the viewport (top/bottom when vertical). Render only `Carousel.Previous` and `Carousel.Next` inside this layout; use standard controls when indicators are needed. No consumer color overrides are required over photography.
 - With `loop={false}`, the previous/next button at the corresponding boundary is natively disabled and exposes `aria-disabled`. Both buttons are disabled if there is only one navigable page, including when looping is enabled.
 - Give every carousel an `aria-label` ("Product photos") — several unnamed carousels on one page are indistinguishable regions.
-- Off-screen slides are `inert`; never rely on focusing content inside a hidden slide.
+- Server rendering exposes the first slides at scroll offset zero (one slide for automatic widths). After mount, Zag scrolls to the requested page and measured visibility takes over. Off-screen slides are `inert`; never rely on focusing content inside a hidden slide.
 - `Carousel.Indicator` is a 24 px target with an 8 px dot inside (`--size-carousel-indicator`, `--size-carousel-indicator-dot`). Passing `children` replaces the dot (e.g. numbered indicators); keep the button at least 24 px.
 
 **Behaviour (from the UX spec)**

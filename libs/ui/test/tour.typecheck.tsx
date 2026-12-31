@@ -13,7 +13,7 @@ export const tourSteps: TourStep[] = [
 ]
 
 export const tourContract = (
-  <Tour steps={tourSteps}>
+  <Tour steps={tourSteps} targetTimeout={1000}>
     <Tour.Trigger>Start tour</Tour.Trigger>
     <Tour.Portal>
       <Tour.Backdrop />
@@ -54,8 +54,8 @@ export const invalidControlledContract = (
 )
 
 export const invalidTimeoutContract = (
-  // @ts-expect-error Do not invent a configurable target timeout absent from the pinned machine.
-  <Tour steps={tourSteps} targetTimeout={1000}>
+  // @ts-expect-error Target resolution takes milliseconds, not a duration string.
+  <Tour steps={tourSteps} targetTimeout="1s">
     Content
   </Tour>
 )

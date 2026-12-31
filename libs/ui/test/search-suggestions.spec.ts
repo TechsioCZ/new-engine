@@ -23,6 +23,10 @@ async function openStory(page: Page, story: string) {
     .toBe("finished")
 }
 
+// Zag also creates document-wide live regions. Assert the visible popup's own messages.
+const popup = (page: Page) =>
+  page.locator('[data-scope="combobox"][data-part="content"]')
+
 test("input and trigger control the scrollable listbox", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 })
   await openStory(page, "molecules-combobox--sizes")
@@ -84,6 +88,26 @@ test("Playground waits for user input", async ({ page }) => {
   await expect(page.getByRole("combobox")).toHaveValue("")
   await expect(page.getByRole("listbox")).toBeHidden()
 })
+
+for (const story of [
+  "molecules-combobox--grouped",
+  "templates-searchsuggestions--grouped-results",
+]) {
+  test(`${story} opens without taking focus and shows the ring on keyboard input`, async ({
+    page,
+  }) => {
+    await openStory(page, story)
+    const input = page.getByRole("combobox")
+    const control = page.locator('[data-scope="combobox"][data-part="control"]')
+    await expect(page.getByRole("listbox")).toBeVisible()
+    await expect(input).not.toBeFocused()
+    await expect(control).toHaveCSS("outline-style", "none")
+
+    await input.press("ArrowDown")
+    await expect(input).toBeFocused()
+    await expect(control).not.toHaveCSS("outline-style", "none")
+  })
+}
 
 test("keyboard navigation skips disabled results and preserves the query", async ({
   page,
@@ -186,7 +210,9 @@ test("loading hides stale results from keyboard navigation", async ({
 }) => {
   await openStory(page, "templates-searchsuggestions--loading")
   const input = page.getByRole("combobox")
-  await expect(page.getByRole("status")).toContainText("Searching catalog")
+  await expect(popup(page).getByRole("status")).toContainText(
+    "Searching catalog"
+  )
   await expect(page.getByRole("option")).toHaveCount(0)
   const url = page.url()
   await input.click()
@@ -198,7 +224,7 @@ test("loading hides stale results from keyboard navigation", async ({
 
 test("error remains visible until the user retries", async ({ page }) => {
   await openStory(page, "templates-searchsuggestions--error-with-retry")
-  const alert = page.getByRole("alert")
+  const alert = popup(page).getByRole("alert")
   await expect(alert).toContainText("Search is temporarily unavailable")
   await page.waitForTimeout(700)
   await expect(alert).toBeVisible()

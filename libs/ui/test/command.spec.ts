@@ -1,14 +1,18 @@
 import { expect, test } from "@playwright/test"
 
-test("filters keywords before changing the current view", async ({ page }) => {
+test("accepts typing on mount and filters keywords before changing the view", async ({
+  page,
+}) => {
   await page.goto(
     "/iframe.html?id=molecules-command--playground&viewMode=story"
   )
   const input = page.getByRole("combobox", { name: "Actions" })
   await expect(input).toBeVisible()
+  await expect(input).toBeFocused()
+  await expect(input).not.toHaveCSS("outline-style", "none")
   await expect(page.getByRole("option")).toHaveCount(3)
 
-  await input.fill("invoice")
+  await page.keyboard.type("invoice")
   await expect(page.getByRole("option")).toHaveText(["Orders"])
   await expect(page.getByTestId("command-result")).toHaveText("Overview")
   await input.press("Enter")
