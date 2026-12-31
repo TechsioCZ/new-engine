@@ -2,7 +2,7 @@
  * Pagination — @techsio/ui-kit molecule.
  *
  * @component Pagination
- * @componentVersion v2.0.0
+ * @componentVersion v2.0.1
  * @skill pagination-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -66,16 +66,16 @@ export const paginationVariants = tv({
   variants: {
     appearance: {
       solid: {
-        item: "bg-pagination-bg-base",
         link: [
+          "bg-pagination-bg-base",
           "data-selected:border-pagination-border-active data-selected:bg-pagination-bg-active data-selected:text-pagination-fg-filled-active",
           "hover:border-pagination-border-hover hover:bg-pagination-bg-hover",
           "hover:text-pagination-fg-filled-active",
         ],
       },
       outline: {
-        item: "bg-pagination-bg-base",
         link: [
+          "bg-pagination-bg-base",
           "data-selected:border-pagination-border-active data-selected:text-pagination-fg-outlined-active",
           "hover:border-pagination-border-hover hover:text-pagination-fg-outlined-active",
         ],

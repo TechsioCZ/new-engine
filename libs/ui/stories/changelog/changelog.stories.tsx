@@ -13,6 +13,9 @@ import { Link } from "../../src/atoms/link"
 const CHANGELOG = `
 ## @techsio/ui-kit — Unreleased
 
+### Pagination v2.0.1
+- Page links paint the base surface on the rounded link instead of the unrounded list item, so resting, selected, hover and disabled buttons no longer show square corners outside the border radius.
+
 ### Select v1.7.0
 - \`SelectItem\` accepts \`href\`, \`target\` and \`rel\`. An option with \`href\` renders as a native anchor, so middle-click, Ctrl/Cmd-click and the context menu open it in a new tab. Primary activation follows the href; pass \`navigate\` to route it through the app's router instead. Disabled options drop the link. \`SelectTemplate\` inherits this automatically.
 
