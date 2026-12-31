@@ -274,11 +274,12 @@ export function FileUpload({
     type UploadParams = Parameters<typeof select>[0]
     const validateBatch = (
       params: UploadParams,
-      current: FileChangeDetails = {
+      existing?: FileChangeDetails
+    ): FileChangeDetails => {
+      const current = existing ?? {
         acceptedFiles: committedFiles.current,
         rejectedFiles: params.context.get("rejectedFiles"),
       }
-    ): FileChangeDetails => {
       // Zag 1.50 fills available slots with a prefix. Let Zag check every file
       // (including duplicates) without truncation, then fit the valid batch as a unit.
       const draft = { ...current, transforming: false }
@@ -307,17 +308,17 @@ export function FileUpload({
         },
       })
       const count = current.acceptedFiles.length
-      const acceptedFiles = draft.acceptedFiles.slice(count)
+      const additions = draft.acceptedFiles.slice(count)
       const { rejectedFiles } = draft
       const capacity =
         params.prop("maxFiles") - (params.computed("multiple") ? count : 0)
-      if (acceptedFiles.length > capacity) {
-        for (const file of acceptedFiles) {
+      if (additions.length > capacity) {
+        for (const file of additions) {
           rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
         }
         return { acceptedFiles: [], rejectedFiles }
       }
-      return { acceptedFiles, rejectedFiles }
+      return { acceptedFiles: additions, rejectedFiles }
     }
     const applyMutation = (action: typeof clear, params: UploadParams) => {
       mutationProposal.current = undefined

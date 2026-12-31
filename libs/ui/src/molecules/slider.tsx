@@ -13,8 +13,8 @@ import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
   connect as connectSlider,
   machine as sliderMachine,
-  type Service as SliderService,
 } from "@zag-js/slider"
+import type { Service as SliderService } from "@zag-js/slider"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type { ComponentPropsWithRef } from "react"
 import type { VariantProps } from "tailwind-variants"

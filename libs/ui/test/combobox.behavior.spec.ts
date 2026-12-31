@@ -12,6 +12,10 @@ async function openStory(page: Page, url: string) {
   )
 }
 
+// Zag also creates document-wide live regions. Assert the visible popup's own messages.
+const popup = (page: Page) =>
+  page.locator('[data-scope="combobox"][data-part="content"]')
+
 const nonEmptyAttribute = /.+/
 
 for (const opening of ["typing", "trigger", "keyboard"] as const) {
@@ -43,7 +47,7 @@ for (const opening of ["typing", "trigger", "keyboard"] as const) {
 
     await input.fill("zz")
     await expect(page.getByRole("option")).toHaveCount(0)
-    await expect(page.getByRole("status")).toContainText(
+    await expect(popup(page).getByRole("status")).toContainText(
       'No results found for "zz"'
     )
     await input.fill("")
@@ -77,7 +81,7 @@ test("loading does not let keyboard selection reach unrendered options", async (
   )
 
   const input = page.getByRole("combobox", { name: "Loading results" })
-  await expect(page.getByRole("status")).toBeVisible()
+  await expect(popup(page).getByRole("status")).toBeVisible()
   await expect(page.getByRole("option")).toHaveCount(0)
 
   await input.focus()
@@ -143,7 +147,7 @@ test("error does not let keyboard selection reach unrendered options", async ({
   )
 
   const input = page.getByRole("combobox", { name: "Search failed" })
-  await expect(page.getByRole("alert")).toBeVisible()
+  await expect(popup(page).getByRole("alert")).toBeVisible()
   await expect(page.getByRole("option")).toHaveCount(0)
 
   await input.focus()
@@ -305,5 +309,5 @@ test("external filtering displays only the latest debounced query", async ({
   await input.pressSequentially("ger")
   await expect(input).toHaveValue("ger")
   await expect(page.getByRole("option")).toHaveText(["Germany"])
-  await expect(page.getByRole("status")).toHaveCount(0)
+  await expect(popup(page).getByRole("status")).toHaveCount(0)
 })
