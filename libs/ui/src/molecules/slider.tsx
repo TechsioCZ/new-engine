@@ -2,7 +2,7 @@
  * Slider — @techsio/ui-kit molecule.
  *
  * @component Slider
- * @componentVersion v1.5.0
+ * @componentVersion v1.5.1
  * @skill slider-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -13,6 +13,7 @@ import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
   connect as connectSlider,
   machine as sliderMachine,
+  type Service as SliderService,
 } from "@zag-js/slider"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import type { ComponentPropsWithRef } from "react"
@@ -30,30 +31,64 @@ import { slugify, tv } from "../utils"
 // commits, outside the synchronous reset guard. Remember the reset projection.
 const sliderResetValues = new WeakMap<object, string>()
 
-// Shared lifecycle replaces Zag's nearest-fieldset approximation and eager reset.
-const nativeSliderMachine: typeof sliderMachine = {
-  ...sliderMachine,
-  implementations: {
-    ...sliderMachine.implementations,
-    actions: {
-      ...sliderMachine.implementations?.actions,
-      dispatchChangeEvent(params) {
-        const resetValue = sliderResetValues.get(params.context)
-        sliderResetValues.delete(params.context)
-        // Native form reset is silent; only user-driven values announce events.
-        if (resetValue === JSON.stringify(params.context.get("value"))) {
-          return
-        }
-        sliderMachine.implementations?.actions?.dispatchChangeEvent?.(params)
+// Zag tracks, writes and dispatches native input values from machine context.
+// Compare in public units too: a new scale can change the unit count without
+// changing the selection, or keep the same count for a different selection.
+function createSliderMachine(scale: number): typeof sliderMachine {
+  const actions = sliderMachine.implementations?.actions
+  type Context = SliderService["context"]
+  const formContext = (context: Context): Context => {
+    if (scale === 1) {
+      return context
+    }
+    const values = context.get("value").map((unit) => unit / scale)
+    return {
+      ...context,
+      get(key) {
+        const value = context.get(key)
+        return key === "value" ? (values as typeof value) : value
+      },
+      hash(key) {
+        return key === "value" ? values.join(",") : context.hash(key)
+      },
+    }
+  }
+
+  return {
+    ...sliderMachine,
+    watch(params) {
+      sliderMachine.watch?.({ ...params, context: formContext(params.context) })
+    },
+    implementations: {
+      ...sliderMachine.implementations,
+      actions: {
+        ...actions,
+        syncInputElements(params) {
+          actions?.syncInputElements?.({
+            ...params,
+            context: formContext(params.context),
+          })
+        },
+        dispatchChangeEvent(params) {
+          const resetValue = sliderResetValues.get(params.context)
+          sliderResetValues.delete(params.context)
+          if (resetValue === JSON.stringify(params.context.get("value"))) {
+            return
+          }
+          actions?.dispatchChangeEvent?.({
+            ...params,
+            context: formContext(params.context),
+          })
+        },
+      },
+      effects: {
+        ...sliderMachine.implementations?.effects,
+        trackFormControlState() {
+          /* Shared lifecycle below owns disabled and reset behavior. */
+        },
       },
     },
-    effects: {
-      ...sliderMachine.implementations?.effects,
-      trackFormControlState() {
-        /* Shared lifecycle below owns disabled and reset behavior. */
-      },
-    },
-  },
+  }
 }
 
 const sliderVariants = tv({
@@ -257,15 +292,6 @@ const ariaNumber = (value: number): number => {
   return `${sign}${decimal}` as unknown as number
 }
 
-const snapToStep = (value: number, min: number, step: number) => {
-  const snappedValue = Math.round((value - min) / step) * step + min
-  const precision = Math.min(
-    100,
-    Math.max(countDecimals(min), countDecimals(step))
-  )
-  return Number(snappedValue.toFixed(precision))
-}
-
 const resolveThumbCount = (
   value: number[] | undefined,
   defaultValue: number[] | undefined
@@ -281,11 +307,17 @@ const resolveThumbCount = (
   return 2
 }
 
-type ResolvedSliderConfig = {
-  min: number
-  max: number
-  step: number
-  minStepsBetweenThumbs: number
+// Zag 1.50 snaps props and keyboard moves using the decimal point in
+// String(step). Use integer units for exponent-sized steps only when the
+// entire range can be represented safely in those units.
+function sliderScale(min: number, max: number, step: number) {
+  if (step >= 1e-6) {
+    return 1
+  }
+  const scale =
+    10 ** Math.max(countDecimals(min), countDecimals(max), countDecimals(step))
+  const magnitude = Math.max(Math.abs(min), Math.abs(max), max - min, step)
+  return magnitude * scale <= Number.MAX_SAFE_INTEGER ? scale : 1
 }
 
 const resolveSliderConfig = (
@@ -294,18 +326,20 @@ const resolveSliderConfig = (
   step: number | undefined,
   minStepsBetweenThumbs: number | undefined,
   thumbCount: number
-): ResolvedSliderConfig => {
+) => {
   const resolvedMin = resolveFiniteNumber(min, 0)
   const resolvedStepCandidate = resolveFiniteNumber(step, 1)
   const resolvedStep = resolvedStepCandidate > 0 ? resolvedStepCandidate : 1
   const maxCandidate = resolveFiniteNumber(max, resolvedMin + resolvedStep)
   const resolvedMax =
     maxCandidate > resolvedMin ? maxCandidate : resolvedMin + resolvedStep
-  const span = resolvedMax - resolvedMin
-  const stepsInSpan = Math.max(
-    0,
-    Math.floor((span + Number.EPSILON) / resolvedStep)
-  )
+  const scale = sliderScale(resolvedMin, resolvedMax, resolvedStep)
+  const toUnit = (value: number) =>
+    scale === 1 ? value : Math.round(value * scale)
+  const unitMin = toUnit(resolvedMin)
+  const unitMax = toUnit(resolvedMax)
+  const unitStep = toUnit(resolvedStep)
+  const stepsInSpan = Math.floor((unitMax - unitMin + Number.EPSILON) / unitStep)
   const maxMinStepsBetweenThumbs =
     thumbCount > 1 ? Math.floor(stepsInSpan / (thumbCount - 1)) : 0
   const normalizedMinSteps = Math.trunc(
@@ -320,7 +354,10 @@ const resolveSliderConfig = (
   return {
     min: resolvedMin,
     max: resolvedMax,
-    step: resolvedStep,
+    scale,
+    unitMin,
+    unitMax,
+    unitStep,
     minStepsBetweenThumbs: resolvedMinStepsBetweenThumbs,
   }
 }
@@ -344,80 +381,6 @@ const createFallbackValues = (
     const ratio = index / (thumbCount - 1)
     return min + span * ratio
   })
-}
-
-const normalizeSliderValues = (
-  values: number[] | undefined,
-  fallbackValues: number[],
-  config: ResolvedSliderConfig
-): number[] => {
-  const sourceValues =
-    Array.isArray(values) && values.length > 0 ? values : fallbackValues
-  const normalizedValues = sourceValues
-    .slice(0, fallbackValues.length)
-    .map((rawValue, index) => {
-      const fallbackValue = fallbackValues[index] ?? config.min
-      const safeValue = resolveFiniteNumber(rawValue, fallbackValue)
-      const snappedValue = snapToStep(safeValue, config.min, config.step)
-      return clampNumber(snappedValue, config.min, config.max)
-    })
-
-  while (normalizedValues.length < fallbackValues.length) {
-    normalizedValues.push(fallbackValues[normalizedValues.length] ?? config.min)
-  }
-
-  normalizedValues.sort((left, right) => left - right)
-
-  const gap = config.minStepsBetweenThumbs * config.step
-
-  for (let index = 0; index < normalizedValues.length; index += 1) {
-    const currentValue = normalizedValues[index] ?? config.min
-    const minAllowed =
-      index === 0
-        ? config.min
-        : (normalizedValues[index - 1] ?? config.min) + gap
-    normalizedValues[index] = Math.max(currentValue, minAllowed)
-  }
-
-  for (let index = normalizedValues.length - 1; index >= 0; index -= 1) {
-    const currentValue = normalizedValues[index] ?? config.max
-    const maxAllowed =
-      index === normalizedValues.length - 1
-        ? config.max
-        : (normalizedValues[index + 1] ?? config.max) - gap
-    normalizedValues[index] = Math.min(currentValue, maxAllowed)
-  }
-
-  return normalizedValues.map((rawValue, index) => {
-    const minAllowed =
-      index === 0
-        ? config.min
-        : (normalizedValues[index - 1] ?? config.min) + gap
-    const maxAllowed =
-      index === normalizedValues.length - 1
-        ? config.max
-        : (normalizedValues[index + 1] ?? config.max) - gap
-    const safeValue = rawValue ?? fallbackValues[index] ?? config.min
-    const snappedValue = snapToStep(safeValue, config.min, config.step)
-
-    return clampNumber(snappedValue, minAllowed, maxAllowed)
-  })
-}
-
-const apiValueFallback = (
-  value: number[] | undefined,
-  defaultValue: number[] | undefined,
-  fallbackValues: number[]
-) => {
-  if (Array.isArray(value) && value.length > 0) {
-    return value
-  }
-
-  if (Array.isArray(defaultValue) && defaultValue.length > 0) {
-    return defaultValue
-  }
-
-  return fallbackValues
 }
 
 export function Slider({
@@ -462,7 +425,6 @@ export function Slider({
   )
   const generatedId = useId()
   const disabledProbeRef = useRef<HTMLInputElement>(null)
-  const resetting = useRef(false)
   const [disabledElement, setDisabledElement] =
     useState<HTMLInputElement | null>(null)
   const disabled = useEffectiveDisabled(disabledElement, explicitDisabled)
@@ -477,7 +439,10 @@ export function Slider({
     disabled || readOnly || disabledProbeRef.current?.matches(":disabled")
   const uniqueId = id || generatedId
   const helpTextId = `${uniqueId}-help`
-  const thumbCount = resolveThumbCount(value, defaultValue)
+  // Keep the uncontrolled selection in public units across precision changes.
+  const [initialValue] = useState(defaultValue)
+  const [selection, setSelection] = useState(initialValue)
+  const thumbCount = resolveThumbCount(value, initialValue)
   const resolvedConfig = resolveSliderConfig(
     min,
     max,
@@ -490,18 +455,16 @@ export function Slider({
     resolvedConfig.min,
     resolvedConfig.max
   )
-  const isControlled = value !== undefined
-  const resolvedValue = isControlled
-    ? normalizeSliderValues(value, fallbackValues, resolvedConfig)
-    : undefined
-  const resolvedDefaultValue = isControlled
-    ? undefined
-    : normalizeSliderValues(defaultValue, fallbackValues, resolvedConfig)
-  const valueTextValues = apiValueFallback(
-    resolvedValue,
-    resolvedDefaultValue,
-    fallbackValues
-  )
+  const { scale } = resolvedConfig
+  const fromUnit = (unit: number) => unit / scale
+  const nativeSliderMachine = useMemo(() => createSliderMachine(scale), [scale])
+  // Supply one finite, bounded value per thumb. Zag 1.50 then snaps, sorts
+  // and enforces the minimum gap for both selections and reset defaults.
+  const toUnits = (values: number[]) =>
+    fallbackValues.map((fallback, index) => {
+      const safe = resolveFiniteNumber(values[index], fallback)
+      return clampNumber(safe, resolvedConfig.min, resolvedConfig.max) * scale
+    })
 
   useEffect(() => {
     if (
@@ -524,60 +487,60 @@ export function Slider({
     name,
     form,
     "aria-label": ariaLabel,
-    getAriaValueText:
-      getAriaValueText ?? (({ value: thumbValue }) => formatValue(thumbValue)),
-    value: resolvedValue,
-    defaultValue: resolvedDefaultValue,
-    min: resolvedConfig.min,
-    max: resolvedConfig.max,
+    getAriaValueText: ({ value: unit, index }) => {
+      const thumbValue = fromUnit(unit)
+      return getAriaValueText
+        ? getAriaValueText({ value: thumbValue, index })
+        : formatValue(thumbValue)
+    },
+    value: toUnits(value ?? selection),
+    defaultValue: toUnits(initialValue),
+    min: resolvedConfig.unitMin,
+    max: resolvedConfig.unitMax,
     origin,
     thumbAlignment,
-    step: resolvedConfig.step,
+    step: resolvedConfig.unitStep,
     minStepsBetweenThumbs: resolvedConfig.minStepsBetweenThumbs,
     disabled,
     readOnly,
     dir,
     orientation,
     onValueChange: (details) => {
-      if (!(resetting.current || interactionBlocked())) {
-        onChange?.(details.value)
+      if (interactionBlocked()) {
+        return
       }
+      const next = details.value.map(fromUnit)
+      if (value === undefined) {
+        setSelection(next)
+      }
+      onChange?.(next)
     },
     onValueChangeEnd: (details) => {
-      if (!(resetting.current || interactionBlocked())) {
-        onChangeEnd?.(details.value)
+      if (!interactionBlocked()) {
+        onChangeEnd?.(details.value.map(fromUnit))
       }
     },
   })
 
   const api = connectSlider(service, normalizeProps)
+  const values = api.value.map(fromUnit)
   const reset = useRef<() => void>(() => {})
   reset.current = () => {
-    resetting.current = true
-    try {
-      if (!isControlled) {
-        const initial = service.context.initial("value")
-        if (
-          JSON.stringify(initial) !==
-          JSON.stringify(service.context.get("value"))
-        ) {
-          sliderResetValues.set(service.context, JSON.stringify(initial))
-        }
-        service.context.set("value", initial)
+    const restored =
+      value === undefined ? service.prop("defaultValue") : api.value
+    if (value === undefined) {
+      if (JSON.stringify(restored) !== JSON.stringify(api.value)) {
+        sliderResetValues.set(service.context, JSON.stringify(restored))
       }
-      // Reconcile native inputs even when controlled state did not rerender.
-      const inputs =
-        disabledProbeRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
-          "input[hidden]"
-        ) ?? []
-      const restored = isControlled
-        ? resolvedValue
-        : service.context.get("value")
-      for (const [index, input] of [...inputs].entries()) {
-        input.value = String(restored?.[index] ?? "")
-      }
-    } finally {
-      resetting.current = false
+      setSelection(restored.map(fromUnit))
+    }
+    // Reconcile native inputs even when controlled state did not rerender.
+    const inputs =
+      disabledProbeRef.current?.parentElement?.querySelectorAll<HTMLInputElement>(
+        "input[hidden]"
+      ) ?? []
+    for (const [index, input] of [...inputs].entries()) {
+      input.value = String(fromUnit(restored[index] ?? 0))
     }
   }
   useEffect(() => {
@@ -642,8 +605,8 @@ export function Slider({
             <output className={valueSlot()} {...api.getValueTextProps()}>
               <b>
                 {formatRangeText
-                  ? formatRangeText(api.value ?? valueTextValues)
-                  : (api.value ?? valueTextValues).map(formatValue).join(" – ")}
+                  ? formatRangeText(values)
+                  : values.map(formatValue).join(" – ")}
               </b>{" "}
             </output>
           )}
@@ -682,7 +645,8 @@ export function Slider({
                   <div
                     className={marker()}
                     key={slugify(`marker-${markerValue}`)}
-                    {...api.getMarkerProps({ value: markerValue })}
+                    {...api.getMarkerProps({ value: markerValue * scale })}
+                    data-value={markerValue}
                   >
                     {/* hide first and last marker line, if thumb alignmetn is center */}
                     {!(
@@ -706,7 +670,7 @@ export function Slider({
             </div>
           )}
         </div>
-        {api.value.map((_, index) => (
+        {values.map((thumbValue, index) => (
           <div
             className={thumb()}
             // thumb indices are stable value positions, not reorderable items.
@@ -733,15 +697,16 @@ export function Slider({
               ariaLabel?.[index] ? undefined : api.getLabelProps().id
             }
             aria-readonly={readOnly || undefined}
-            aria-valuemax={ariaNumber(api.getThumbMax(index))}
-            aria-valuemin={ariaNumber(api.getThumbMin(index))}
-            aria-valuenow={ariaNumber(api.value[index] ?? 0)}
+            aria-valuemax={ariaNumber(fromUnit(api.getThumbMax(index)))}
+            aria-valuemin={ariaNumber(fromUnit(api.getThumbMin(index)))}
+            aria-valuenow={ariaNumber(thumbValue)}
             data-readonly={readOnly ? "" : undefined}
             role="slider"
             tabIndex={api.getThumbProps({ index }).tabIndex}
           >
             <input
               {...api.getHiddenInputProps({ index })}
+              defaultValue={thumbValue}
               disabled={disabled}
             />
           </div>

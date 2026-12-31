@@ -2,7 +2,7 @@
  * FileUpload — @techsio/ui-kit molecule.
  *
  * @component FileUpload
- * @componentVersion v1.3.0
+ * @componentVersion v1.3.1
  * @skill file-upload-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -15,7 +15,6 @@ import {
 } from "@zag-js/file-upload"
 import type {
   FileChangeDetails,
-  FileRejection,
   Api as FileUploadApi,
   ItemType as FileUploadItemType,
   Machine as FileUploadMachine,
@@ -263,8 +262,8 @@ export function FileUpload({
     []
   )
   const processingFailed = messages.fileUpload.processingFailed
-  // Override only the async acceptance action: the upstream action validates
-  // before awaiting, then appends stale batches without checking current capacity.
+  // Stage selections before publishing them: concurrent transforms can change
+  // the available capacity between validation and commit.
   const coordinatedMachine = useMemo<FileUploadMachine>(() => {
     const actions = fileUploadMachine.implementations?.actions
     if (!(actions?.setEventFiles && actions.clearFiles)) {
@@ -272,17 +271,74 @@ export function FileUpload({
     }
     const select = actions.setEventFiles
     const clear = actions.clearFiles
-    const replace = actions.setFiles
-    const applyMutation = (
-      action: typeof clear,
-      params: Parameters<typeof clear>[0]
-    ) => {
+    type UploadParams = Parameters<typeof select>[0]
+    const validateBatch = (
+      params: UploadParams,
+      current: FileChangeDetails = {
+        acceptedFiles: committedFiles.current,
+        rejectedFiles: params.context.get("rejectedFiles"),
+      }
+    ): FileChangeDetails => {
+      // Zag 1.50 fills available slots with a prefix. Let Zag check every file
+      // (including duplicates) without truncation, then fit the valid batch as a unit.
+      const draft = { ...current, transforming: false }
+      const computed = {
+        multiple: true,
+        acceptAttr: params.computed("acceptAttr"),
+      }
+      select({
+        ...params,
+        computed: (key) => computed[key],
+        prop(key) {
+          const value = params.prop(key)
+          if (key === "transformFiles") {
+            return undefined as typeof value
+          }
+          return key === "maxFiles"
+            ? (Number.POSITIVE_INFINITY as typeof value)
+            : value
+        },
+        context: {
+          ...params.context,
+          get: (key) => draft[key],
+          set(key, next) {
+            draft[key] = typeof next === "function" ? next(draft[key]) : next
+          },
+        },
+      })
+      const count = current.acceptedFiles.length
+      const acceptedFiles = draft.acceptedFiles.slice(count)
+      const { rejectedFiles } = draft
+      const capacity =
+        params.prop("maxFiles") - (params.computed("multiple") ? count : 0)
+      if (acceptedFiles.length > capacity) {
+        for (const file of acceptedFiles) {
+          rejectedFiles.push({ file, errors: ["TOO_MANY_FILES"] })
+        }
+        return { acceptedFiles: [], rejectedFiles }
+      }
+      return { acceptedFiles, rejectedFiles }
+    }
+    const applyMutation = (action: typeof clear, params: UploadParams) => {
       mutationProposal.current = undefined
       try {
         action(params)
       } finally {
         mutationProposal.current = undefined
       }
+    }
+    const commitBatch = (params: UploadParams, batch: FileChangeDetails) => {
+      applyMutation(({ context, computed }) => {
+        if (batch.acceptedFiles.length) {
+          context.set(
+            "acceptedFiles",
+            computed("multiple")
+              ? [...committedFiles.current, ...batch.acceptedFiles]
+              : batch.acceptedFiles
+          )
+        }
+        context.set("rejectedFiles", batch.rejectedFiles)
+      }, params)
     }
     return {
       ...fileUploadMachine,
@@ -296,9 +352,14 @@ export function FileUpload({
             interaction.current.pending.clear()
             params.context.set("transforming", false)
             setProcessingError(undefined)
-            if (replace) {
-              applyMutation(replace, params)
-            }
+            const batch = validateBatch(params, {
+              acceptedFiles: [],
+              rejectedFiles: [],
+            })
+            applyMutation(({ context }) => {
+              context.set("acceptedFiles", batch.acceptedFiles)
+              context.set("rejectedFiles", batch.rejectedFiles)
+            }, params)
           },
           clearFiles(params) {
             interaction.current.epoch += 1
@@ -326,72 +387,16 @@ export function FileUpload({
             }
             const { context, prop } = params
             const transform = prop("transformFiles")
-            const withoutTransform: typeof prop = (key) => {
-              const value = prop(key)
-              return key === "transformFiles"
-                ? (undefined as typeof value)
-                : value
-            }
-            const latestContext: typeof context = {
-              ...context,
-              get: (key) => {
-                const value = context.get(key)
-                return key === "acceptedFiles"
-                  ? (committedFiles.current as typeof value)
-                  : value
-              },
-              set: (key, next) => {
-                if (key === "acceptedFiles") {
-                  const value =
-                    typeof next === "function"
-                      ? next(committedFiles.current as never)
-                      : next
-                  context.set(key, value)
-                } else {
-                  context.set(key, next)
-                }
-              },
-            }
+            const provisional = validateBatch(params)
             if (!transform) {
-              applyMutation(select, params)
+              commitBatch(params, provisional)
               return
             }
             const epoch = interaction.current.epoch
             interaction.current.selection += 1
             const selection = interaction.current.selection
             const token = Symbol("file-batch")
-            // Run the machine's validator without publishing the provisional collection.
-            const provisional: FileChangeDetails = {
-              acceptedFiles: committedFiles.current,
-              rejectedFiles: context.get("rejectedFiles"),
-            }
-            const current = provisional.acceptedFiles
-            select({
-              ...params,
-              prop: withoutTransform,
-              context: {
-                ...context,
-                set(key, next) {
-                  if (key === "transforming") {
-                    return
-                  }
-                  const previous =
-                    key === "acceptedFiles"
-                      ? provisional.acceptedFiles
-                      : provisional.rejectedFiles
-                  const value =
-                    typeof next === "function" ? next(previous as never) : next
-                  if (key === "acceptedFiles") {
-                    provisional.acceptedFiles = value as File[]
-                  } else {
-                    provisional.rejectedFiles = value as FileRejection[]
-                  }
-                },
-              },
-            })
-            const files = provisional.acceptedFiles.filter(
-              (file) => !current.includes(file)
-            )
+            const files = provisional.acceptedFiles
             const fresh = () =>
               !(
                 interaction.current.blocked ||
@@ -415,24 +420,12 @@ export function FileUpload({
                 if (!fresh()) {
                   return
                 }
-                // Re-run all constraints atomically against the latest collection.
-                applyMutation(
-                  (commitParams) => {
-                    select(commitParams)
-                    if (provisional.rejectedFiles.length) {
-                      context.set("rejectedFiles", [
-                        ...context.get("rejectedFiles"),
-                        ...provisional.rejectedFiles,
-                      ])
-                    }
-                  },
-                  {
-                    ...params,
-                    context: latestContext,
-                    event: { ...params.event, files: transformed },
-                    prop: withoutTransform,
-                  }
-                )
+                const batch = validateBatch({
+                  ...params,
+                  event: { ...params.event, files: transformed },
+                })
+                batch.rejectedFiles.push(...provisional.rejectedFiles)
+                commitBatch(params, batch)
               })
               .catch(() => {
                 if (fresh()) {

@@ -85,6 +85,26 @@ test("Playground waits for user input", async ({ page }) => {
   await expect(page.getByRole("listbox")).toBeHidden()
 })
 
+for (const story of [
+  "molecules-combobox--grouped",
+  "templates-searchsuggestions--grouped-results",
+]) {
+  test(`${story} opens without taking focus and shows the ring on keyboard input`, async ({
+    page,
+  }) => {
+    await openStory(page, story)
+    const input = page.getByRole("combobox")
+    const control = page.locator('[data-scope="combobox"][data-part="control"]')
+    await expect(page.getByRole("listbox")).toBeVisible()
+    await expect(input).not.toBeFocused()
+    await expect(control).toHaveCSS("outline-style", "none")
+
+    await input.press("ArrowDown")
+    await expect(input).toBeFocused()
+    await expect(control).not.toHaveCSS("outline-style", "none")
+  })
+}
+
 test("keyboard navigation skips disabled results and preserves the query", async ({
   page,
 }) => {

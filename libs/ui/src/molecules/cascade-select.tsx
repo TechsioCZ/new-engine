@@ -2,7 +2,7 @@
  * CascadeSelect — @techsio/ui-kit molecule.
  *
  * @component CascadeSelect
- * @componentVersion v1.3.1
+ * @componentVersion v1.3.2
  * @skill cascade-select-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -467,24 +467,13 @@ export function CascadeSelect({
       : undefined
   }, [])
 
-  // Zag caches nodes and index paths but does not watch collection replacement.
-  // Refresh metadata without emitting a value-change event for a rename/reorder.
-  const valueKey = JSON.stringify(effectiveValue)
+  // Zag derives selected nodes from the collection. Only the highlight is cached.
   const highlightKey = JSON.stringify(controlledHighlight)
   // useMachine returns a new service object on every render. Its context and
   // send function are stable; subscribing to the service itself repeatedly
   // writes fresh arrays and can overwrite a keyboard transition mid-flight.
   const { context: machineContext, send } = service
   useEffect(() => {
-    const paths = JSON.parse(valueKey) as string[][]
-    machineContext.set(
-      "valueIndexPath",
-      paths.map((path) => resolvePath(items, path).indices)
-    )
-    machineContext.set(
-      "selectedItems",
-      paths.map((path) => resolvePath(items, path).nodes)
-    )
     const highlighted = JSON.parse(highlightKey) as string[]
     const resolved = resolvePath(items, highlighted)
     if (
@@ -500,7 +489,7 @@ export function CascadeSelect({
       machineContext.set("highlightedIndexPath", resolved.indices)
       machineContext.set("highlightedItems", resolved.nodes)
     }
-  }, [items, machineContext, send, valueKey, highlightKey])
+  }, [items, machineContext, send, highlightKey])
   const styles = cascadeSelectVariants({ size })
 
   return (

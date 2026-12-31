@@ -1446,6 +1446,19 @@ export const BatchRegressions: Story = {
     await expect(
       canvas.getAllByText("The maximum number of files would be exceeded.")
     ).toHaveLength(2)
+    // Only valid files count against capacity: one can still fill the last slot.
+    await userEvent.upload(picker, [
+      createTextFile("fits.txt"),
+      new File([new Uint8Array(101)], "oversized.txt", { type: "text/plain" }),
+    ])
+    await canvas.findByText("Processing batches")
+    await expect(names()).toEqual(["three.txt", "four.txt"])
+    await userEvent.click(canvas.getByRole("button", { name: "Finish oldest" }))
+    await canvas.findByText("Batches settled")
+    await expect(names()).toEqual(["three.txt", "four.txt", "fits.txt"])
+    await expect(
+      canvas.getByText("This file is too large. Choose a smaller file.")
+    ).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "Clear via API" }))
     await userEvent.upload(picker, files(["late.txt"]))
     await canvas.findByText("Processing batches")

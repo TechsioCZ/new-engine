@@ -2,7 +2,7 @@
  * Toast — @techsio/ui-kit molecule.
  *
  * @component Toast
- * @componentVersion v1.3.0
+ * @componentVersion v1.3.1
  * @skill toast-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -204,44 +204,51 @@ export function ToastProvider({ children }: PropsWithChildren) {
 // Create the global toast store
 export const toaster = createToaster()
 
-// Zag 1.x uses a placement-only region ID. Namespace both the rendered ID
-// and the two region lookups so separate stores can coexist in Docs without
-// breaking notification keyboard focus or dismissable-layer membership.
+// Zag names regions by placement alone. Scope every region lookup to this
+// store, including 1.50's dismissal focus transfer and layout tracking.
+function regionScope(
+  scope: toast.GroupService["scope"]
+): toast.GroupService["scope"] {
+  return {
+    ...scope,
+    getById: (id) =>
+      scope.getById(
+        id.startsWith("toast-group:") ? `toast-group:${scope.id}` : id
+      ),
+  }
+}
+
+const groupActions = toast.group.machine.implementations?.actions
 const scopedGroupMachine: typeof toast.group.machine = {
   ...toast.group.machine,
   implementations: {
     ...toast.group.machine.implementations,
     actions: {
-      ...toast.group.machine.implementations?.actions,
+      ...groupActions,
       focusRegionEl(params) {
-        if (params.context.get("toasts").length === 0) {
-          return
+        if (params.context.get("toasts").length > 0) {
+          groupActions?.focusRegionEl?.({
+            ...params,
+            scope: regionScope(params.scope),
+          })
         }
-        toast.group.machine.implementations?.actions?.focusRegionEl?.({
-          ...params,
-          scope: {
-            ...params.scope,
-            getById: (id) =>
-              params.scope.getById(
-                id.startsWith("toast-group:")
-                  ? `toast-group:${params.scope.id}`
-                  : id
-              ),
-          },
-        })
       },
       setDismissableBranch(params) {
-        toast.group.machine.implementations?.actions?.setDismissableBranch?.({
+        groupActions?.setDismissableBranch?.({
           ...params,
-          scope: {
-            ...params.scope,
-            getById: (id) =>
-              params.scope.getById(
-                id.startsWith("toast-group:")
-                  ? `toast-group:${params.scope.id}`
-                  : id
-              ),
-          },
+          scope: regionScope(params.scope),
+        })
+      },
+      moveFocusOnDismiss(params) {
+        groupActions?.moveFocusOnDismiss?.({
+          ...params,
+          scope: regionScope(params.scope),
+        })
+      },
+      waitForLayoutSettle(params) {
+        groupActions?.waitForLayoutSettle?.({
+          ...params,
+          scope: regionScope(params.scope),
         })
       },
     },

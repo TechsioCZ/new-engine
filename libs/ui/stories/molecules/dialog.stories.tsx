@@ -512,9 +512,8 @@ export const Modeless: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const page = within(canvasElement.ownerDocument.body)
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Open activity window" })
-    )
+    const trigger = canvas.getByRole("button", { name: "Open activity window" })
+    await userEvent.click(trigger)
     const dialog = await page.findByRole("dialog", { name: "Recent activity" })
     await expect(dialog).toHaveAttribute("aria-modal", "false")
     await userEvent.click(
@@ -524,6 +523,7 @@ export const Modeless: Story = {
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Close dialog" })
     )
+    await waitFor(() => expect(trigger).toHaveFocus())
   },
 }
 

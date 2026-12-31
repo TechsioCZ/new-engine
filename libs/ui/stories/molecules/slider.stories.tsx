@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react"
 import { useRef, useState } from "react"
-import { expect, userEvent, waitFor, within } from "storybook/test"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { VariantContainer, VariantGroup } from "../../.storybook/decorator"
 import { Button } from "../../src/atoms/button"
 import { Slider, type SliderProps } from "../../src/molecules/slider"
@@ -992,7 +992,10 @@ export const AllVariants: Story = {
   ),
 }
 
-function PrecisionExample() {
+function PrecisionExample({
+  onChange,
+  onChangeEnd,
+}: Pick<SliderProps, "onChange" | "onChangeEnd">) {
   const [value, setValue] = useState([1.5])
   return (
     <form
@@ -1016,6 +1019,8 @@ function PrecisionExample() {
         max={0.000001}
         step={0.0000001}
         defaultValue={[0.0000005]}
+        onChange={onChange}
+        onChangeEnd={onChangeEnd}
         showValueText
         formatValue={(value) => `${value} metres`}
       />
@@ -1026,13 +1031,15 @@ function PrecisionExample() {
         min={-2.5}
         max={2.5}
         step={1}
-        defaultValue={[-1.5, 1.5]}
+        defaultValue={[0.5, -1.5]}
+        minStepsBetweenThumbs={3}
         showValueText
       />
     </form>
   )
 }
 export const Precision: Story = {
+  args: { onChange: fn(), onChangeEnd: fn() },
   parameters: {
     docs: {
       description: {
@@ -1041,25 +1048,36 @@ export const Precision: Story = {
       },
     },
   },
-  render: () => <PrecisionExample />,
-  play: async ({ canvasElement }) => {
+  render: (args) => <PrecisionExample {...args} />,
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement)
     const form = canvas.getByRole("form", {
       name: "Precision form",
     }) as HTMLFormElement
     const offset = canvas.getByRole("slider", { name: "Fractional minimum" })
     await expect(offset).toHaveAttribute("aria-valuenow", "1.5")
-    await expect(
-      canvas.getByRole("slider", { name: "Small step" })
-    ).toHaveAttribute("aria-valuenow", "0.0000005")
+    const tiny = canvas.getByRole("slider", { name: "Small step" })
+    await expect(tiny).toHaveAttribute("aria-valuenow", "0.0000005")
+    await expect(tiny).toHaveAttribute("aria-valuemax", "0.000001")
+    await expect(new FormData(form).get("tiny")).toBe("5e-7")
+    await expect(new FormData(form).getAll("negative[]")).toEqual(["-1.5", "1.5"])
+    tiny.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    await expect(tiny).toHaveAttribute("aria-valuenow", "0.0000006")
+    await expect(tiny).toHaveAttribute("aria-valuetext", "6e-7 metres")
+    await expect(canvas.getByText("6e-7 metres")).toBeVisible()
+    await expect(new FormData(form).get("tiny")).toBe("6e-7")
+    await expect(args.onChange).toHaveBeenLastCalledWith([6e-7])
+    await expect(args.onChangeEnd).toHaveBeenLastCalledWith([6e-7])
+    await userEvent.keyboard("{ArrowLeft}")
+    await expect(tiny).toHaveAttribute("aria-valuenow", "0.0000005")
+    await expect(new FormData(form).get("tiny")).toBe("5e-7")
     await expect(new FormData(form).get("offset")).toBe("1.5")
     offset.focus()
     await userEvent.keyboard("{ArrowRight}")
     await expect(offset).toHaveAttribute("aria-valuenow", "2.5")
     await expect(new FormData(form).get("offset")).toBe("2.5")
-    await expect(
-      canvas.getByRole("slider", { name: "Small step" })
-    ).toHaveAttribute("aria-valuetext", "5e-7 metres")
+    await expect(tiny).toHaveAttribute("aria-valuetext", "5e-7 metres")
   },
 }
 

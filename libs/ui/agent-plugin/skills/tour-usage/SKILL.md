@@ -5,7 +5,7 @@ description: >
   tooltip/dialog/floating steps, target resolution, interactive wait effects,
   imperative control, shared action buttons, cleanup and app-owned onboarding policy.
 metadata:
-  component_version: "2.0.0"
+  component_version: "2.0.1"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -180,9 +180,8 @@ step's backdrop/arrow flags. Portal is explicit and has Zag Portal options.
 ## Waits, effects and targets
 
 Targets are lazy HTMLElement resolvers. Give every step a unique id and either
-a target or an explicit type. A missing target is observed for up to 3000ms in
-the pinned release, then ends with not-found. There is no targetTimeout prop
-and no automatic skip. Route/loading fallback belongs to the app.
+a target or an explicit type. A missing target is observed for up to `targetTimeout` milliseconds
+(default 3000), then ends with `not-found`. There is no automatic skip. Route/loading fallback belongs to the app.
 
 Use type=wait for asynchronous work. It has no panel and is not counted in
 visible progress. Effects return cleanup functions. Cancel subscriptions,
@@ -213,9 +212,8 @@ before the opened panel is painted. Cleanup removes
 only Tour-owned inert: targets already inert and later application writes to
 the inert attribute/property are left untouched, including another true write.
 
-The installed dependency is pinned to Zag 1.43.3. Its native skip trigger and
-effect.dismiss now handle their actions directly. The adapter still owns
-timeout cleanup, final focus return, editor-safe RTL boundary navigation and
+Zag 1.50 handles skip, effect dismissal and final focus return. The adapter owns
+timeout cleanup, focus return on unmount, editor-safe RTL boundary navigation and
 target inert ownership. Layer offsets are ui-kit presentation; Zag now derives
 the positioner's z-index from Content, not its first child. Trigger availability
 uses the machine lifecycle: api.open is false during resolution/waits, while
@@ -229,7 +227,7 @@ Button and ActionIcon tokens; do not restyle them with private Tour colors.
 No entry/exit animation is promised. Target coordinates, viewport constraints
 and overlay layers are runtime CSS, not fixed design-token values.
 
-Keep Title and Description mounted for the alertdialog's accessible naming.
+Keep Title and Description mounted for the dialog's accessible naming.
 Translations provide machine labels/progress; visible action labels are app
 children and must be translated too. Keyboard arrows do not navigate while
 editing an input/textarea/select/contenteditable element.

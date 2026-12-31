@@ -5,7 +5,7 @@ description: >
   searchable action list or a Dialog-based command palette with compound parts,
   grouped results, disabled actions, and optional shortcut hints.
 metadata:
-  component_version: "2.1.0"
+  component_version: "2.1.1"
   type: "core"
   library: "@techsio/ui-kit"
   library_version: "0.3.2"
@@ -186,9 +186,9 @@ request. No second keydown listener or custom focus trap is needed. Inline Tab
 keeps ordinary page traversal; Dialog owns modal focus containment and restoration.
 The caller decides whether successful selection closes the palette.
 
-The persistently open native Combobox focuses its input when Command mounts,
-including inline use. Mount it deliberately; do not assume an unsupported
-`autoFocus={false}` prop suppresses this upstream behavior.
+Command focuses its enabled input when mounted, including inline use, so it
+can accept immediate typing. Mount it deliberately. An open Combobox alone
+does not request focus.
 
 ## Query ownership and presentation
 

@@ -354,31 +354,93 @@ export const ScrollableMenu: Story = {
 }
 
 export const NavigationAndDisabledOptions: Story = {
-  parameters: { controls: { disable: true }, docs: { description: { story: "Native link items reach the navigation callback while disabled checkable rows remain unchanged and out of keyboard highlighting." } } },
-  render: () => {
-    const [result, setResult] = useState("No navigation yet")
-    return <div className="space-y-200"><Menu triggerText="Account commands" navigate={(value) => setResult(`Opened ${value} in this preview`)} items={[
-      { type: "link", value: "orders", label: "Order history", href: "#orders" },
-      { type: "checkbox", value: "locked", label: "Locked preference", checked: false, disabled: true },
-      { type: "radio", name: "view", value: "locked-view", label: "Unavailable view", checked: false, disabled: true },
-      { type: "action", value: "done", label: "Done" },
-    ]} /><p role="status">{result}</p></div>
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "Keyboard navigation skips disabled options. Activating the link calls navigate, closes the menu and returns focus to the trigger.",
+      },
+    },
   },
-  play: async ({ canvasElement }) => {
+  args: {
+    triggerText: "Account commands",
+    items: [
+      { type: "link", value: "orders", label: "Order history", href: "#orders" },
+      {
+        type: "checkbox",
+        value: "locked",
+        label: "Locked preference",
+        checked: false,
+        disabled: true,
+      },
+      {
+        type: "radio",
+        name: "view",
+        value: "locked-view",
+        label: "Unavailable view",
+        checked: false,
+        disabled: true,
+      },
+      { type: "action", value: "done", label: "Done" },
+    ],
+  },
+  render: (args) => {
+    const [result, setResult] = useState("No navigation yet")
+    return (
+      <div className="space-y-200">
+        <Menu
+          {...args}
+          navigate={(value) => setResult(`Opened ${value} in this preview`)}
+        />
+        <p role="status">{result}</p>
+      </div>
+    )
+  },
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement)
     const body = within(canvasElement.ownerDocument.body)
     const trigger = canvas.getByRole("button", { name: "Account commands" })
     await userEvent.click(trigger)
-    await waitFor(async () => expect(await body.findByRole("menu")).toHaveFocus())
-    const link = await body.findByRole("menuitem", { name: "Order history" })
+    const menu = await body.findByRole("menu")
+    await waitFor(() => expect(menu).toHaveFocus())
+    const link = body.getByRole("menuitem", { name: "Order history" })
+    const done = body.getByRole("menuitem", { name: "Done" })
     await expect(link.tagName).toBe("A")
-    await expect(body.getByRole("menuitemcheckbox")).toHaveAttribute("aria-disabled", "true")
-    await expect(body.getByRole("menuitemradio")).toHaveAttribute("aria-disabled", "true")
-    // Each key acts on visible state: wait for the highlight before activating it.
+    await expect(body.getByRole("menuitemcheckbox")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
+    await expect(body.getByRole("menuitemradio")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    )
     await userEvent.keyboard("{Home}")
     await waitFor(() => expect(link).toHaveAttribute("data-highlighted"))
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() => expect(done).toHaveAttribute("data-highlighted"))
+    await userEvent.keyboard("{ArrowUp}")
+    await waitFor(() => expect(link).toHaveAttribute("data-highlighted"))
     await userEvent.keyboard("{Enter}")
-    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Opened orders in this preview"))
+    await waitFor(() => {
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        "Opened orders in this preview"
+      )
+      expect(menu).toHaveAttribute("data-state", "closed")
+      expect(menu).not.toBeVisible()
+      expect(trigger).toHaveAttribute("aria-expanded", "false")
+      expect(trigger).toHaveFocus()
+    })
+    await expect(args.onSelect).toHaveBeenCalledTimes(1)
+    await expect(args.onSelect).toHaveBeenCalledWith({
+      value: "orders",
+      modifiers: {
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+      },
+    })
   },
 }
 

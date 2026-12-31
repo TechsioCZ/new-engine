@@ -2,7 +2,7 @@
  * Command — @techsio/ui-kit molecule.
  *
  * @component Command
- * @componentVersion v2.1.0
+ * @componentVersion v2.1.1
  * @skill command-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  */
@@ -121,6 +121,8 @@ export function Command({
       }
     },
     open: true,
+    // Command accepts typing on mount; Zag 1.50 separates focus from open.
+    autoFocus: !disabled,
     disableLayer: true,
     inputBehavior: "autohighlight",
     selectionBehavior: "preserve",

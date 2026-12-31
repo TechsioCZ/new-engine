@@ -12,7 +12,7 @@ async function startTour(page: Page) {
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Make yourself at home" })
+    page.getByRole("dialog", { name: "Make yourself at home" })
   ).toBeVisible()
 }
 
@@ -24,19 +24,19 @@ test("navigates, completes and restores focus", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Close tour" })).toBeFocused()
   for (let index = 0; index < 8; index += 1) {
     await page.keyboard.press("Tab")
-    await expect(page.getByRole("alertdialog")).toContainText(
+    await expect(page.getByRole("dialog")).toContainText(
       "Make yourself at home"
     )
     expect(
       await page
-        .getByRole("alertdialog")
+        .getByRole("dialog")
         .evaluate((element) => element.contains(document.activeElement))
     ).toBe(true)
   }
   await expect(page.getByRole("button", { name: "Back" })).toBeDisabled()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   await expect(page.getByText("2 of 3")).toBeVisible()
   await expect(arrow).toBeVisible()
@@ -44,21 +44,21 @@ test("navigates, completes and restores focus", async ({ page }) => {
     Number(getComputedStyle(element).zIndex)
   )
   const panelLayer = await page
-    .getByRole("alertdialog")
+    .getByRole("dialog")
     .evaluate((element) => Number(getComputedStyle(element).zIndex))
   expect(arrowLayer).toBeGreaterThan(panelLayer)
   await page.getByRole("button", { name: "Back" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Make yourself at home" })
+    page.getByRole("dialog", { name: "Make yourself at home" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await expect(arrow).toHaveCount(0)
   await page.getByRole("button", { name: "Finish" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByLabel("Tour status")).toHaveText("completed")
   await expect(page.getByRole("button", { name: "Start tour" })).toBeFocused()
 })
@@ -66,8 +66,9 @@ test("navigates, completes and restores focus", async ({ page }) => {
 test("skip ends the tour", async ({ page }) => {
   await startTour(page)
   await page.getByRole("button", { name: "Skip tour" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByLabel("Tour status")).toHaveText("skipped")
+  await expect(page.getByRole("button", { name: "Start tour" })).toBeFocused()
 })
 
 test("Escape restores focus and permits restart", async ({ page }) => {
@@ -77,7 +78,7 @@ test("Escape restores focus and permits restart", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start tour" })).toBeFocused()
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Make yourself at home" })
+    page.getByRole("dialog", { name: "Make yourself at home" })
   ).toBeVisible()
 })
 
@@ -86,12 +87,28 @@ test("resolves a target that appears after start", async ({ page }) => {
     "/iframe.html?id=molecules-tour--late-target&viewMode=story&embed=true"
   )
   await page.getByRole("button", { name: "Start tour" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Start tour" })).toBeDisabled()
   await page.getByRole("button", { name: "Reveal target" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "The target is ready" })
+    page.getByRole("dialog", { name: "The target is ready" })
   ).toBeVisible()
+})
+
+test("a custom target timeout extends the default wait", async ({ page }) => {
+  await page.clock.install()
+  await page.goto(
+    "/iframe.html?id=molecules-tour--late-target&viewMode=story&embed=true&args=targetTimeout:10000"
+  )
+  await page.getByRole("button", { name: "Start tour" }).click()
+  const status = page.getByLabel("Tour status")
+  await expect(status).toHaveText("started")
+  await page.clock.fastForward(4000)
+  await expect(status).toHaveText("started")
+  await expect(page.getByLabel("Effect cleanup count")).toHaveText("0")
+  await page.clock.fastForward(6000)
+  await expect(status).toHaveText("not-found")
+  await expect(page.getByLabel("Effect cleanup count")).toHaveText("1")
 })
 
 test("a missing target ends without skipping or retaining UI", async ({
@@ -102,15 +119,19 @@ test("a missing target ends without skipping or retaining UI", async ({
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(page.getByLabel("Tour status")).toHaveText("not-found")
+  await expect(page.getByRole("button", { name: "Start tour" })).toBeFocused()
   await expect(page.getByLabel("Effect cleanup count")).toHaveText("1")
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(
     page.locator('[data-scope="tour"][data-part="backdrop"]')
   ).toHaveCount(0)
   await page.getByRole("button", { name: "Reveal target" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.getByRole("button", { name: "Start tour" }).click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await expect(page.getByLabel("Effect cleanup count")).toHaveText("1")
+  await page.getByRole("button", { name: "Close tour" }).click()
+  await expect(page.getByLabel("Effect cleanup count")).toHaveText("2")
 })
 
 test("interactive wait hides the overlay and cleans up on advance", async ({
@@ -121,11 +142,11 @@ test("interactive wait hides the overlay and cleans up on advance", async ({
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Start tour" })).toBeDisabled()
   await page.getByRole("button", { name: "Connect account" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Account connected" })
+    page.getByRole("dialog", { name: "Account connected" })
   ).toBeVisible()
   await expect(page.getByLabel("Effect cleanup count")).toHaveText("1")
   await expect(page.getByText("2 of 2")).toBeVisible()
@@ -142,7 +163,7 @@ test("effect dismissal cleans up and permits restart", async ({ page }) => {
   await expect(page.getByLabel("Effect cleanup count")).toHaveText("1")
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Connect your account" })
+    page.getByRole("dialog", { name: "Connect your account" })
   ).toBeVisible()
 })
 
@@ -154,17 +175,17 @@ test("RTL arrow navigation works at both boundaries", async ({ page }) => {
   await page.getByRole("button", { name: "Next", exact: true }).focus()
   await page.keyboard.press("ArrowLeft")
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Next", exact: true }).focus()
   await page.keyboard.press("ArrowLeft")
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Finish" }).focus()
   await page.keyboard.press("ArrowRight")
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
 })
 
@@ -200,7 +221,7 @@ test("floating placements use the viewport and respect RTL", async ({
       row,
     ] of floatingPlacementCases) {
       await page.getByRole("button", { name: placement, exact: true }).click()
-      const panel = page.getByRole("alertdialog", { name: placement })
+      const panel = page.getByRole("dialog", { name: placement })
       await expect(panel).toBeVisible()
       const rect = await panel.boundingBox()
       expect(rect).not.toBeNull()
@@ -241,7 +262,7 @@ test("consumer cancellation, editor keys and imperative controls", async ({
     page.getByRole("button", { name: "Disabled start" })
   ).toBeDisabled()
   await page.getByRole("button", { name: "Cancelled start" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
     page.getByRole("button", { name: "Replace steps" })
@@ -251,21 +272,21 @@ test("consumer cancellation, editor keys and imperative controls", async ({
   ).toBeDisabled()
   await page.getByRole("button", { name: "Cancelled next" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Edit your name" })
+    page.getByRole("dialog", { name: "Edit your name" })
   ).toBeVisible()
   await page.getByRole("textbox", { name: "Your name" }).focus()
   await page.keyboard.press("ArrowRight")
   await expect(
-    page.getByRole("alertdialog", { name: "Edit your name" })
+    page.getByRole("dialog", { name: "Edit your name" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Update step" }).click()
   await page.getByRole("button", { name: "Jump to end" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Updated title" })
+    page.getByRole("dialog", { name: "Updated title" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Replace steps" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Replacement tour" })
+    page.getByRole("dialog", { name: "Replacement tour" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Close tour" }).click()
   await expect(page.getByRole("button", { name: "Start tour" })).toBeFocused()
@@ -279,7 +300,7 @@ test("escape, outside click and arrow navigation can be disabled", async ({
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Make yourself at home" })
+    page.getByRole("dialog", { name: "Make yourself at home" })
   ).toBeVisible()
   await page.keyboard.press("Escape")
   await outsideDismissalReady(page)
@@ -287,10 +308,10 @@ test("escape, outside click and arrow navigation can be disabled", async ({
   await page.getByRole("button", { name: "Next", exact: true }).focus()
   await page.keyboard.press("ArrowRight")
   await expect(
-    page.getByRole("alertdialog", { name: "Make yourself at home" })
+    page.getByRole("dialog", { name: "Make yourself at home" })
   ).toBeVisible()
   await page.getByRole("button", { name: "Close tour" }).click()
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
 })
 
 for (const scenario of [
@@ -359,7 +380,7 @@ test("late targets become inert and are restored after dismissal", async ({
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Reveal target" }).click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
   const target = page.locator("button").filter({ hasText: "New target" })
   await expect(target).toHaveJSProperty("inert", true)
   await page.getByRole("button", { name: "Close tour" }).click()
@@ -376,7 +397,7 @@ test("existing targets become inert and are restored after advancing", async ({
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   const target = page.locator("button").filter({ hasText: "Create project" })
   await expect(target).toHaveJSProperty("inert", true)
@@ -384,7 +405,7 @@ test("existing targets become inert and are restored after advancing", async ({
   await page.getByRole("button", { name: "Next", exact: true }).click()
 
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", false)
@@ -398,7 +419,7 @@ test("preserves application inert added to a late target during the tour", async
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Reveal target" }).click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
   const target = page.locator("button").filter({ hasText: "New target" })
   await expect(target).toHaveJSProperty("inert", true)
 
@@ -407,7 +428,7 @@ test("preserves application inert added to a late target during the tour", async
   })
   await page.getByRole("button", { name: "Close tour" }).click()
 
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", true)
 })
@@ -421,7 +442,7 @@ test("preserves application inert added to an existing target when advancing", a
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   const target = page.locator("button").filter({ hasText: "Create project" })
   await expect(target).toHaveJSProperty("inert", true)
@@ -432,7 +453,7 @@ test("preserves application inert added to an existing target when advancing", a
   await page.getByRole("button", { name: "Next", exact: true }).click()
 
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", true)
@@ -449,14 +470,14 @@ test("preserves application inert that predates the tour", async ({ page }) => {
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   await expect(target).toHaveJSProperty("inert", true)
 
   await page.getByRole("button", { name: "Next", exact: true }).click()
 
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", true)
@@ -471,7 +492,7 @@ test("restores interaction when the application withdraws inert during the tour"
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   const target = page.locator("button").filter({ hasText: "Create project" })
   await expect(target).toHaveJSProperty("inert", true)
@@ -482,7 +503,7 @@ test("restores interaction when the application withdraws inert during the tour"
   await page.getByRole("button", { name: "Next", exact: true }).click()
 
   await expect(
-    page.getByRole("alertdialog", { name: "You are ready" })
+    page.getByRole("dialog", { name: "You are ready" })
   ).toBeVisible()
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", false)
@@ -496,7 +517,7 @@ test("preserves application inert added immediately before dismissal", async ({
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await page.getByRole("button", { name: "Reveal target" }).click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
   const target = page.locator("button").filter({ hasText: "New target" })
   await expect(target).toHaveJSProperty("inert", true)
 
@@ -517,7 +538,7 @@ test("preserves application inert added immediately before dismissal", async ({
   )
   await page.getByRole("button", { name: "Close tour" }).click()
 
-  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+  await expect(page.getByRole("dialog")).toHaveCount(0)
   await expect(target).not.toHaveAttribute("data-tour-highlighted")
   await expect(target).toHaveJSProperty("inert", true)
 })
@@ -539,7 +560,7 @@ test("mobile panels fit, scroll long content and retain reachable actions", asyn
     "/iframe.html?id=molecules-tour--long-content&viewMode=story&embed=true"
   )
   await page.getByRole("button", { name: "Start tour" }).click()
-  const panel = page.getByRole("alertdialog")
+  const panel = page.getByRole("dialog")
   await expect(panel).toBeVisible()
   const geometry = await panel.evaluate((element) => {
     const rect = element.getBoundingClientRect()
@@ -576,7 +597,7 @@ test("mobile panels fit, scroll long content and retain reachable actions", asyn
   await startTour(page)
   await page.getByRole("button", { name: "Next", exact: true }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Create something new" })
+    page.getByRole("dialog", { name: "Create something new" })
   ).toBeVisible()
   for (const width of [320, 768]) {
     await page.setViewportSize({ width, height: 568 })
@@ -599,7 +620,7 @@ test("scrolls to a target and keeps its spotlight aligned after scrolling", asyn
   )
   await page.getByRole("button", { name: "Start tour" }).click()
   await expect(
-    page.getByRole("alertdialog", { name: "Further down the page" })
+    page.getByRole("dialog", { name: "Further down the page" })
   ).toBeVisible()
   await expect
     .poll(() => page.evaluate(() => window.scrollY))
@@ -619,5 +640,5 @@ test("scrolls to a target and keeps its spotlight aligned after scrolling", asyn
       .toBeLessThan(1)
   }
   await target.click()
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
 })

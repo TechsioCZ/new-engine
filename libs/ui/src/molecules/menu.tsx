@@ -2,7 +2,7 @@
  * Menu — @techsio/ui-kit molecule.
  *
  * @component Menu
- * @componentVersion v1.5.1
+ * @componentVersion v1.5.2
  * @skill menu-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -13,7 +13,6 @@ import * as menu from "@zag-js/menu"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import { cloneElement, isValidElement, useEffect, useId, useRef } from "react"
 import type {
-  FocusEvent,
   KeyboardEvent,
   PointerEvent,
   ReactElement,
@@ -168,27 +167,6 @@ const menuVariants = tv({
   },
 })
 
-// Zag moves focus into the content on the next animation frame after every
-// navigation key. When Escape closes the menu inside that frame, WebKit still
-// lets the late call focus the now-hidden content and then drops focus to
-// <body>. Hand focus back to the element Zag had already restored it to.
-// Only a panel that both the machine and the DOM consider closed qualifies,
-// so focus that arrives while the menu opens is never redirected.
-const returnFocusFromClosedContent =
-  (service: menu.Service) => (event: FocusEvent<HTMLElement>) => {
-    const content = event.currentTarget
-    const previous = event.relatedTarget
-    if (
-      !service.state.hasTag("open") &&
-      content.hidden &&
-      previous instanceof HTMLElement &&
-      previous.isConnected &&
-      !content.contains(previous)
-    ) {
-      previous.focus({ preventScroll: true })
-    }
-  }
-
 // === ITEM RENDERER (shared by root menu and submenus) ===
 type MenuItemRenderContext = {
   // Machine that owns the rendered items (root menu or a submenu)
@@ -338,7 +316,7 @@ type SubmenuItemProps = {
   parentService: menu.Service
   size?: "xs" | "sm" | "md" | "lg"
   onCheckedChange?: (item: MenuItem, checked: boolean) => void
-  onSelect?: (details: { value: string }) => void
+  onSelect?: menu.Props["onSelect"]
   closeOnSelect?: boolean
 }
 
@@ -414,12 +392,7 @@ function SubmenuItem({
 
       <Portal>
         <div className={positioner()} {...submenuApi.getPositionerProps()}>
-          <ul
-            className={content()}
-            {...mergeProps(submenuApi.getContentProps(), {
-              onFocus: returnFocusFromClosedContent(submenuService),
-            })}
-          >
+          <ul className={content()} {...submenuApi.getContentProps()}>
             {item.items.map((menuItem) =>
               renderMenuItem(menuItem, itemContext)
             )}
@@ -644,12 +617,7 @@ export function Menu({
       )}
       <Portal>
         <div className={positioner()} {...api.getPositionerProps()}>
-          <ul
-            className={content()}
-            {...mergeProps(api.getContentProps(), {
-              onFocus: returnFocusFromClosedContent(service),
-            })}
-          >
+          <ul className={content()} {...api.getContentProps()}>
             {items.map((item) => renderMenuItem(item, itemContext))}
           </ul>
         </div>

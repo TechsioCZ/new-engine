@@ -40,6 +40,25 @@ afterEach(async () => {
   }
 })
 
+it("keeps keyboard focus on the next open toast in the same region", async () => {
+  const store = createToaster()
+  store.create({ title: "First", duration: Infinity })
+  store.create({ title: "Second", duration: Infinity })
+  await mount(<Toaster store={store} />)
+  const [front, next] =
+    document.querySelectorAll<HTMLElement>('[role="status"]')
+  if (!front || !next) throw new Error("Expected two open notifications")
+  await act(() => front.focus())
+  expect(front.matches(":focus-visible")).toBe(true)
+  await act(() => {
+    front.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    )
+  })
+  expect(front.dataset.state).toBe("closed")
+  expect(document.activeElement).toBe(next)
+})
+
 describe("Toaster labels", () => {
   it("names the toast region with the label prop", async () => {
     const store = createToaster()
