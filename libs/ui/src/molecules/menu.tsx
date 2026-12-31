@@ -2,7 +2,7 @@
  * Menu — @techsio/ui-kit molecule.
  *
  * @component Menu
- * @componentVersion v1.5.1
+ * @componentVersion v1.5.2
  * @skill menu-usage
  * @changelog libs/ui/stories/changelog/changelog.stories.tsx
  *
@@ -338,7 +338,7 @@ type SubmenuItemProps = {
   parentService: menu.Service
   size?: "xs" | "sm" | "md" | "lg"
   onCheckedChange?: (item: MenuItem, checked: boolean) => void
-  onSelect?: (details: { value: string }) => void
+  onSelect?: menu.Props["onSelect"]
   closeOnSelect?: boolean
 }
 
